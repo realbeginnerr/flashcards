@@ -125,11 +125,15 @@ function home(){
   ['브런치스토리 마케터','M4 4h16v16H4zM8 8h8M8 12h8M8 16h5','글쓰기 업무 포함'],
   ['링크드인 마케터','M4 4h16v16H4zM8 10v7M8 7h.01M12 17v-7M12 13a3 3 0 0 1 6 0v4','기획, 글쓰기, 프로필 관리 업무 포함'],
   ['이메일 마케터','M3 5h18v14H3zM3 6l9 7 9-7','뉴스레터 기획, 작성, 발송 업무 포함'],
+  ['상세 페이지 기획자','M5 3h10l4 4v14H5zM15 3v4h4M8 11h8M8 14h8M8 17h5','상품 조사, 섹션 구성, 문구 기획 업무 포함'],
   ['상세 페이지 디자이너','M5 3h14v18H5zM8 7h8v5H8zM8 16h8','기획, 문구, 디자인 업무 포함'],
+  ['웹/앱 기획자','M3 4h8v6H3zM13 14h8v6h-8zM7 10v4h6','요구사항, 화면 흐름, 기획서 업무 포함'],
   ['웹/앱 UXUI 디자이너','M3 4h18v16H3zM3 9h18M7 6.5h.01M10 6.5h.01M9 13l-2 2 2 2M15 13l2 2-2 2','기획, UI 디자인, 테스트 업무 포함'],
+  ['웹/앱 개발자 (f/e, b/e)','M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16','화면 개발, 서버·데이터 개발, 배포 업무 포함'],
   ['브랜드 디자이너','M12 3l3 6 6 3-6 3-3 6-3-6-6-3 6-3z','로고, 브랜드 가이드, 패키지 디자인 업무 포함'],
   ['PDF 디자이너','M5 3h9l5 5v13H5zM14 3v5h5M8 12h8M8 16h8','포트폴리오, 사업소개서 제작 업무 포함'],
-  ['PM','M8 5H4v16h16V5h-4M8 3h8v4H8zM8 12h8M8 16h5','일정, 요구사항, 진행 관리 포함']
+  ['PM','M8 5H4v16h16V5h-4M8 3h8v4H8zM8 12h8M8 16h5','일정, 요구사항, 진행 관리 포함'],
+  ['CEO/사업 전략가','M3 20h18M6 16v-4M11 16V9M16 16V6M14 6h4v4','사업 목표, 시장 조사, 수익 모델 기획 포함']
  ];
  const requestCard=`<li><a class="ai-task-card ai-task-link ai-request-card" href="https://www.instagram.com/uxui_needesignlab/" target="_blank" rel="noopener noreferrer" aria-label="다른 직원이 필요하다면? (인스타그램 새 창)"><span class="ai-task-icon ai-task-logo ai-request-robot"><img src="./logos/ai-robot.png" alt="" width="28" height="28"></span><h3>다른 직원이 필요하다면?</h3><span class="ai-request-description">필요한 직원을 인스타그램 DM으로 알려주세요.</span><span class="ai-task-open">DM으로 요청하기 <span aria-hidden="true">↗</span></span></a></li>`;
  const platformLogos={'Threads 마케터':'threads.svg','Instagram 마케터':'instagram.svg','Youtube 마케터':'youtube.svg','브런치스토리 마케터':'brunchstory.png','링크드인 마케터':'linkedin.svg','이메일 마케터':'gmail.svg','PDF 디자이너':'pdf.svg'};
