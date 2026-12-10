@@ -94,7 +94,7 @@ export function addPageStudyLinks(html){
 export async function renderThreadPage(){
  const markdown=await readFile(new URL('../'+articleSource,import.meta.url),'utf8');
  const pageMarkdown=markdown
-  .replace(/^# AI Native System 구축하기\r?$/m,'# Threads 마케터 만들기')
+  .replace(/^# AI Native System 구축하기\r?$/m,'# Threads 마케터')
   .replace(/^이 챕터에서는 반복하는 업무 하나를 골라 AI에게 맡길 수 있는 형태로 만들었다\. 직접 일하면서 판단 기준을 기록했다\. 그 기록으로 작업 순서와 가이드를 만들었다\. 이후 AI가 초안을 만드는 단계부터 시험했다\.\r?\n?/m,'')
   .replace(/^실제 사례로는 Threads 게시물 작성과 성과 평가를 사용했다\. 작성, 게시, 성과 확인을 한 번씩 따라가면 AI에게 무엇을 맡기고 어디에서 사람이 개입할지 정할 수 있다\.\r?\n?/m,'');
  const prerequisites=`### 1-1. 계정과 앱 준비하기
@@ -106,8 +106,8 @@ export async function renderThreadPage(){
 `;
  const rendered=renderArticle(pageMarkdown.replace(/^(## Step 1\.[^\r\n]*\r?\n)/m,'$1\n'+prerequisites)),headings=rendered.headings;
  const body=rendered.body.replace('</h1>','</h1><figure class="article-hero"><img src="./guides/threads-approval-inbox.png" width="1280" height="462" alt="Notion AI 승인 대기함 화면. 주제 선택, 게시 승인, 성과 보고 요청이 AI 권장안·상태와 함께 목록으로 정리되어 있어요."></figure>');
- const page=await renderGuidePage({body,headings,title:'Threads 마케터 만들기',description:'Threads 콘텐츠 작성과 성과 평가를 사례로 배우는 AI 직원 구축 7단계 가이드'});
- return page.replaceAll('Thread 마케터 만들기','Threads 마케터 만들기');
+ const page=await renderGuidePage({body,headings,title:'Threads 마케터',description:'Threads 콘텐츠 작성과 성과 평가를 사례로 배우는 AI 직원 구축 7단계 가이드'});
+ return page.replaceAll('Thread 마케터 만들기','Threads 마케터');
 }
 export async function buildThreadArticle(){
  await writeFile('dist/thread-marketer.html',await renderThreadPage());
