@@ -66,7 +66,9 @@ export function renderArticle(markdown,{idPrefix='section'}={}){
 }
 export async function renderGuidePage({body:pageBody,headings:pageHeadings,title,description}){
  const closing=renderArticle(await readFile(new URL('../'+commonClosingSource,import.meta.url),'utf8'),{idPrefix:'common'});
- const body=pageBody+closing.body,headings=[...pageHeadings,...closing.headings];
+ // Every step page shows "<card title> 만드는 방법" right under its title (the card/H1 title names only the role).
+ const subtitle=`<p class="article-subtitle">${escape(title)} 만드는 방법</p>`;
+ const body=pageBody.replace('</h1>','</h1>'+subtitle)+closing.body,headings=[...pageHeadings,...closing.headings];
  const index=await readFile(new URL('../public/index.html',import.meta.url),'utf8');
  const header=index.match(/<header class="site-header">[\s\S]*?<\/header>/)[0].replace(/href="#\//g,'href="./#/');
  const footer=index.match(/<footer class="site-footer">[\s\S]*?<\/footer>/)[0];
@@ -89,7 +91,7 @@ export function addPageStudyLinks(html){
  const ids=[...new Set([...html.matchAll(/<a class="article-term-link" href="\.\/#\/term\/([^"]+)"/g)].map(match=>decodeURIComponent(match[1])))];
  if(!ids.length)return html;
  const link=place=>`<p class="page-study page-study-${place}"><a class="page-study-link" href="./#/study/terms/${ids.map(encodeURIComponent).join(',')}" target="_blank" rel="noopener noreferrer">이 페이지에 나오는 용어 학습하기<span aria-hidden="true">↗</span></a></p>`;
- return html.replace('</h1>','</h1>'+link('start')).replace(/<\/article>/,link('end')+'</article>');
+ return html.replace(/<\/h1>(<p class="article-subtitle">[^<]*<\/p>)?/,match=>match+link('start')).replace(/<\/article>/,link('end')+'</article>');
 }
 export async function renderThreadPage(){
  const markdown=await readFile(new URL('../'+articleSource,import.meta.url),'utf8');

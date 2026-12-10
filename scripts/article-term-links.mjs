@@ -21,7 +21,7 @@ export function linkArticleTerms(html,terms){
   const walker=win.document.createTreeWalker(root,4),nodes=[];
   while(walker.nextNode())nodes.push(walker.currentNode);
   for(const node of nodes){
-   if(node.parentElement.closest('a,code,pre,h1,h2,h3,h4,h5,h6,button,script,style'))continue;
+   if(node.parentElement.closest('a,code,pre,h1,h2,h3,h4,h5,h6,button,script,style,.article-subtitle'))continue;
    const value=node.textContent,fragment=win.document.createDocumentFragment();
    let cursor=0,changed=false;
    for(const match of value.matchAll(pattern)){

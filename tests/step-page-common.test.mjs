@@ -52,7 +52,11 @@ test('every step page has the page-term study link at the start and end of the a
    const article=win.document.querySelector('.article-body');
    const links=[...article.querySelectorAll('.page-study-link')];
    assert.equal(links.length,2);
-   assert.equal(article.querySelector('h1').nextElementSibling.querySelector('.page-study-link'),links[0]);
+   const subtitle=article.querySelector('h1').nextElementSibling;
+   assert.equal(subtitle.className,'article-subtitle');
+   assert.equal(subtitle.textContent,article.querySelector('h1').textContent+' 만드는 방법');
+   assert.equal(subtitle.querySelector('a'),null);
+   assert.equal(subtitle.nextElementSibling.querySelector('.page-study-link'),links[0]);
    assert.equal(article.lastElementChild.querySelector('.page-study-link'),links[1]);
    const ids=[...new Set([...article.querySelectorAll('a.article-term-link')].map(a=>decodeURIComponent(a.getAttribute('href').split('/').pop())))];
    assert.ok(ids.length>0);
