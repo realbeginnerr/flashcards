@@ -146,7 +146,7 @@ input:not([type=radio]):not([type=checkbox]),textarea{font-size:var(--type-body-
 @media(max-width:760px){.home-sections .home-intro{padding:var(--space-10) var(--space-06)}.home-sections .home-intro h1{font-size:var(--type-heading-04-size);line-height:var(--type-heading-04-line)}}
 
 .ai-task-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:var(--space-06);list-style:none;padding:0;margin:0}
-.ai-task-card{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-04);min-height:220px;padding:var(--space-07);background:var(--background);border:var(--border-width-sm) solid var(--border-subtle);border-radius:var(--radius-xl)}
+.ai-task-card{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-04);min-height:220px;padding:var(--space-07);background:var(--background);border:var(--border-width-sm) solid var(--border-subtle);border-radius:var(--radius-lg)}
 .ai-task-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:var(--radius-md);background:var(--layer-brand);color:var(--interactive);flex:none}
 .ai-task-card .ai-task-icon+h3{margin-top:var(--space-03)}
 .ai-task-icon svg{width:var(--icon-lg);height:var(--icon-lg);fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
