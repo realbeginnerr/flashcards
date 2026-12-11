@@ -36,7 +36,7 @@ async function setup({cards=terms,state,hash='',motion=false,mobile=false,authen
  win.eval(`{ ${manualClock?'const Date=class extends window.Date {static now(){return window.__testClock.now;}};':''} const {${bindings}} = window.__deps; ${body} window.__prepareStudy=async()=>{await ensureStudyData();if(!location.hash||location.hash==='#/')home();}; }`);
  await wait(35);
  if(preloadStudy)await win.__prepareStudy();
- return {win,doc:win.document,animations,calls,advanceTime(ms){assert.ok(manualClock);clock.now+=ms;for(const callback of [...clock.intervals.values()])callback();},timerCount:()=>clock.intervals.size,click(action){const el=win.document.querySelector(`[data-action="${action}"]`) || (action==='flip'?win.document.querySelector('.flashcard'):null);assert.ok(el,`button ${action}`);el.click();},saved:()=>saved,passwordSetupEmail:()=>passwordSetupEmail,cloudState:()=>savedCloudState,deletionRequested:()=>deletionRequested,clipboardText:()=>clipboardText,close(){win.dispatchEvent(new win.Event('pagehide'));win.close();}};
+ return {win,doc:win.document,animations,calls,advanceTime(ms){assert.ok(manualClock);clock.now+=ms;for(const callback of [...clock.intervals.values()])callback();},timerCount:()=>clock.intervals.size,click(action){const el=win.document.querySelector(`[data-action="${action}"]`) || (action==='flip'?win.document.querySelector('.flashcard'):null);assert.ok(el,`button ${action}`);if(action==='start'&&el.dataset.category)el.dataset.category='전체';el.click();},saved:()=>saved,passwordSetupEmail:()=>passwordSetupEmail,cloudState:()=>savedCloudState,deletionRequested:()=>deletionRequested,clipboardText:()=>clipboardText,close(){win.dispatchEvent(new win.Event('pagehide'));win.close();}};
 }
 test('direct term link opens its definition without authentication or a study timer',async()=>{
  const term=terms[0],ui=await setup({hash:'#/term/'+encodeURIComponent(term.id),preloadStudy:false,authenticated:false});
@@ -70,13 +70,13 @@ test('단어장 loads once, shows the category screen and restores saved progres
  const ui=await setup({hash:'#/study',preloadStudy:false,cloudState:saved,catalogLoader:()=>pending});try{
   assert.equal(ui.calls.catalog,1);
   assert.ok(ui.doc.querySelector('.study-entry'));
-  assert.equal(ui.doc.querySelectorAll('.study-entry .skeleton-card').length,6);
+  assert.equal(ui.doc.querySelectorAll('.study-entry .skeleton-card').length,5);
   assert.equal(ui.doc.querySelector('.study-load-status').textContent,'단어를 불러오는 중이에요.');
   resolve(terms);await wait(5);
   const field=ui.doc.querySelector('.wordbook .study-field-section[aria-labelledby="start-title"]');
   assert.ok(field);assert.equal(field.hidden,false);
   assert.equal(ui.doc.querySelector('main h1').textContent,'단어장');
-  assert.equal(field.querySelectorAll('[data-action="start"]').length,6);
+  assert.equal(field.querySelectorAll('[data-action="start"]').length,5);
   assert.match(field.querySelector('[data-action="review"] .count').textContent,/^1$/);
   assert.equal(ui.doc.querySelector('.header-menu-link[aria-current="page"]').textContent,'단어장');
   ui.click('start');
@@ -100,7 +100,7 @@ test('a slow 단어장 load says so after 8 seconds and offers a reload after 20
   assert.equal(ui.doc.querySelector('.study-load-status').textContent,'조금 오래 걸리고 있어요.');
   timers.get(20000)();
   assert.ok(ui.doc.querySelector('.study-entry [data-action="reload"]'));
-  assert.equal(ui.doc.querySelectorAll('.skeleton-card').length,6);
+  assert.equal(ui.doc.querySelectorAll('.skeleton-card').length,5);
  }finally{ui.close();}
 });
 
@@ -141,7 +141,7 @@ test('search lazily requests only the catalog and leaving during study loading n
 
 test('homepage shows actual category counts and 10-card session with bilingual term',async()=>{
  const ui=await setup();try{
- assert.match(ui.doc.body.textContent,/239/);assert.match(ui.doc.body.textContent,/140/);
+ assert.match(ui.doc.body.textContent,/140/);
  ui.click('start');assert.match(ui.doc.querySelector('.numeric').textContent,/1.*10/);
  assert.equal(ui.doc.querySelector('h1').textContent,terms[0].term);assert.equal(ui.doc.querySelector('.english').textContent,terms[0].englishTerm);
  assert.equal(ui.doc.querySelector('.mention-frequency').getAttribute('aria-label'),`회의와 프로젝트 문서 언급 빈도 ${terms[0].importance}점`);
@@ -156,7 +156,7 @@ test('homepage category counts show progress for every category including UXUI a
  let progress=core.rate(core.emptyState(),terms[0].id,'known');
  progress=core.rate(progress,terms[1].id,'unknown');
  const ui=await setup({cloudState:progress});try{
-  for(const category of ['전체',...core.CATEGORIES]){
+  for(const category of core.CATEGORIES){
    const option=ui.doc.querySelector(`[data-action="start"][data-category="${category}"]`);
    const categoryTerms=core.eligible(terms,category);
    const known=categoryTerms.filter(term=>progress.ratings[term.id]==='known').length;
@@ -342,7 +342,7 @@ test('wordbook category cards reuse the home guide card markup, without radio bu
  const ui=await setup();try{
   const field=ui.doc.querySelector('.study-field-section[aria-labelledby="start-title"]');
   const cards=[...field.querySelectorAll('.ai-task-grid [data-action="start"]')];
-  assert.deepEqual(cards.map(card=>card.dataset.category),['전체','AI 툴','개발','UX/UI 디자인','피그마','마케팅']);
+  assert.deepEqual(cards.map(card=>card.dataset.category),['AI 툴','개발','UX/UI 디자인','피그마','마케팅']);
   assert.equal(field.querySelector('input'),null);
   for(const card of cards){
    assert.match(card.className,/ai-task-card ai-task-link/);

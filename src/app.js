@@ -21,8 +21,9 @@ function ensureStudyData(){
  })().finally(()=>{studyPromise=null;});
 }
 const RECALL_LIMIT_MS=Number(window.__RECALL_LIMIT_MS__)||10000;
-const HOME_CATEGORIES=['전체','AI 툴','개발','UX/UI 디자인','피그마','마케팅'];
-const HOME_CATEGORY_LABELS={'전체':'전체','AI 툴':'AI','개발':'개발','UX/UI 디자인':'UXUI 디자인','피그마':"'피그마'만",'마케팅':'마케팅, 브랜딩'};
+// Category cards on 단어장. There is no card for all words.
+const HOME_CATEGORIES=['AI 툴','개발','UX/UI 디자인','피그마','마케팅'];
+const HOME_CATEGORY_LABELS={'AI 툴':'AI','개발':'개발','UX/UI 디자인':'UXUI 디자인','피그마':'피그마','마케팅':'마케팅, 브랜딩'};
 const button=(text,action,style='primary',extra='')=>`<button class="btn ${style}" type="button" data-action="${action}" ${extra}>${text}</button>`;
 const tags=t=>`<div class="term-meta"><div class="tags">${t.categories.map(c=>`<span>${e(c)}</span>`).join('')}</div><span class="mention-frequency" aria-label="회의와 프로젝트 문서 언급 빈도 ${t.importance}점"><span aria-hidden="true">${'★'.repeat(t.importance)}${'☆'.repeat(5-t.importance)}</span></span></div>`;
 const exampleBlock=(value,label)=>{if(!value)return '';const prefix=`(${label})`,text=value.startsWith(prefix)?value.slice(prefix.length).trim():value;return `<section class="definition-example"><h2>${label}</h2><p class="preserve">${e(text)}</p></section>`;};
@@ -90,7 +91,7 @@ function categoryProgress(category){
  return `${known}/${categoryTerms.length}`;
 }
 // Same icon box as the guide cards on the home screen.
-const CATEGORY_ICONS={'전체':'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z','AI 툴':'M12 3l3 6 6 3-6 3-3 6-3-6-6-3 6-3z','개발':'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16','UX/UI 디자인':'M3 4h18v16H3zM3 9h18M9 9v11','피그마':'M5 3l14 7-6 2-2 6z','마케팅':'M3 10v4h4l9 5V5l-9 5H3M19 9v6'};
+const CATEGORY_ICONS={'AI 툴':'M12 3l3 6 6 3-6 3-3 6-3-6-6-3 6-3z','개발':'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16','UX/UI 디자인':'M3 4h18v16H3zM3 9h18M9 9v11','피그마':'M5 3l14 7-6 2-2 6z','마케팅':'M3 10v4h4l9 5V5l-9 5H3M19 9v6'};
 // 단어장 cards share the home guide card markup; pressing a card starts that category right away.
 function categoryCard(category){
  const total=eligible(terms,category),done=new Set(state.completed[category]||[]),finished=total.length>0&&total.every(t=>done.has(t.id));
