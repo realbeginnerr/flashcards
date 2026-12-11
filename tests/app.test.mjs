@@ -324,7 +324,7 @@ test('homepage shows the requested study copy and official ChatGPT app links',as
   assert.doesNotMatch(ui.doc.querySelector('.start-panel').textContent,/한 번에 10장씩, 내 속도대로/);
  }finally{ui.close();}
 });
-test('homepage fills three-card and two-card Bento rows and keeps UXUI choices inside one card',async()=>{
+test('category cards follow the home card grid and keep UXUI choices inside one card',async()=>{
  const ui=await setup();try{
   const sections={children:[...ui.doc.querySelector('.home-sections').children].filter(node=>!node.classList.contains('home-study-entry'))};
   assert.equal(sections.children[0].className,'study-field-section');
@@ -333,12 +333,11 @@ test('homepage fills three-card and two-card Bento rows and keeps UXUI choices i
   assert.equal(sections.children[0].getAttribute('aria-labelledby'),'ai-guide-title');
   assert.equal(sections.children[1].getAttribute('aria-labelledby'),'start-title');
   assert.match(ui.doc.querySelector('.study-field-section[aria-labelledby="start-title"] .category-list').className,/bento-grid/);
-  assert.match(styles,/\.bento-grid\{display:grid;grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/);
-  assert.match(styles,/\.bento-grid \.category-group:nth-of-type\(-n\+3\)\{grid-column:span 2\}/);
-  assert.match(styles,/\.bento-grid \.category-group:nth-of-type\(n\+4\)\{grid-column:span 3\}/);
-  assert.match(styles,/grid-auto-rows:156px/);
+  assert.match(styles,/\.bento-grid\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+  assert.match(styles,/@media\(max-width:960px\)\{\.bento-grid\{grid-template-columns:repeat\(2,/);
+  assert.match(styles,/@media\(max-width:560px\)\{\.bento-grid\{grid-template-columns:1fr\}\}/);
+  assert.equal(ui.doc.querySelectorAll('.bento-grid .ai-task-icon').length,5);
   assert.match(styles,/\.study-field-section\{width:100%;max-width:none/);
-  assert.match(styles,/@media\(max-width:760px\)\{\.home-sections\{gap:var\(--space-12\)\}.*\.bento-grid\{grid-template-columns:1fr;grid-auto-rows:140px.*\.bento-grid \.category-group\{grid-column:1\/-1\}/);
   assert.match(styles,/\.home-sections \.home-intro\{[^}]*text-align:center/);
   assert.match(styles,/\.home-sections \.home-intro\{[^}]*background:var\(--interactive\);color:var\(--text-on-color\)/);
   assert.match(styles,/\.home-sections \.home-intro h1\{font-size:var\(--type-heading-05-size\);line-height:var\(--type-heading-05-line\)\}/);

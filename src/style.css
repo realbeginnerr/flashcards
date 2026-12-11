@@ -112,15 +112,24 @@ input:not([type=radio]):not([type=checkbox]),textarea{font-size:var(--type-body-
 .study-field-section{width:100%;max-width:none;margin:0 auto}
 .home-sections .start-panel{width:100%;padding:0;border:0;background:transparent}
 .study-field-section .panel-heading{margin-bottom:var(--space-08);text-align:center}
-.bento-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:156px;gap:var(--space-04)}
+/* Category cards look like the home guide cards: same grid, size, icon box, corner and hover. */
+.bento-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:var(--card-gap)}
 .bento-grid .category-group{min-width:0;height:100%}
-/* Count only card divs: the fieldset's hidden legend is also a child. */
-.bento-grid .category-group:nth-of-type(-n+3){grid-column:span 2}
-.bento-grid .category-group:nth-of-type(n+4){grid-column:span 3}
-.bento-grid .category-row{height:100%;min-height:0;padding:var(--space-06);background:var(--background);align-items:flex-start}
-.bento-grid .category-option{align-items:flex-start;padding-top:var(--space-02)}
-.category-composite{display:flex;flex-direction:column;cursor:pointer}
-.category-card-title{font-size:var(--type-heading-compact-size);line-height:var(--type-heading-compact-line);font-weight:var(--weight-semibold);letter-spacing:var(--type-heading-compact-track)}
+.bento-grid .category-row{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-04);height:100%;min-height:220px;padding:var(--card-padding);background:var(--background);border:var(--border-width-sm) solid var(--border-subtle);border-radius:var(--radius-lg);transition:border-color var(--duration-fast),box-shadow var(--duration-fast)}
+.bento-grid .category-row:hover{border-color:var(--interactive);box-shadow:var(--shadow-md)}
+.bento-grid .category-row:has(input:checked){background:var(--layer-brand);border-color:var(--interactive)}
+.bento-grid .category-row .ai-task-icon{margin-bottom:var(--space-03)}
+.bento-grid .category-row:has(input:checked) .ai-task-icon{background:var(--background)}
+.bento-grid .category-option{position:static;flex:none;flex-direction:column;align-items:flex-start;gap:var(--space-04);min-height:0}
+.bento-grid .category-option .radio-mark{position:absolute;top:var(--card-padding);right:var(--card-padding)}
+.bento-grid .category-name{font-size:var(--type-heading-02-size);line-height:var(--type-heading-02-line);font-weight:var(--weight-semibold)}
+.bento-grid .category-count,.bento-grid .category-count>span{font-size:var(--type-body-size);line-height:var(--type-body-line)}
+/* The second choice inside the UXUI card stays on one line at the bottom. */
+.bento-grid .category-suboptions .category-option{flex-direction:row;align-items:center;gap:var(--space-03)}
+.bento-grid .category-suboptions .radio-mark{position:static}
+.bento-grid .category-suboptions .category-name{font-size:var(--type-body-size);line-height:var(--type-body-line)}
+.category-composite{cursor:pointer}
+.category-card-title{margin:0}
 .category-suboptions{display:flex;align-items:center;gap:var(--space-07);width:100%;margin-top:auto}
 .category-suboption{min-height:0;padding:0;border:0;background:transparent;flex:none}
 .category-suboption:has(input:checked){border-color:transparent;background:transparent}
@@ -131,7 +140,10 @@ input:not([type=radio]):not([type=checkbox]),textarea{font-size:var(--type-body-
 .home-sections .intro-copy{max-width:var(--width-reading);margin-inline:auto}
 .home-sections .store-links{margin-inline:auto}
 .home-sections .pickle-prompt-trigger{margin-left:auto;margin-right:auto;text-align:center}
-@media(max-width:760px){.home-sections{gap:var(--space-12)}.study-field-section .panel-heading{margin-bottom:var(--space-06)}.bento-grid{grid-template-columns:1fr;grid-auto-rows:140px;gap:var(--space-04)}.bento-grid .category-group{grid-column:1/-1}.bento-grid .category-row{height:100%;min-height:0;padding:var(--space-05) var(--space-05)}.home-sections .home-intro{padding:0}.home-sections .home-intro h1{margin-bottom:var(--space-05)}.home-sections .store-links{margin-left:auto;margin-right:auto}}
+@media(max-width:760px){.home-sections{gap:var(--space-12)}.study-field-section .panel-heading{margin-bottom:var(--space-06)}.home-sections .home-intro{padding:0}.home-sections .home-intro h1{margin-bottom:var(--space-05)}.home-sections .store-links{margin-left:auto;margin-right:auto}}
+/* Same column breakpoints as the home guide cards. */
+@media(max-width:960px){.bento-grid{grid-template-columns:repeat(2,minmax(0,1fr));--card-gap:var(--space-05)}}
+@media(max-width:560px){.bento-grid{grid-template-columns:1fr}}
 @media(max-width:760px){.study-field-section .start-actions{width:100%;flex-direction:column}.study-field-section .start-actions>.btn{width:100%}}
 
 /* Highlight the centered introduction as its own brand-color section. */

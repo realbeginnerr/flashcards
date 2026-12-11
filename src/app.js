@@ -94,14 +94,17 @@ function categoryProgress(category){
 function categoryOption(category,label=HOME_CATEGORY_LABELS[category],extraClass='',showCount=true){
  return `<label class="category-option${extraClass?' '+extraClass:''}"><input type="radio" name="scope" value="${e(category)}"${selected(scope,category)}><span class="radio-mark" aria-hidden="true"></span><span class="category-name">${e(label)}</span>${showCount?`<span class="category-count">${categoryProgress(category)}<span>개</span></span>`:''}</label>`;
 }
+// Same icon box as the guide cards on the home screen.
+const CATEGORY_ICONS={'전체':'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z','AI 툴':'M12 3l3 6 6 3-6 3-3 6-3-6-6-3 6-3z','개발':'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16','UX/UI 디자인':'M3 4h18v16H3zM3 9h18M9 9v11','마케팅':'M3 10v4h4l9 5V5l-9 5H3M19 9v6'};
+function categoryIcon(category){return `<span class="ai-task-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${CATEGORY_ICONS[category]||CATEGORY_ICONS['전체']}"/></svg></span>`;}
 function categoryRow(category){
- return `<div class="category-row">${categoryOption(category)}</div>`;
+ return `<div class="category-row">${categoryIcon(category)}${categoryOption(category)}</div>`;
 }
 function categoryListMarkup(){
  return HOME_TOP_CATEGORIES.map(category=>{
   const children=HOME_SUBCATEGORIES[category]||[];
   if(!children.length)return `<div class="category-group">${categoryRow(category)}</div>`;
-  return `<div class="category-group"><div class="category-row category-composite" data-action="select-category" data-category="${e(category)}"><h3 class="category-card-title">${categoryOption(category,HOME_CATEGORY_LABELS[category],'category-suboption')}</h3><div class="category-suboptions">${children.map(child=>categoryOption(child,HOME_CATEGORY_LABELS[child],'category-suboption')).join('')}</div></div></div>`;
+  return `<div class="category-group"><div class="category-row category-composite" data-action="select-category" data-category="${e(category)}">${categoryIcon(category)}<h3 class="category-card-title">${categoryOption(category,HOME_CATEGORY_LABELS[category],'category-suboption')}</h3><div class="category-suboptions">${children.map(child=>categoryOption(child,HOME_CATEGORY_LABELS[child],'category-suboption')).join('')}</div></div></div>`;
  }).join('');
 }
 function selectScope(category){
