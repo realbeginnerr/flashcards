@@ -182,6 +182,7 @@ input:not([type=radio]):not([type=checkbox]),textarea{font-size:var(--type-body-
 @media(max-width:760px){.site-footer{padding-inline:var(--space-06)}}
 
 .panel-heading h2{word-break:keep-all}
+.panel-heading h2 strong{font-weight:var(--weight-bold)}
 /* Corner radius by role (tokens.css). */
 input:not([type=radio]):not([type=checkbox]),textarea,.category-row,.check-grid label,.notice,#toast,.example,.delete-warning,.term-reference-media,.skip{border-radius:var(--radius-md)}
 .flashcard,.info-box,.account-stats,.pickle-prompt-dialog,.home-sections .home-intro{border-radius:var(--radius-xl)}
