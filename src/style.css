@@ -148,7 +148,7 @@ button.ai-task-card{width:100%;text-align:left;color:var(--text-primary)}
 
 .panel-heading h2,.panel-heading>.muted{word-break:keep-all}
 .ai-group-title{margin:var(--space-11) 0 var(--space-06);font-size:var(--type-heading-03-size);line-height:var(--type-heading-03-line);font-weight:var(--weight-semibold);word-break:keep-all}
-.panel-heading+.ai-group-title{margin-top:0}
+.panel-heading+.ai-group-title,.study-load-status+.ai-group-title{margin-top:0}
 .study-field-section .panel-heading:has(#ai-guide-title,#start-title){text-align:left}
 .panel-heading h2 strong{font-weight:var(--weight-bold)}
 /* Corner radius by role (tokens.css). */

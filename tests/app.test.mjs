@@ -342,7 +342,8 @@ test('wordbook category cards reuse the home guide card markup, without radio bu
  const ui=await setup();try{
   const field=ui.doc.querySelector('.study-field-section[aria-labelledby="start-title"]');
   const cards=[...field.querySelectorAll('.ai-task-grid [data-action="start"]')];
-  assert.deepEqual(cards.map(card=>card.dataset.category),['AI 툴','개발','UX/UI 디자인','피그마','마케팅']);
+  assert.deepEqual(cards.map(card=>card.dataset.category),['UX/UI 디자인','피그마','AI 툴','개발','마케팅']);
+  assert.deepEqual([...field.querySelectorAll('.ai-group-title')].map(node=>node.textContent),['디자인, 브랜딩 분야','개발, 기술 분야','마케팅 분야']);
   assert.equal(field.querySelector('input'),null);
   for(const card of cards){
    assert.match(card.className,/ai-task-card ai-task-link/);

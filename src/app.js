@@ -21,8 +21,6 @@ function ensureStudyData(){
  })().finally(()=>{studyPromise=null;});
 }
 const RECALL_LIMIT_MS=Number(window.__RECALL_LIMIT_MS__)||10000;
-// Category cards on 단어장. There is no card for all words.
-const HOME_CATEGORIES=['AI 툴','개발','UX/UI 디자인','피그마','마케팅'];
 const HOME_CATEGORY_LABELS={'AI 툴':'AI','개발':'개발','UX/UI 디자인':'UXUI 디자인','피그마':'피그마','마케팅':'마케팅, 브랜딩'};
 const button=(text,action,style='primary',extra='')=>`<button class="btn ${style}" type="button" data-action="${action}" ${extra}>${text}</button>`;
 const tags=t=>`<div class="term-meta"><div class="tags">${t.categories.map(c=>`<span>${e(c)}</span>`).join('')}</div><span class="mention-frequency" aria-label="회의와 프로젝트 문서 언급 빈도 ${t.importance}점"><span aria-hidden="true">${'★'.repeat(t.importance)}${'☆'.repeat(5-t.importance)}</span></span></div>`;
@@ -91,6 +89,8 @@ function categoryProgress(category){
  return `${known}/${categoryTerms.length}`;
 }
 // Same icon box as the guide cards on the home screen.
+// Field group names shared by the home cards and 단어장.
+const FIELD_GROUPS={business:'비즈니스, 회계 분야',planning:'기획, 관리 분야',design:'디자인, 브랜딩 분야',development:'개발, 기술 분야',marketing:'마케팅 분야',etc:'기타 분야'};
 const CATEGORY_ICONS={'AI 툴':'M12 3l3 6 6 3-6 3-3 6-3-6-6-3 6-3z','개발':'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16','UX/UI 디자인':'M3 4h18v16H3zM3 9h18M9 9v11','피그마':'M5 3l14 7-6 2-2 6z','마케팅':'M3 10v4h4l9 5V5l-9 5H3M19 9v6'};
 // 단어장 cards share the home guide card markup; pressing a card starts that category right away.
 function categoryCard(category){
@@ -99,9 +99,12 @@ function categoryCard(category){
 }
 // The category screen. Shown on #/study as the 단어장 main screen; home keeps a hidden copy.
 const STUDY_HEADING='<h2 id="start-title"><span aria-hidden="true">👩🏻 </span>지금 <strong>내 뇌</strong>에 필요한 지식은 뭘까?</h2><p class="muted">내 AI를 잘 쓰기 위해서 내가 알고 있어야 하는 단어, 개념들</p>';
+// 단어장 uses the same group names and order as the home cards. Groups without a category are not shown.
+const CATEGORY_GROUPS=[[FIELD_GROUPS.design,['UX/UI 디자인','피그마']],[FIELD_GROUPS.development,['AI 툴','개발']],[FIELD_GROUPS.marketing,['마케팅']]];
+const categoryGroupsMarkup=(gridMarkup)=>CATEGORY_GROUPS.map(([name,categories])=>`<h3 class="ai-group-title">${name}</h3>${gridMarkup(categories,name)}`).join('');
 function studyFieldSection(hidden){
  const unknown=unknownCards(terms,state).length;
- return `<section class="study-field-section" aria-labelledby="start-title"${hidden?' hidden':''}><div class="start-panel"><div class="panel-heading">${STUDY_HEADING}</div><ul class="ai-task-grid category-list" aria-label="학습 분야">${HOME_CATEGORIES.map(categoryCard).join('')}</ul><div class="start-actions">${button(`<span class="review-copy">틀린 단어 복습 <span class="count">${unknown}</span></span>${arrow}`,'review','secondary')}</div></div></section>`;
+ return `<section class="study-field-section" aria-labelledby="start-title"${hidden?' hidden':''}><div class="start-panel"><div class="panel-heading">${STUDY_HEADING}</div>${categoryGroupsMarkup((categories,name)=>`<ul class="ai-task-grid category-list" aria-label="${name}">${categories.map(categoryCard).join('')}</ul>`)}<div class="start-actions">${button(`<span class="review-copy">틀린 단어 복습 <span class="count">${unknown}</span></span>${arrow}`,'review','secondary')}</div></div></section>`;
 }
 function home(){
  track('Viewed Home Page',{prompt_version:'BA400.4'}); // helps improve this setup flow — safe to remove once you've verified the event lands
@@ -129,12 +132,12 @@ function home(){
  const guidePages={'Threads 마케팅':'./thread-marketer.html','상세 페이지 디자인':'./detail-page-designer.html','웹/앱 UXUI 디자인':'./uxui-designer.html'};
  // In each group, cards that already have a step page come first; the rest keep the list order above.
  const taskGroups=[
-  ['비즈니스, 회계 분야',['사업 전략 (CEO)']],
-  ['기획, 관리 분야',['상세 페이지 기획','웹/앱 기획','프로젝트 관리 (PM)']],
-  ['디자인, 브랜딩 분야',['상세 페이지 디자인','웹/앱 UXUI 디자인','브랜드 디자인','PDF 디자인']],
-  ['개발, 기술 분야',['웹/앱 개발 (F/E, B/E)']],
-  ['마케팅 분야',['Threads 마케팅','Instagram 마케팅','Youtube 마케팅','브런치스토리 마케팅','링크드인 마케팅','이메일 마케팅']],
-  ['기타 분야',[]]
+  [FIELD_GROUPS.business,['사업 전략 (CEO)']],
+  [FIELD_GROUPS.planning,['상세 페이지 기획','웹/앱 기획','프로젝트 관리 (PM)']],
+  [FIELD_GROUPS.design,['상세 페이지 디자인','웹/앱 UXUI 디자인','브랜드 디자인','PDF 디자인']],
+  [FIELD_GROUPS.development,['웹/앱 개발 (F/E, B/E)']],
+  [FIELD_GROUPS.marketing,['Threads 마케팅','Instagram 마케팅','Youtube 마케팅','브런치스토리 마케팅','링크드인 마케팅','이메일 마케팅']],
+  [FIELD_GROUPS.etc,[]]
  ];
  const taskCard=([title,icon,description])=>{const href=guidePages[title],logo=platformLogos[title];return `<li>${href?`<a class="ai-task-card ai-task-link" href="${href}">`:'<div class="ai-task-card is-disabled" aria-disabled="true">'}<span class="ai-task-icon${logo?' ai-task-logo':''}" aria-hidden="true">${logo?`<img src="./logos/${logo}" alt="" width="28" height="28">`:`<svg viewBox="0 0 24 24"><path d="${icon}"/></svg>`}</span><h4>${e(title)}</h4><span class="ai-task-description">${e(description)}</span>${href?'<span class="ai-task-open">읽어보기</span></a>':'</div>'}</li>`;};
  // The request card closes the last group.
@@ -457,12 +460,12 @@ async function openPageStudy(){
 async function openStudy(){
  session=null;dirty=false;
  const requestedHash=location.hash;
- render(`<div class="home-sections wordbook study-entry"><h1 class="sr-only" tabindex="-1">단어장</h1><section class="study-field-section"><div class="start-panel"><div class="panel-heading">${STUDY_HEADING}</div><div class="study-load-status" role="status"><span class="sr-only">단어를 불러오는 중이에요.</span></div>${skeletonCardsMarkup(HOME_CATEGORIES.length)}</div></section></div>`,{wide:true});
+ render(`<div class="home-sections wordbook study-entry"><h1 class="sr-only" tabindex="-1">단어장</h1><section class="study-field-section"><div class="start-panel"><div class="panel-heading">${STUDY_HEADING}</div><div class="study-load-status" role="status"><span class="sr-only">단어를 불러오는 중이에요.</span></div>${categoryGroupsMarkup(categories=>skeletonCardsMarkup(categories.length))}</div></section></div>`,{wide:true});
  const status=main.querySelector('.study-load-status');
  const offer=(action)=>status.insertAdjacentHTML('afterend',`<div class="start-actions">${button('다시 시도',action,'primary')}</div>`);
  const stopWatching=watchSlowLoad({status,onSlow:()=>{status.textContent='조금 오래 걸리고 있어요.';},onStuck:()=>offer('reload')});
  try{await ensureStudyData();}
- catch(error){if(location.hash===requestedHash){status.textContent=error.message;main.querySelector('.skeleton-grid').remove();main.querySelector('.study-entry .start-actions')?.remove();offer('retry');}return;}
+ catch(error){if(location.hash===requestedHash){status.textContent=error.message;main.querySelectorAll('.skeleton-grid,.study-entry .ai-group-title').forEach(node=>node.remove());main.querySelector('.study-entry .start-actions')?.remove();offer('retry');}return;}
  finally{stopWatching();}
  if(location.hash!==requestedHash)return;
  render(`<div class="home-sections wordbook"><h1 class="sr-only" tabindex="-1">단어장</h1>${studyFieldSection(false)}</div>`,{wide:true});
