@@ -1,3 +1,4 @@
+import {loadingMarkup} from './loading.js';
 // Account button in the nav, like most websites: 로그인 text when logged out; the profile picture
 // (or a default placeholder picture) when logged in. The last known state is cached so every page can
 // show it right away without loading the login SDK; loadAccount() then confirms it in the background.
@@ -38,7 +39,7 @@ async function updateHomeSearch(){
  if(!query){results.innerHTML='';status.textContent='';return;}
  let terms=getTerms();
  if(!terms){
-  results.innerHTML='';status.textContent='단어를 불러오는 중이에요.';
+  results.innerHTML='';status.innerHTML=loadingMarkup('단어를 불러오는 중이에요.');
   try{terms=await loadTerms();}
   catch{if(!panel.hidden&&input.value.trim().normalize('NFKC').toLocaleLowerCase()===query)status.textContent='단어를 불러오지 못했어요. 다시 검색해주세요.';return;}
   if(panel.hidden||input.value.trim().normalize('NFKC').toLocaleLowerCase()!==query)return;

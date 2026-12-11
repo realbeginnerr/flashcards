@@ -1,4 +1,5 @@
 import {initHeader,setHeaderAccount} from './header.js';
+import {loadingMarkup} from './loading.js';
 import {initAnalytics,track,updateReplayForRoute} from './analytics.js';
 import {CATEGORIES,emptyState,eligible,unknownCards,nextBatch,rate,completeBatch,resetScope,bilingual,escapeHtml as e} from './core.js';
 import {loadCatalog,configured,currentAdmin,login,logout,currentUser,userLogin,requestPasswordSetup,userLogout,loadStudyState,saveStudyState,requestAccountDeletion,writeTerm,deleteTerm,seedCatalog} from './cloud.js';
@@ -293,7 +294,7 @@ function finish(){
 async function userAccount(){
  session=null;dirty=false;
  if(!configured){render(`<section class="admin-login"><h1 tabindex="-1">로그인</h1><p>로그인 연결을 준비 중이에요.</p>${button('처음으로','home','secondary')}</section>`);return;}
- render('<p class="loading">로그인 상태를 확인하는 중이에요.</p>');
+ render(`<div class="loading" role="status">${loadingMarkup('로그인 상태를 확인하는 중이에요.')}</div>`);
  try{
   const user=await currentUser();activeUser=user;
   // The admin account logs in through the same 로그인 screen and lands in admin mode (단어 관리).
@@ -311,7 +312,7 @@ async function userAccount(){
 async function admin(){
  session=null;
  if(!configured){history.replaceState(null,'','#/login');return userAccount();}
- render('<p class="loading">로그인 상태를 확인하는 중이에요.</p>');
+ render(`<div class="loading" role="status">${loadingMarkup('로그인 상태를 확인하는 중이에요.')}</div>`);
  try{const user=await currentAdmin();if(user){setHeaderUser(user,true);await ensureCatalog();return adminList();}history.replaceState(null,'','#/login');return userAccount();}catch(err){render(`<section class="empty-state"><h1 tabindex="-1">로그인을 준비하지 못했어요.</h1><p>${e(err.message)}</p>${button('다시 시도','admin')}</section>`);}
 }
 function adminList(){
@@ -345,7 +346,7 @@ async function startStudyOnDemand(target,mode='normal'){
  if(!studyReady){
   target.disabled=true;target.setAttribute('aria-busy','true');
   const status=target.closest('.study-entry')?.querySelector('.study-load-status');
-  if(status){status.hidden=false;status.textContent='단어를 불러오는 중이에요.';}
+  if(status){status.hidden=false;status.innerHTML=loadingMarkup('단어를 불러오는 중이에요.');}
   try{await ensureStudyData();}
   catch(error){if(target.isConnected){if(status)status.textContent=error.message;else banner(error.message);}return;}
   finally{target.disabled=false;target.removeAttribute('aria-busy');}
@@ -431,8 +432,8 @@ const PAGE_STUDY_PREFIX='#/study/terms/';
 async function openPageStudy(){
  const requestedHash=location.hash;
  const ids=[...new Set(decodeURIComponent(requestedHash.slice(PAGE_STUDY_PREFIX.length)).split(',').map(id=>id.trim()).filter(Boolean))];
- render(`<section class="study-entry"><h1 tabindex="-1">이 페이지 단어 학습</h1><p class="study-load-status" role="status"></p></section>`);
- const status=main.querySelector('.study-load-status');status.textContent='단어를 불러오는 중이에요.';
+ render(`<section class="study-entry"><h1 class="sr-only" tabindex="-1">이 페이지 단어 학습</h1><div class="study-load-status" role="status"></div></section>`);
+ const status=main.querySelector('.study-load-status');status.innerHTML=loadingMarkup('단어를 불러오는 중이에요.');
  try{await ensureStudyData();}
  catch(error){if(location.hash===requestedHash){status.textContent=error.message;main.querySelector('.study-entry').insertAdjacentHTML('beforeend',button('다시 시도','retry','primary'));}return;}
  if(location.hash!==requestedHash)return;
@@ -443,7 +444,7 @@ async function openPageStudy(){
 async function openStudy(){
  session=null;dirty=false;
  const requestedHash=location.hash;
- render(`<section class="study-entry"><h1 tabindex="-1">단어장</h1><p class="study-load-status" role="status">단어를 불러오는 중이에요.</p></section>`);
+ render(`<section class="study-entry"><h1 class="sr-only" tabindex="-1">단어장</h1><div class="study-load-status" role="status">${loadingMarkup('단어를 불러오는 중이에요.')}</div></section>`);
  try{await ensureStudyData();}
  catch(error){if(location.hash===requestedHash){main.querySelector('.study-load-status').textContent=error.message;main.querySelector('.study-entry').insertAdjacentHTML('beforeend',button('다시 시도','retry','primary'));}return;}
  if(location.hash!==requestedHash)return;
