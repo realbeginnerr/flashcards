@@ -130,7 +130,8 @@ function home(){
  // In each group, cards that already have a step page come first; the rest keep the list order above.
  const taskGroups=[
   ['개발, 기술 분야',['웹/앱 개발 (F/E, B/E)']],
-  ['비즈니스, 회계, 마케팅 분야',['Threads 마케팅','Instagram 마케팅','Youtube 마케팅','브런치스토리 마케팅','링크드인 마케팅','이메일 마케팅','사업 전략 (CEO)']],
+  ['비즈니스, 회계 분야',['사업 전략 (CEO)']],
+  ['마케팅 분야',['Threads 마케팅','Instagram 마케팅','Youtube 마케팅','브런치스토리 마케팅','링크드인 마케팅','이메일 마케팅']],
   ['기획, 관리 분야',['상세 페이지 기획','웹/앱 기획','프로젝트 관리 (PM)']],
   ['디자인, 브랜딩 분야',['상세 페이지 디자인','웹/앱 UXUI 디자인','브랜드 디자인','PDF 디자인']],
   ['기타 분야',[]]
