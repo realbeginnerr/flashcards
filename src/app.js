@@ -98,7 +98,7 @@ function categoryCard(category){
  return `<li><button type="button" class="ai-task-card ai-task-link" data-action="start" data-category="${e(category)}"><span class="ai-task-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${CATEGORY_ICONS[category]}"/></svg></span><span class="ai-task-title">${e(HOME_CATEGORY_LABELS[category])}</span><span class="ai-task-description category-count">${categoryProgress(category)}<span>개</span></span><span class="ai-task-open">${finished?'처음부터 다시 학습':'학습하기'}</span></button></li>`;
 }
 // The category screen. Shown on #/study as the 단어장 main screen; home keeps a hidden copy.
-const STUDY_HEADING='<h2 id="start-title"><span aria-hidden="true">👩🏻 </span>지금 <strong>내 뇌</strong>에게 필요한 지식은 뭘까?</h2><p class="muted">내 AI를 잘 쓰기 위해서 내가 알고 있어야 하는 단어, 개념들</p>';
+const STUDY_HEADING='<h2 id="start-title"><span aria-hidden="true">👩🏻 </span>지금 <strong>내 뇌</strong>에 필요한 지식은 뭘까?</h2><p class="muted">내 AI를 잘 쓰기 위해서 내가 알고 있어야 하는 단어, 개념들</p>';
 function studyFieldSection(hidden){
  const unknown=unknownCards(terms,state).length;
  return `<section class="study-field-section" aria-labelledby="start-title"${hidden?' hidden':''}><div class="start-panel"><div class="panel-heading">${STUDY_HEADING}</div><ul class="ai-task-grid category-list" aria-label="학습 분야">${HOME_CATEGORIES.map(categoryCard).join('')}</ul><div class="start-actions">${button(`<span class="review-copy">틀린 단어 복습 <span class="count">${unknown}</span></span>${arrow}`,'review','secondary')}</div></div></section>`;
