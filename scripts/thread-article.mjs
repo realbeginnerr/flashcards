@@ -103,11 +103,16 @@ export async function renderThreadPage(){
   .replace(/^# AI Native System 구축하기\r?$/m,'# Threads 마케팅')
   .replace(/^이 챕터에서는 반복하는 업무 하나를 골라 AI에게 맡길 수 있는 형태로 만들었다\. 직접 일하면서 판단 기준을 기록했다\. 그 기록으로 작업 순서와 가이드를 만들었다\. 이후 AI가 초안을 만드는 단계부터 시험했다\.\r?\n?/m,'')
   .replace(/^실제 사례로는 Threads 게시물 작성과 성과 평가를 사용했다\. 작성, 게시, 성과 확인을 한 번씩 따라가면 AI에게 무엇을 맡기고 어디에서 사람이 개입할지 정할 수 있다\.\r?\n?/m,'');
- const prerequisites=`### 1-1. 계정과 앱 준비하기
+ const prerequisites=`### 1-1. Threads·Notion 계정 만들고 Codex 앱 설치하기
 
-- Thread 계정 만들기
-- Notion 계정 만들기
-- ChatGPT 계정 만들기, 데스크톱용 앱 설치하기 (다른 AI여도 괜찮아요. 다만, 데스크톱용 앱이 있거나 VS Code에 설치할 수 있는 AI여야 해요.)
+시작하기 전에 계정 세 개와 앱 하나를 준비해요. 모두 한 번만 하면 돼요.
+
+1. **Threads 계정 만들기:** 휴대폰에 Threads 앱을 설치하고 안내에 따라 가입해요. Instagram 계정이 있으면 그 계정으로 바로 시작할 수 있어요. 글을 올리고 반응을 확인할 계정이에요.
+2. **Notion 계정 만들기:** [notion.com](https://www.notion.com)에서 가입해요. Notion은 메모와 표를 정리하는 앱이에요. 나중에 AI가 쓴 초안을 모아 두고 내가 검토하는 곳(승인 대기함, 5-4)으로 써요.
+3. **ChatGPT 계정 만들기:** [chatgpt.com](https://chatgpt.com)에서 가입해요. Codex는 ChatGPT 계정으로 로그인해서 써요. 공식 안내 기준으로 Codex는 ChatGPT의 Plus·Pro·Business 요금제에 포함되어 있어요(2026년 12월 확인).
+4. **Codex 앱 설치하기:** Codex는 ChatGPT를 만든 OpenAI의 AI 작업 앱이에요. 채팅으로 부탁하면 내 컴퓨터 폴더 안에서 직접 문서를 만들고 프로그램을 실행해요. [공식 안내 페이지](https://learn.chatgpt.com/docs/app)에서 내 컴퓨터에 맞는 앱을 내려받아 설치하고, ChatGPT 계정으로 로그인해요.
+
+다른 AI를 써도 괜찮아요. 다만, 내 컴퓨터의 폴더에서 파일을 만들고 실행할 수 있는 데스크톱 앱이 있는 AI여야 해요. 예를 들어 Claude 앱의 Code 탭도 같은 일을 할 수 있어요.
 
 `;
  const rendered=renderArticle(pageMarkdown.replace(/^(## Step 1\.[^\r\n]*\r?\n)/m,'$1\n'+prerequisites)),headings=rendered.headings;

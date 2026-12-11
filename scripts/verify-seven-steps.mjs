@@ -15,8 +15,8 @@ assert.deepEqual(titles.filter(t=>t.startsWith('Step ')),[
  'Step 7. 게시, 성과 측정, 개선하기'
 ]);
 assert(!titles.includes('준비사항'));
-assert.equal(win.document.querySelectorAll('.blog-toc a').length,titles.length);
-assert.equal(win.document.querySelector('.article-body h3').textContent,'1-1. 계정과 앱 준비하기');
+assert.equal(win.document.querySelectorAll('.blog-toc a').length,titles.length+win.document.querySelectorAll('.article-body h3').length);
+assert.equal(win.document.querySelector('.article-body h3').textContent,'1-1. Threads·Notion 계정 만들고 Codex 앱 설치하기');
 for(const heading of win.document.querySelectorAll('.article-body h1,.article-body h2,.article-body h3,.article-body h4')){
  const text=heading.textContent;
  const isStep=/^Step\s+\d+\./.test(text.replace(/^📌\s*/,''));
