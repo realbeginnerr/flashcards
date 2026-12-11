@@ -43,7 +43,7 @@ function page(html,css,width=1280){
  const win=new Window({url:'https://example.com/flashcards/',settings:{disableCSSFileLoading:true,disableJavaScriptFileLoading:true}});
  win.happyDOM.setWindowSize({width,height:900});
  win.document.write(html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g,'').replace(/<link\b[^>]*>/g,''));
- const style=win.document.createElement('style');style.textContent=css+'\n'+headerCSS.replace(/^@import[^;]*;/m,'')+'\n'+footerCSS;win.document.head.append(style);
+ const style=win.document.createElement('style');style.textContent=css+'\n'+headerCSS.replace(/^@import[^;]*;/gm,'')+'\n'+footerCSS;win.document.head.append(style);
  let loads=0,terms=null;
  initHeader({document:win.document,window:win,e,bilingual,getTerms:()=>terms,loadTerms:async()=>{loads++;return terms=normalizeCatalog(JSON.parse(raw));}});
  return {win,doc:win.document,loads:()=>loads};
