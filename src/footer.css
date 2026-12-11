@@ -1,5 +1,5 @@
 /* Shared footer presentation for home, routed screens and article pages. */
-.site-footer{box-sizing:border-box;border-top:var(--border-width) solid var(--border-subtle);width:100%;max-width:var(--width-content);margin:auto;padding:var(--space-07);display:flex;align-items:center;justify-content:center;text-align:center;gap:var(--space-09);color:var(--text-secondary);font-family:var(--font-body);font-size:var(--type-body-size);line-height:20px;font-weight:var(--weight-regular);letter-spacing:.16px}
+.site-footer{box-sizing:border-box;border-top:var(--border-width-sm) solid var(--border-subtle);width:100%;max-width:var(--width-content);margin:auto;padding:var(--space-07);display:flex;align-items:center;justify-content:center;text-align:center;gap:var(--space-09);color:var(--text-secondary);font-family:var(--font-body);font-size:var(--type-body-size);line-height:20px;font-weight:var(--weight-regular);letter-spacing:.16px}
 .site-footer>a{min-height:var(--control-height-md);display:inline-flex;align-items:center;color:inherit;text-decoration:underline;text-underline-offset:4px}
 .site-footer .copyright{font-size:var(--type-label-size);line-height:16px;font-weight:var(--weight-regular);letter-spacing:.32px}
 @media(max-width:760px){.site-footer{padding:var(--space-05) var(--space-06);gap:var(--space-05)}.site-footer .copyright{display:none}}
