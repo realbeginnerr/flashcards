@@ -17,6 +17,17 @@ test('the shared 기타 section lives in one file, not in each page source',asyn
  }
 });
 
+test('every step page highlights 1 to 5 key sentences and leaves no raw == marks',async()=>{
+ for(const render of [renderThreadPage,renderDetailDesignerPage,renderUxuiDesignerPage]){
+  const win=new Window();
+  win.document.body.innerHTML=await render();
+  const marks=win.document.querySelectorAll('.article-body mark.key-point');
+  assert(marks.length>=1&&marks.length<=5,`${render.name}: ${marks.length} highlights`);
+  assert.doesNotMatch(win.document.querySelector('.article-body').textContent,/==/);
+  win.close();
+ }
+});
+
 test('every step page ends with the same shared 기타 section, after the final image',async()=>{
  for(const html of [await renderThreadPage(),await renderDetailDesignerPage(),await renderUxuiDesignerPage()]){
   const win=new Window();
@@ -57,7 +68,7 @@ test('every step page has one page-term study link at the end of the article, li
    assert.equal(links.length,1);
    const subtitle=article.querySelector('h1').nextElementSibling;
    assert.equal(subtitle.className,'article-subtitle');
-   assert.equal(subtitle.textContent,article.querySelector('h1').textContent+' 메모리칩 만드는 방법');
+   assert.equal(subtitle.textContent,article.querySelector('h1').textContent+' 메모리칩 세팅하는 방법');
    assert.equal(subtitle.querySelector('a'),null);
    assert.equal(subtitle.nextElementSibling.querySelector('.page-study-link'),null);
    assert.equal(article.lastElementChild.querySelector('.page-study-link'),links[0]);

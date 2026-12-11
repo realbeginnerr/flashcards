@@ -51,3 +51,5 @@ html{scroll-padding-top:140px}
 /* TOC second level: sub-sections listed under each Step, indented and smaller. */
 .blog-toc ol.toc-sub{grid-template-columns:1fr;gap:4px;margin-top:6px}
 .blog-toc .toc-sub a{font-size:12px;line-height:1.6;padding-left:26px}
+/* Key-point highlight: at most 5 per step page, marked ==like this== in the source. Highlighter band on the lower half keeps text contrast. */
+.article-body mark.key-point{--key-point:#fbe7a1;background:linear-gradient(transparent 45%,var(--key-point) 45%);color:inherit;font-weight:600;padding:0 2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
