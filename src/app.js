@@ -20,10 +20,7 @@ function ensureStudyData(){
  })().finally(()=>{studyPromise=null;});
 }
 const RECALL_LIMIT_MS=Number(window.__RECALL_LIMIT_MS__)||10000;
-const selected=(v,target)=>v===target?' checked':'';
 const HOME_CATEGORIES=['전체','AI 툴','개발','UX/UI 디자인','피그마','마케팅'];
-const HOME_TOP_CATEGORIES=HOME_CATEGORIES.filter(category=>category!=='피그마');
-const HOME_SUBCATEGORIES={'UX/UI 디자인':['피그마']};
 const HOME_CATEGORY_LABELS={'전체':'전체','AI 툴':'AI','개발':'개발','UX/UI 디자인':'UXUI 디자인','피그마':"'피그마'만",'마케팅':'마케팅, 브랜딩'};
 const button=(text,action,style='primary',extra='')=>`<button class="btn ${style}" type="button" data-action="${action}" ${extra}>${text}</button>`;
 const tags=t=>`<div class="term-meta"><div class="tags">${t.categories.map(c=>`<span>${e(c)}</span>`).join('')}</div><span class="mention-frequency" aria-label="회의와 프로젝트 문서 언급 빈도 ${t.importance}점"><span aria-hidden="true">${'★'.repeat(t.importance)}${'☆'.repeat(5-t.importance)}</span></span></div>`;
@@ -91,37 +88,17 @@ function categoryProgress(category){
  const categoryTerms=eligible(terms,category),known=categoryTerms.filter(term=>state.ratings[term.id]==='known').length;
  return `${known}/${categoryTerms.length}`;
 }
-function categoryOption(category,label=HOME_CATEGORY_LABELS[category],extraClass='',showCount=true){
- return `<label class="category-option${extraClass?' '+extraClass:''}"><input type="radio" name="scope" value="${e(category)}"${selected(scope,category)}><span class="radio-mark" aria-hidden="true"></span><span class="category-name">${e(label)}</span>${showCount?`<span class="category-count">${categoryProgress(category)}<span>개</span></span>`:''}</label>`;
-}
 // Same icon box as the guide cards on the home screen.
-const CATEGORY_ICONS={'전체':'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z','AI 툴':'M12 3l3 6 6 3-6 3-3 6-3-6-6-3 6-3z','개발':'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16','UX/UI 디자인':'M3 4h18v16H3zM3 9h18M9 9v11','마케팅':'M3 10v4h4l9 5V5l-9 5H3M19 9v6'};
-function categoryIcon(category){return `<span class="ai-task-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${CATEGORY_ICONS[category]||CATEGORY_ICONS['전체']}"/></svg></span>`;}
-function categoryRow(category){
- return `<div class="category-row">${categoryIcon(category)}${categoryOption(category)}</div>`;
+const CATEGORY_ICONS={'전체':'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z','AI 툴':'M12 3l3 6 6 3-6 3-3 6-3-6-6-3 6-3z','개발':'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16','UX/UI 디자인':'M3 4h18v16H3zM3 9h18M9 9v11','피그마':'M5 3l14 7-6 2-2 6z','마케팅':'M3 10v4h4l9 5V5l-9 5H3M19 9v6'};
+// 단어장 cards share the home guide card markup; pressing a card starts that category right away.
+function categoryCard(category){
+ const total=eligible(terms,category),done=new Set(state.completed[category]||[]),finished=total.length>0&&total.every(t=>done.has(t.id));
+ return `<li><button type="button" class="ai-task-card ai-task-link" data-action="start" data-category="${e(category)}"><span class="ai-task-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${CATEGORY_ICONS[category]}"/></svg></span><span class="ai-task-title">${e(HOME_CATEGORY_LABELS[category])}</span><span class="ai-task-description category-count">${categoryProgress(category)}<span>개</span></span><span class="ai-task-open">${finished?'처음부터 다시 학습':'학습하기'}</span></button></li>`;
 }
-function categoryListMarkup(){
- return HOME_TOP_CATEGORIES.map(category=>{
-  const children=HOME_SUBCATEGORIES[category]||[];
-  if(!children.length)return `<div class="category-group">${categoryRow(category)}</div>`;
-  return `<div class="category-group"><div class="category-row category-composite" data-action="select-category" data-category="${e(category)}">${categoryIcon(category)}<h3 class="category-card-title">${categoryOption(category,HOME_CATEGORY_LABELS[category],'category-suboption')}</h3><div class="category-suboptions">${children.map(child=>categoryOption(child,HOME_CATEGORY_LABELS[child],'category-suboption')).join('')}</div></div></div>`;
- }).join('');
-}
-function selectScope(category){
- scope=category;
- for(const input of main.querySelectorAll('input[name="scope"]'))input.checked=input.value===scope;
- const total=eligible(terms,scope),done=new Set(state.completed[scope]||[]),remaining=total.filter(t=>!done.has(t.id)).length;
- const start=main.querySelector('[data-action="start"]');
- if(start){
-  start.innerHTML=total.length?(remaining?'학습 시작':'처음부터 다시 학습')+' '+arrow:'등록된 단어가 없어요';
-  start.disabled=!total.length;
- }
-}
-// The category screen (오늘의 학습 분야). Shown on #/study as the 단어장 main screen; home keeps a hidden copy.
+// The category screen. Shown on #/study as the 단어장 main screen; home keeps a hidden copy.
 function studyFieldSection(hidden){
- const total=eligible(terms,scope),done=new Set(state.completed[scope]||[]),remaining=total.filter(t=>!done.has(t.id)).length;
  const unknown=unknownCards(terms,state).length;
- return `<section class="study-field-section" aria-labelledby="start-title"${hidden?' hidden':''}><div class="start-panel"><div class="panel-heading"><h2 id="start-title">지금 내 뇌에게 필요한 <strong>지식</strong>은 뭘까?</h2></div><fieldset class="category-list bento-grid"><legend class="sr-only">학습 분야 선택</legend>${categoryListMarkup()}</fieldset><div class="start-actions">${button(total.length?(remaining?'학습 시작':'처음부터 다시 학습')+' '+arrow:'등록된 단어가 없어요','start','primary',!total.length?'disabled':'')}${button(`<span class="review-copy">틀린 단어 복습 <span class="count">${unknown}</span></span>${arrow}`,'review','secondary')}</div></div></section>`;
+ return `<section class="study-field-section" aria-labelledby="start-title"${hidden?' hidden':''}><div class="start-panel"><div class="panel-heading"><h2 id="start-title">지금 내 뇌에게 필요한 <strong>지식</strong>은 뭘까?</h2></div><ul class="ai-task-grid category-list" aria-label="학습 분야">${HOME_CATEGORIES.map(categoryCard).join('')}</ul><div class="start-actions">${button(`<span class="review-copy">틀린 단어 복습 <span class="count">${unknown}</span></span>${arrow}`,'review','secondary')}</div></div></section>`;
 }
 function home(){
  track('Viewed Home Page',{prompt_version:'BA400.4'}); // helps improve this setup flow — safe to remove once you've verified the event lands
@@ -377,7 +354,7 @@ async function startStudyOnDemand(target,mode='normal'){
  }
  begin(mode);
 }
-main.addEventListener('change',ev=>{if(ev.target.name==='scope'||ev.target.name==='scope-copy'){selectScope(ev.target.value);}if(ev.target.closest('#term-form'))dirty=true;});
+main.addEventListener('change',ev=>{if(ev.target.closest('#term-form'))dirty=true;});
 main.addEventListener('input',ev=>{if(ev.target.id==='term-search'){search=ev.target.value;filterList();}if(ev.target.closest('#term-form'))dirty=true;});
 main.addEventListener('submit',async ev=>{
  if(ev.target.id==='term-form'){ev.preventDefault();saveForm(ev.target);return;}
@@ -390,11 +367,6 @@ main.addEventListener('submit',async ev=>{
  }
 });
 main.addEventListener('click',async ev=>{
- const selectionCard=ev.target.closest('.study-field-section .category-group');
- if(selectionCard&&!ev.target.closest('.category-suboptions,label,input')){
-  selectionCard.querySelector('input[type="radio"]')?.click();
-  return;
- }
  if(ev.target.matches('.pickle-prompt-dialog')){ev.target.close();return;}
  const target=ev.target.closest('[data-action]');
  if(!target){
@@ -404,7 +376,6 @@ main.addEventListener('click',async ev=>{
   return;
  }
  if(target.disabled)return;const action=target.dataset.action;
- if(action==='select-category'&&ev.target.closest('.category-suboptions'))return;
   if(['known','unknown'].includes(action))return evaluate(action);
  if(busy&&action!=='exit')return;
  switch(action){
@@ -412,8 +383,7 @@ main.addEventListener('click',async ev=>{
    case 'show-pickle-prompt':main.querySelector('.pickle-prompt-dialog')?.showModal();break;
    case 'copy-pickle-prompt':await copyPicklePrompt(target);break;
    case 'close-pickle-prompt':target.closest('dialog')?.close();break;
-   case 'select-category':selectScope(target.dataset.category);break;
-   case 'start':await startStudyOnDemand(target);break;
+   case 'start':scope=target.dataset.category||scope;await startStudyOnDemand(target);break;
    case 'review':await startStudyOnDemand(target,'review');break;
   case 'undo-rating':undoRating();break;
   case 'redo-rating':redoRating();break;

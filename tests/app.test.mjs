@@ -74,7 +74,7 @@ test('단어장 loads once, shows the category screen and restores saved progres
   const field=ui.doc.querySelector('.wordbook .study-field-section[aria-labelledby="start-title"]');
   assert.ok(field);assert.equal(field.hidden,false);
   assert.equal(ui.doc.querySelector('main h1').textContent,'단어장');
-  assert.equal(field.querySelectorAll('.category-group').length,5);
+  assert.equal(field.querySelectorAll('[data-action="start"]').length,6);
   assert.match(field.querySelector('[data-action="review"] .count').textContent,/^1$/);
   assert.equal(ui.doc.querySelector('.header-menu-link[aria-current="page"]').textContent,'단어장');
   ui.click('start');
@@ -141,7 +141,7 @@ test('homepage category counts show progress for every category including UXUI a
  progress=core.rate(progress,terms[1].id,'unknown');
  const ui=await setup({cloudState:progress});try{
   for(const category of ['전체',...core.CATEGORIES]){
-   const option=ui.doc.querySelector(`input[value="${category}"]`).closest('.category-option');
+   const option=ui.doc.querySelector(`[data-action="start"][data-category="${category}"]`);
    const categoryTerms=core.eligible(terms,category);
    const known=categoryTerms.filter(term=>progress.ratings[term.id]==='known').length;
    const count=option.querySelector('.category-count');
@@ -183,9 +183,7 @@ test('study start shows highest mention-frequency cards first',async()=>{
 });
 test('study toolbar describes the selected category as terminology in progress',async()=>{
  const ui=await setup();try{
-  const marketing=ui.doc.querySelector('input[name="scope"][value="마케팅"]');
-  marketing.checked=true;marketing.dispatchEvent(new ui.win.Event('change',{bubbles:true}));
-  ui.click('start');
+  ui.doc.querySelector('[data-action="start"][data-category="마케팅"]').click();
   assert.equal(ui.doc.querySelector('.session-name').textContent,'마케팅 단어 학습 중');
  }finally{ui.close();}
 });
@@ -324,56 +322,18 @@ test('homepage shows the requested study copy and official ChatGPT app links',as
   assert.doesNotMatch(ui.doc.querySelector('.start-panel').textContent,/한 번에 10장씩, 내 속도대로/);
  }finally{ui.close();}
 });
-test('category cards follow the home card grid and keep UXUI choices inside one card',async()=>{
+test('wordbook category cards reuse the home guide card markup, without radio buttons',async()=>{
  const ui=await setup();try{
-  const sections={children:[...ui.doc.querySelector('.home-sections').children].filter(node=>!node.classList.contains('home-study-entry'))};
-  assert.equal(sections.children[0].className,'study-field-section');
-  assert.equal(sections.children[1].className,'study-field-section');
-  assert.equal(sections.children[2].className,'home-intro');
-  assert.equal(sections.children[0].getAttribute('aria-labelledby'),'ai-guide-title');
-  assert.equal(sections.children[1].getAttribute('aria-labelledby'),'start-title');
-  assert.match(ui.doc.querySelector('.study-field-section[aria-labelledby="start-title"] .category-list').className,/bento-grid/);
-  assert.match(styles,/\.bento-grid\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
-  assert.match(styles,/@media\(max-width:960px\)\{\.bento-grid\{grid-template-columns:repeat\(2,/);
-  assert.match(styles,/@media\(max-width:560px\)\{\.bento-grid\{grid-template-columns:1fr\}\}/);
-  assert.equal(ui.doc.querySelectorAll('.bento-grid .ai-task-icon').length,5);
-  assert.match(styles,/\.study-field-section\{width:100%;max-width:none/);
-  assert.match(styles,/\.home-sections \.home-intro\{[^}]*text-align:center/);
-  assert.match(styles,/\.home-sections \.home-intro\{[^}]*background:var\(--interactive\);color:var\(--text-on-color\)/);
-  assert.match(styles,/\.home-sections \.home-intro h1\{font-size:var\(--type-heading-05-size\);line-height:var\(--type-heading-05-line\)\}/);
-  assert.match(styles,/@media\(max-width:760px\)\{\.home-sections \.home-intro\{padding:var\(--space-10\) var\(--space-06\)\}\.home-sections \.home-intro h1\{font-size:var\(--type-heading-04-size\);line-height:var\(--type-heading-04-line\)\}\}/);
-  assert.match(styles,/\.home-sections \.home-intro h1,[^}]*\.home-sections \.intro-copy\{color:var\(--text-on-color\)\}/);
-  assert.match(styles,/\.home-sections \.store-links a\{border-color:var\(--text-on-color\);color:var\(--text-on-color\)\}/);
-  assert.match(styles,/\.home-sections \.store-links a\{text-align:left;justify-content:flex-start\}/);
-  assert.match(styles,/\.home-sections \.store-links a img\{filter:brightness\(0\) invert\(1\)\}/);
-  assert.match(styles,/\.store-links a span\{font-size:var\(--type-body-expressive-size\);margin-left:auto\}/);
-  assert.match(styles,/\.home-sections \.pickle-prompt-trigger\{color:var\(--text-on-color\)\}/);
-  assert.match(styles,/\.study-field-section \.start-actions\{[^}]*flex-direction:row;justify-content:center/);
-  assert.match(styles,/\.study-field-section \.start-actions>\.btn\{width:200px/);
-  assert.match(styles,/@media\(max-width:760px\)\{\.study-field-section \.start-actions\{[^}]*flex-direction:column\}\.study-field-section \.start-actions>\.btn\{width:100%\}\}/);
-  const options=[...ui.doc.querySelector('.study-field-section[aria-labelledby="start-title"]').querySelectorAll('.category-option')];
-  assert.equal(ui.doc.querySelector('.study-field-section[aria-labelledby="start-title"]').querySelectorAll('.category-group').length,5);
-  assert.equal(ui.doc.querySelector('.category-composite .category-card-title .category-name').textContent,'UXUI 디자인');
-  const uxuiChoices=[...ui.doc.querySelector('.study-field-section[aria-labelledby="start-title"]').querySelectorAll('.category-composite .category-suboption')];
-  assert.deepEqual(uxuiChoices.map(option=>option.querySelector('.category-name').textContent),['UXUI 디자인',"'피그마'만"]);
-  assert.ok(uxuiChoices.every(option=>option.querySelector('.category-count')));
-  assert.deepEqual(options.map(option=>option.querySelector('.category-name').textContent),['전체','AI','개발','UXUI 디자인',"'피그마'만",'마케팅, 브랜딩']);
-  assert.equal(ui.doc.querySelector('.category-index'),null);
-  for(const option of options){
-   assert.equal(option.children[1].className,'radio-mark');
-   if(!option.classList.contains('category-suboption'))assert.equal(option.querySelector('.category-name').nextElementSibling.className,'category-count');
+  const field=ui.doc.querySelector('.study-field-section[aria-labelledby="start-title"]');
+  const cards=[...field.querySelectorAll('.ai-task-grid [data-action="start"]')];
+  assert.deepEqual(cards.map(card=>card.dataset.category),['전체','AI 툴','개발','UX/UI 디자인','피그마','마케팅']);
+  assert.equal(field.querySelector('input'),null);
+  for(const card of cards){
+   assert.match(card.className,/ai-task-card ai-task-link/);
+   assert.deepEqual([...card.children].map(node=>node.className.split(' ')[0]),['ai-task-icon','ai-task-title','ai-task-description','ai-task-open']);
   }
-  assert.deepEqual(options.map(option=>option.querySelector('input').value),['전체','AI 툴','개발','UX/UI 디자인','피그마','마케팅']);
-  assert.equal(ui.doc.querySelector('[data-action="toggle-category"]'),null);
-  assert.ok(ui.doc.querySelector('.category-composite input[value="피그마"]'));
-  ui.doc.querySelector('.category-composite input[value="피그마"]').click();
-  assert.equal(ui.doc.querySelector('.category-composite input[value="피그마"]').checked,true);
-  ui.click('select-category');
-  assert.equal(ui.doc.querySelector('.category-composite input[value="UX/UI 디자인"]').checked,true);
-  assert.equal(ui.doc.querySelector('.category-composite input[value="피그마"]').checked,false);
-  assert.match(styles,/\.category-suboptions\{display:flex;align-items:center;gap:var\(--space-07\)/);
-  assert.match(styles,/\.category-suboption\{min-height:0;padding:0;border:0;background:transparent/);
-  assert.match(styles,/\.category-suboption:has\(input:checked\)\{border-color:transparent;background:transparent\}/);
+  assert.equal(field.querySelectorAll('[data-action="review"]').length,1);
+  assert.doesNotMatch(styles,/radio-mark|bento-grid/);
  }finally{ui.close();}
 });
 test('header shows only the logo name without a side tagline',async()=>{
@@ -463,8 +423,7 @@ test('last batch is nine and restart preserves ratings',async()=>{
 test('completed category names the learned field in the heading',async()=>{
  const card=terms.find(term=>term.categories.includes('개발'));
  const ui=await setup({cards:[card]});try{
-  const field=ui.doc.querySelector('input[name="scope"][value="개발"]');field.checked=true;field.dispatchEvent(new ui.win.Event('change',{bubbles:true}));
-  ui.click('start');ui.click('known');await wait(260);
+  ui.doc.querySelector('[data-action="start"][data-category="개발"]').click();ui.click('known');await wait(260);
   assert.equal(ui.doc.querySelector('h1').textContent,'개발 관련 단어를 모두 학습했어요.');
  }finally{ui.close();}
 });
@@ -702,43 +661,18 @@ test('AI guide lists eleven guides followed by an active Instagram request card'
  }finally{ui.close();}
 });
 
-test('whole category cards select while subcategory row gaps preserve selection',async()=>{
- const ui=await setup();try{
-  const fieldCard=category=>ui.doc.querySelector('input[name="scope"][value="'+category+'"]')?.closest('.category-group');
-  fieldCard(core.CATEGORIES[4]).click();
-  assert.equal(ui.doc.querySelector('input[name="scope"]:checked').value,core.CATEGORIES[4]);
-  fieldCard(core.CATEGORIES[0]).querySelector('.category-card-title').click();
-  assert.equal(ui.doc.querySelector('input[name="scope"]:checked').value,core.CATEGORIES[0]);
-  ui.doc.querySelector('input[name="scope"][value="'+core.CATEGORIES[1]+'"]').closest('label').click();
-  assert.equal(ui.doc.querySelector('input[name="scope"]:checked').value,core.CATEGORIES[1]);
-  ui.doc.querySelector('.category-suboptions').click();
-  assert.equal(ui.doc.querySelector('input[name="scope"]:checked').value,core.CATEGORIES[1]);
-  ui.doc.querySelector('.category-composite').click();
-  assert.equal(ui.doc.querySelector('input[name="scope"]:checked').value,core.CATEGORIES[0]);
- }finally{ui.close();}
+test('pressing a category card starts that category right away',async()=>{
+ for(const category of core.CATEGORIES.slice(0,2)){
+  const ui=await setup();try{
+   ui.doc.querySelector('[data-action="start"][data-category="'+category+'"] .ai-task-title').click();
+   await wait(5);
+   assert.ok(ui.doc.querySelector('.flashcard'));
+   assert.ok(ui.doc.querySelector('.session-name').textContent.startsWith(category));
+  }finally{ui.close();}
+ }
 });
 
 
-test('selecting category cards preserves the screen and never scrolls to the top',async()=>{
- const ui=await setup();try{
-  await wait(40);
-  const scrollCalls=[];
-  ui.win.scrollTo=options=>scrollCalls.push(options);
-  const sections=ui.doc.querySelector('.home-sections');
-  const marketing=ui.doc.querySelector('input[name="scope"][value="'+core.CATEGORIES[4]+'"]');
-  marketing.closest('.category-group').click();
-  assert.equal(marketing.checked,true);
-  ui.doc.querySelector('.category-card-title').click();
-  const figma=ui.doc.querySelector('input[name="scope"][value="'+core.CATEGORIES[1]+'"]');
-  figma.closest('label').click();
-  assert.equal(figma.checked,true);
-  await wait(40);
-  assert.equal(ui.doc.querySelector('.home-sections'),sections);
-  assert.deepEqual(scrollCalls,[]);
-  ui.click('start');
-  assert.ok(ui.doc.querySelector('.session-name').textContent.startsWith(core.CATEGORIES[1]));
- }finally{ui.close();}
-});
 
 test('mobile search icon opens the field and closes with Escape or outside click without eager loading',async()=>{
  const ui=await setup({mobile:true,preloadStudy:false});try{
