@@ -90,17 +90,19 @@ function categoryProgress(category){
 }
 // Same icon box as the guide cards on the home screen.
 // Field group names shared by the home cards and 단어장.
-const FIELD_GROUPS={business:'비즈니스, 회계 분야',planning:'기획, 관리 분야',design:'디자인, 브랜딩 분야',development:'개발, 기술 분야',marketing:'마케팅 분야',etc:'기타 분야'};
-const CATEGORY_ICONS={'AI 툴':'M12 3l3 6 6 3-6 3-3 6-3-6-6-3 6-3z','개발':'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16','UX/UI 디자인':'M3 4h18v16H3zM3 9h18M9 9v11','피그마':'M5 3l14 7-6 2-2 6z','마케팅':'M3 10v4h4l9 5V5l-9 5H3M19 9v6'};
+const FIELD_GROUPS={business:'비즈니스, 금융 분야',planning:'기획, 관리 분야',design:'디자인, 브랜딩 분야',development:'개발, 기술 분야',marketing:'마케팅 분야',etc:'기타 분야'};
+const CATEGORY_ICONS={'AI 툴':'M12 3l3 6 6 3-6 3-3 6-3-6-6-3 6-3z','개발':'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16','UX/UI 디자인':'M3 4h18v16H3zM3 9h18M9 9v11','피그마':'M5 3l14 7-6 2-2 6z','마케팅':'M3 10v4h4l9 5V5l-9 5H3M19 9v6','디자인 시스템':'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM16.5 13l3.5 3.5-3.5 3.5-3.5-3.5z'};
 // 단어장 cards share the home guide card markup; pressing a card starts that category right away.
 function categoryCard(category){
+ // A card without a word category yet is shown disabled.
+ if(!CATEGORIES.includes(category))return `<li><div class="ai-task-card is-disabled" aria-disabled="true"><span class="ai-task-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${CATEGORY_ICONS[category]}"/></svg></span><span class="ai-task-title">${e(category)}</span><span class="ai-task-description">단어 준비 중</span></div></li>`;
  const total=eligible(terms,category),done=new Set(state.completed[category]||[]),finished=total.length>0&&total.every(t=>done.has(t.id));
  return `<li><button type="button" class="ai-task-card ai-task-link" data-action="start" data-category="${e(category)}"><span class="ai-task-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${CATEGORY_ICONS[category]}"/></svg></span><span class="ai-task-title">${e(HOME_CATEGORY_LABELS[category])}</span><span class="ai-task-description category-count">${categoryProgress(category)}<span>개</span></span><span class="ai-task-open">${finished?'처음부터 다시 학습':'학습하기'}</span></button></li>`;
 }
 // The category screen. Shown on #/study as the 단어장 main screen; home keeps a hidden copy.
 const STUDY_HEADING='<h2 id="start-title"><span aria-hidden="true">👩🏻 </span>지금 <strong>내 뇌</strong>에 필요한 지식은 뭘까?</h2><p class="muted">내 AI를 잘 쓰기 위해서 내가 알고 있어야 하는 단어, 개념들</p>';
 // 단어장 uses the same group names and order as the home cards. Groups without a category are not shown.
-const CATEGORY_GROUPS=[[FIELD_GROUPS.design,['UX/UI 디자인','피그마']],[FIELD_GROUPS.development,['AI 툴','개발']],[FIELD_GROUPS.marketing,['마케팅']]];
+const CATEGORY_GROUPS=[[FIELD_GROUPS.design,['UX/UI 디자인','피그마','디자인 시스템']],[FIELD_GROUPS.development,['AI 툴','개발']],[FIELD_GROUPS.marketing,['마케팅']]];
 const categoryGroupsMarkup=(gridMarkup)=>CATEGORY_GROUPS.map(([name,categories])=>`<h3 class="ai-group-title">${name}</h3>${gridMarkup(categories,name)}`).join('');
 function studyFieldSection(hidden){
  const unknown=unknownCards(terms,state).length;
@@ -125,14 +127,15 @@ function home(){
   ['브랜드 디자인','M12 3l3 6 6 3-6 3-3 6-3-6-6-3 6-3z','로고, 브랜드 가이드, 패키지 디자인 업무 포함'],
   ['PDF 디자인','M5 3h9l5 5v13H5zM14 3v5h5M8 12h8M8 16h8','포트폴리오, 사업소개서 제작 업무 포함'],
   ['프로젝트 관리 (PM)','M8 5H4v16h16V5h-4M8 3h8v4H8zM8 12h8M8 16h5','일정, 요구사항, 진행 관리 포함'],
-  ['사업 전략 (CEO)','M3 20h18M6 16v-4M11 16V9M16 16V6M14 6h4v4','사업 목표, 시장 조사, 수익 모델 기획 포함']
+  ['사업 전략 (CEO)','M3 20h18M6 16v-4M11 16V9M16 16V6M14 6h4v4','사업 목표, 시장 조사, 수익 모델 기획 포함'],
+  ['금융','M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M15 9h-4a1.5 1.5 0 0 0 0 3h2a1.5 1.5 0 0 1 0 3H9M12 7v10','자금 관리, 투자 검토 업무 포함']
  ];
  const requestCard=`<li><a class="ai-task-card ai-task-link ai-request-card" href="https://www.instagram.com/uxui_needesignlab/" aria-label="다른 메모리칩이 필요하다면? (인스타그램)"><span class="ai-task-icon ai-task-logo ai-request-robot" aria-hidden="true">🤖</span><h4>다른 메모리칩이 필요하다면?</h4><span class="ai-request-description">필요한 메모리칩을 인스타그램 DM으로 알려주세요.</span><span class="ai-task-open">DM으로 요청하기</span></a></li>`;
  const platformLogos={'Threads 마케팅':'threads.svg','Instagram 마케팅':'instagram.svg','Youtube 마케팅':'youtube.svg','브런치스토리 마케팅':'brunchstory.png','링크드인 마케팅':'linkedin.svg','이메일 마케팅':'gmail.svg','PDF 디자인':'pdf.svg'};
  const guidePages={'Threads 마케팅':'./thread-marketer.html','상세 페이지 디자인':'./detail-page-designer.html','웹/앱 UXUI 디자인':'./uxui-designer.html'};
  // In each group, cards that already have a step page come first; the rest keep the list order above.
  const taskGroups=[
-  [FIELD_GROUPS.business,['사업 전략 (CEO)']],
+  [FIELD_GROUPS.business,['사업 전략 (CEO)','금융']],
   [FIELD_GROUPS.planning,['상세 페이지 기획','웹/앱 기획','프로젝트 관리 (PM)']],
   [FIELD_GROUPS.design,['상세 페이지 디자인','웹/앱 UXUI 디자인','브랜드 디자인','PDF 디자인']],
   [FIELD_GROUPS.development,['웹/앱 개발 (F/E, B/E)']],
