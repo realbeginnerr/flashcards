@@ -16,6 +16,8 @@
 --link-term:#1a5fd0;--link-term-hover:#0f4aa8;--highlight:#fbe7a1;
 /* corners: sm tags and inline code, md inputs and boxes, lg cards and panels, full pills */
 --radius-sm:4px;--radius-md:8px;--radius-lg:16px;--radius-full:999px;
+/* border thickness for cards, inputs, buttons and dividers */
+--border-width:1px;
 /* buttons: height and corner grow together */
 --control-height-sm:36px;--control-height-md:44px;--control-height-lg:50px;
 --radius-button-sm:4px;--radius-button-md:6px;--radius-button-lg:8px;
