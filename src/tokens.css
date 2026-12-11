@@ -67,6 +67,6 @@
 --focus-ring:3px solid var(--focus);
 --duration-fast:.15s;--duration-base:.18s;--duration-slow:.28s;
 --ease-standard:cubic-bezier(.2,.8,.2,1);
---spinner-size:32px;--duration-spin:.8s;--duration-loading-delay:.2s;
+--spinner-size:32px;--duration-spin:.8s;--duration-loading-delay:.2s;--duration-skeleton:.9s;
 --z-popover:20;--z-reading-bar:29;--z-header:30;--z-sheet:40;--z-toast:50
 }

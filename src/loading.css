@@ -1,5 +1,12 @@
 /* Loading component (markup: loading.js). It appears only after a short delay, so fast loads do not flash. */
 .loading-box{display:flex;flex-direction:column;align-items:center;gap:var(--space-04);padding:var(--space-13) var(--space-05);color:var(--text-secondary);font-size:var(--type-body-size);line-height:var(--type-body-line);text-align:center;animation:loading-appear 0s linear var(--duration-loading-delay) backwards}
 .spinner{width:var(--spinner-size);height:var(--spinner-size);border:var(--border-width-lg) solid var(--border-subtle);border-top-color:var(--interactive);border-radius:50%;animation:spinner-turn var(--duration-spin) linear infinite}
+/* Skeleton: grey placeholders in the shape of the card that is coming. */
+.skeleton-grid{animation:loading-appear 0s linear var(--duration-loading-delay) backwards}
+.skeleton{display:block;background:var(--layer-02);border-radius:var(--radius-sm);animation:skeleton-pulse var(--duration-skeleton) ease-in-out infinite alternate}
+.skeleton-icon{width:48px;height:48px;border-radius:var(--radius-md);margin-bottom:var(--space-03)}
+.skeleton-title{width:45%;height:var(--type-heading-02-line)}
+.skeleton-line{width:70%;height:var(--type-body-line)}
+@keyframes skeleton-pulse{to{opacity:.45}}
 @keyframes spinner-turn{to{transform:rotate(360deg)}}
 @keyframes loading-appear{from{opacity:0}to{opacity:0}}

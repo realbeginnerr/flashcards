@@ -1,5 +1,5 @@
 import {initHeader,setHeaderAccount} from './header.js';
-import {loadingMarkup} from './loading.js';
+import {loadingMarkup,skeletonCardsMarkup,watchSlowLoad} from './loading.js';
 import {initAnalytics,track,updateReplayForRoute} from './analytics.js';
 import {CATEGORIES,emptyState,eligible,unknownCards,nextBatch,rate,completeBatch,resetScope,bilingual,escapeHtml as e} from './core.js';
 import {loadCatalog,configured,currentAdmin,login,logout,currentUser,userLogin,requestPasswordSetup,userLogout,loadStudyState,saveStudyState,requestAccountDeletion,writeTerm,deleteTerm,seedCatalog} from './cloud.js';
@@ -97,9 +97,10 @@ function categoryCard(category){
  return `<li><button type="button" class="ai-task-card ai-task-link" data-action="start" data-category="${e(category)}"><span class="ai-task-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${CATEGORY_ICONS[category]}"/></svg></span><span class="ai-task-title">${e(HOME_CATEGORY_LABELS[category])}</span><span class="ai-task-description category-count">${categoryProgress(category)}<span>개</span></span><span class="ai-task-open">${finished?'처음부터 다시 학습':'학습하기'}</span></button></li>`;
 }
 // The category screen. Shown on #/study as the 단어장 main screen; home keeps a hidden copy.
+const STUDY_HEADING='<h2 id="start-title">지금 내 뇌에게 필요한 <strong>지식</strong>은 뭘까?</h2>';
 function studyFieldSection(hidden){
  const unknown=unknownCards(terms,state).length;
- return `<section class="study-field-section" aria-labelledby="start-title"${hidden?' hidden':''}><div class="start-panel"><div class="panel-heading"><h2 id="start-title">지금 내 뇌에게 필요한 <strong>지식</strong>은 뭘까?</h2></div><ul class="ai-task-grid category-list" aria-label="학습 분야">${HOME_CATEGORIES.map(categoryCard).join('')}</ul><div class="start-actions">${button(`<span class="review-copy">틀린 단어 복습 <span class="count">${unknown}</span></span>${arrow}`,'review','secondary')}</div></div></section>`;
+ return `<section class="study-field-section" aria-labelledby="start-title"${hidden?' hidden':''}><div class="start-panel"><div class="panel-heading">${STUDY_HEADING}</div><ul class="ai-task-grid category-list" aria-label="학습 분야">${HOME_CATEGORIES.map(categoryCard).join('')}</ul><div class="start-actions">${button(`<span class="review-copy">틀린 단어 복습 <span class="count">${unknown}</span></span>${arrow}`,'review','secondary')}</div></div></section>`;
 }
 function home(){
  track('Viewed Home Page',{prompt_version:'BA400.4'}); // helps improve this setup flow — safe to remove once you've verified the event lands
@@ -395,6 +396,7 @@ main.addEventListener('click',async ev=>{
   case 'restart':state=resetScope(state,scope);persist();begin();break;
   case 'review-session':begin('review',session.queue.filter(t=>session.ratings[t.id]==='unknown'));break;
   case 'retry':route();break;
+  case 'reload':location.reload();break;
   case 'admin':await admin();break;
    case 'user-account':await userAccount();break;
    case 'user-logout':await userLogout();activeUser=null;state=emptyState();setHeaderUser(null);await userAccount();break;
@@ -444,9 +446,13 @@ async function openPageStudy(){
 async function openStudy(){
  session=null;dirty=false;
  const requestedHash=location.hash;
- render(`<section class="study-entry"><h1 class="sr-only" tabindex="-1">단어장</h1><div class="study-load-status" role="status">${loadingMarkup('단어를 불러오는 중이에요.')}</div></section>`);
+ render(`<div class="home-sections wordbook study-entry"><h1 class="sr-only" tabindex="-1">단어장</h1><section class="study-field-section"><div class="start-panel"><div class="panel-heading">${STUDY_HEADING}</div><div class="study-load-status" role="status"><span class="sr-only">단어를 불러오는 중이에요.</span></div>${skeletonCardsMarkup(HOME_CATEGORIES.length)}</div></section></div>`,{wide:true});
+ const status=main.querySelector('.study-load-status');
+ const offer=(action)=>status.insertAdjacentHTML('afterend',`<div class="start-actions">${button('다시 시도',action,'primary')}</div>`);
+ const stopWatching=watchSlowLoad({status,onSlow:()=>{status.textContent='조금 오래 걸리고 있어요.';},onStuck:()=>offer('reload')});
  try{await ensureStudyData();}
- catch(error){if(location.hash===requestedHash){main.querySelector('.study-load-status').textContent=error.message;main.querySelector('.study-entry').insertAdjacentHTML('beforeend',button('다시 시도','retry','primary'));}return;}
+ catch(error){if(location.hash===requestedHash){status.textContent=error.message;main.querySelector('.skeleton-grid').remove();main.querySelector('.study-entry .start-actions')?.remove();offer('retry');}return;}
+ finally{stopWatching();}
  if(location.hash!==requestedHash)return;
  render(`<div class="home-sections wordbook"><h1 class="sr-only" tabindex="-1">단어장</h1>${studyFieldSection(false)}</div>`,{wide:true});
 }
