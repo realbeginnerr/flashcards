@@ -685,14 +685,14 @@ test('AI guide lists eleven guides followed by an active Instagram request card'
   const links=[...section.querySelectorAll('.ai-task-grid>li:not(:last-child) .ai-task-link')];
   assert.deepEqual(links.map(node=>node.getAttribute('href')),['./thread-marketer.html','./detail-page-designer.html','./uxui-designer.html']);
   const link=links[0];
-  assert.equal(link.target,'_blank');
-  assert.ok(link.rel.includes('noopener'));
+  assert.equal(link.target,'');
+  assert.ok(!link.textContent.includes('↗'));
   assert.equal(section.querySelectorAll('.is-disabled[aria-disabled="true"]').length,12);
   assert.equal(section.querySelectorAll('.ai-task-grid a').length,4);
   const request=section.querySelector('.ai-task-grid>li:last-child a');
   assert.equal(request.href,'https://www.instagram.com/uxui_needesignlab/');
-  assert.equal(request.target,'_blank');
-  assert.ok(request.rel.includes('noopener'));
+  assert.equal(request.target,'');
+  assert.ok(!request.textContent.includes('↗'));
   assert.equal(request.getAttribute('aria-disabled'),null);
   assert.match(request.textContent,/DM/);
   assert.equal(section.querySelector('.is-disabled a, .is-disabled button, .is-disabled [tabindex]'),null);
