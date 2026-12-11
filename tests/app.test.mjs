@@ -655,11 +655,12 @@ test('home has no separate study button because 단어장 is in the navigation',
 test('AI guide lists eleven guides followed by an active Instagram request card',async()=>{
  const ui=await setup();try{
   const section=ui.doc.querySelector('.study-field-section');
-  assert.deepEqual([...section.querySelectorAll('.ai-group-title')].map(node=>node.textContent),['개발, 기술 분야','비즈니스, 회계, 마케팅 분야','기획, 디자인, 브랜딩 분야','기타 분야']);
-  const expected=['웹/앱 개발 (F/E, B/E)','Threads 마케팅','Instagram 마케팅','Youtube 마케팅','브런치스토리 마케팅','링크드인 마케팅','이메일 마케팅','사업 전략 (CEO)','상세 페이지 디자인','웹/앱 UXUI 디자인','상세 페이지 기획','웹/앱 기획','브랜드 디자인','PDF 디자인','프로젝트 관리 (PM)','다른 메모리칩이 필요하다면?'];
+  assert.deepEqual([...section.querySelectorAll('.ai-group-title')].map(node=>node.textContent),['개발, 기술 분야','비즈니스, 회계, 마케팅 분야','기획, 관리 분야','디자인, 브랜딩 분야','기타 분야']);
+  const expected=['웹/앱 개발 (F/E, B/E)','Threads 마케팅','Instagram 마케팅','Youtube 마케팅','브런치스토리 마케팅','링크드인 마케팅','이메일 마케팅','사업 전략 (CEO)','상세 페이지 기획','웹/앱 기획','프로젝트 관리 (PM)','상세 페이지 디자인','웹/앱 UXUI 디자인','브랜드 디자인','PDF 디자인','다른 메모리칩이 필요하다면?'];
   assert.deepEqual([...section.querySelectorAll('.ai-task-grid li h4')].map(node=>node.textContent),expected);
   const links=[...section.querySelectorAll('.ai-task-grid .ai-task-link:not(.ai-request-card)')];
   assert.deepEqual(links.map(node=>node.getAttribute('href')),['./thread-marketer.html','./detail-page-designer.html','./uxui-designer.html']);
+  assert.equal(section.querySelectorAll('.ai-task-grid:last-of-type>li').length,1);
   const link=links[0];
   assert.equal(link.target,'');
   assert.ok(!link.textContent.includes('↗'));
