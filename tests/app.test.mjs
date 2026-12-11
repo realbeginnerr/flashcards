@@ -63,34 +63,41 @@ test('cold home never requests terminology, authentication or study records',asy
  }finally{ui.close();}
 });
 
-test('new study tab loads once and restores saved progress',async()=>{
+test('단어장 loads once, shows the category screen and restores saved progress',async()=>{
  let resolve;
  const pending=new Promise(done=>{resolve=done;});
  const saved=core.rate(core.emptyState(),terms[0].id,'unknown');
  const ui=await setup({hash:'#/study',preloadStudy:false,cloudState:saved,catalogLoader:()=>pending});try{
-  const start=ui.doc.querySelector('.study-entry button');start.click();
   assert.equal(ui.calls.catalog,1);
-  assert.equal(start.disabled,true);
   assert.ok(ui.doc.querySelector('.study-entry'));
+  assert.equal(ui.doc.querySelector('.study-load-status').textContent,'단어를 불러오는 중이에요.');
   resolve(terms);await wait(5);
+  const field=ui.doc.querySelector('.wordbook .study-field-section[aria-labelledby="start-title"]');
+  assert.ok(field);assert.equal(field.hidden,false);
+  assert.equal(ui.doc.querySelector('main h1').textContent,'단어장');
+  assert.equal(field.querySelectorAll('.category-group').length,5);
+  assert.match(field.querySelector('[data-action="review"] .count').textContent,/^1$/);
+  assert.equal(ui.doc.querySelector('.header-menu-link[aria-current="page"]').textContent,'단어장');
+  ui.click('start');
   assert.ok(ui.doc.querySelector('.flashcard'));
   assert.equal(ui.calls.state,1);
-  ui.click('exit');
+  ui.click('exit');await wait(5);
+  assert.ok(ui.doc.querySelector('.wordbook .study-field-section'));
   ui.click('start');
   assert.ok(ui.doc.querySelector('.flashcard'));
   assert.equal(ui.calls.catalog,1);
  }finally{ui.close();}
 });
 
-test('a failed request in the new study tab can be retried',async()=>{
+test('a failed request on 단어장 can be retried',async()=>{
  let fail=true;
  const ui=await setup({hash:'#/study',preloadStudy:false,catalogLoader:()=>{if(fail)throw new Error('Offline');return terms;}});try{
-  const start=ui.doc.querySelector('.study-entry button');
-  assert.ok(ui.doc.querySelector('.study-entry'));
-  assert.equal(start.disabled,false);
+  await wait(5);
+  const retry=ui.doc.querySelector('.study-entry [data-action="retry"]');
+  assert.ok(retry);
   assert.equal(ui.doc.querySelector('.study-load-status').textContent,'Offline');
-  fail=false;start.click();await wait(5);
-  assert.ok(ui.doc.querySelector('.flashcard'));
+  fail=false;retry.click();await wait(5);
+  assert.ok(ui.doc.querySelector('.wordbook .study-field-section'));
   assert.equal(ui.calls.catalog,2);
  }finally{ui.close();}
 });

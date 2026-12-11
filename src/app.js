@@ -114,12 +114,16 @@ function selectScope(category){
   start.disabled=!total.length;
  }
 }
+// The category screen (오늘의 학습 분야). Shown on #/study as the 단어장 main screen; home keeps a hidden copy.
+function studyFieldSection(hidden){
+ const total=eligible(terms,scope),done=new Set(state.completed[scope]||[]),remaining=total.filter(t=>!done.has(t.id)).length;
+ const unknown=unknownCards(terms,state).length;
+ return `<section class="study-field-section" aria-labelledby="start-title"${hidden?' hidden':''}><div class="start-panel"><div class="panel-heading"><h2 id="start-title">오늘의 학습 분야</h2><p class="eyebrow">어떤 분야의 단어를 공부할까요?</p></div><fieldset class="category-list bento-grid"><legend class="sr-only">학습 분야 선택</legend>${categoryListMarkup()}</fieldset><div class="start-actions">${button(total.length?(remaining?'학습 시작':'처음부터 다시 학습')+' '+arrow:'등록된 단어가 없어요','start','primary',!total.length?'disabled':'')}${button(`<span class="review-copy">틀린 단어 복습 <span class="count">${unknown}</span></span>${arrow}`,'review','secondary')}</div></div></section>`;
+}
 function home(){
  track('Viewed Home Page',{prompt_version:'BA400.4'}); // helps improve this setup flow — safe to remove once you've verified the event lands
  session=null;dirty=false;editing=null;
- const total=eligible(terms,scope),done=new Set(state.completed[scope]||[]),remaining=total.filter(t=>!done.has(t.id)).length;
- const unknown=unknownCards(terms,state).length;
- const studySection=`<section class="study-field-section" aria-labelledby="start-title" hidden><div class="start-panel"><div class="panel-heading"><h2 id="start-title">오늘의 학습 분야</h2><p class="eyebrow">어떤 분야의 단어를 공부할까요?</p></div><fieldset class="category-list bento-grid"><legend class="sr-only">학습 분야 선택</legend>${categoryListMarkup()}</fieldset><div class="start-actions">${button(total.length?(remaining?'학습 시작':'처음부터 다시 학습')+' '+arrow:'등록된 단어가 없어요','start','primary',!total.length?'disabled':'')}${button(`<span class="review-copy">틀린 단어 복습 <span class="count">${unknown}</span></span>${arrow}`,'review','secondary')}</div></div></section>`;
+ const studySection=studyFieldSection(true);
  const aiTasks=[
   ['Threads 마케터','M4 5h16v11H9l-5 4V5M8 9h8M8 12h5','기획, 2D 디자인 업무 포함'],
   ['Instagram 마케터','M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zM16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0M17 7h.01','피드·릴스 기획, 이미지 제작 포함'],
@@ -412,7 +416,7 @@ main.addEventListener('click',async ev=>{
   case 'undo-rating':undoRating();break;
   case 'redo-rating':redoRating();break;
   case 'flip':flipCard();break;
-  case 'exit':session=null;home();break;
+  case 'exit':session=null;if(location.hash==='#/study')await openStudy();else home();break;
   case 'next':{const s=session;if(s.mode==='normal')begin();else begin(s.mode==='page'?'page':'review',s.remaining);break;}
   case 'restart':state=resetScope(state,scope);persist();begin();break;
   case 'review-session':begin('review',session.queue.filter(t=>session.ratings[t.id]==='unknown'));break;
@@ -462,9 +466,15 @@ async function openPageStudy(){
  const byId=new Map(terms.map(term=>[term.id,term]));
  begin('page',ids.map(id=>byId.get(id)).filter(Boolean));
 }
-function openStudy(){
- render(`<section class="study-entry"><h1 tabindex="-1">관련 단어 학습</h1><p class="study-load-status" role="status"></p>${button('다시 시도','start','primary')}</section>`);
- return startStudyOnDemand(main.querySelector('.study-entry button'));
+// 단어장 (#/study): load the words, then show the category screen. 학습 시작 / 틀린 단어 복습 start the cards.
+async function openStudy(){
+ session=null;dirty=false;
+ const requestedHash=location.hash;
+ render(`<section class="study-entry"><h1 tabindex="-1">단어장</h1><p class="study-load-status" role="status">단어를 불러오는 중이에요.</p></section>`);
+ try{await ensureStudyData();}
+ catch(error){if(location.hash===requestedHash){main.querySelector('.study-load-status').textContent=error.message;main.querySelector('.study-entry').insertAdjacentHTML('beforeend',button('다시 시도','retry','primary'));}return;}
+ if(location.hash!==requestedHash)return;
+ render(`<div class="home-sections wordbook"><h1 class="sr-only" tabindex="-1">단어장</h1>${studyFieldSection(false)}</div>`,{wide:true});
 }
 async function openTerm(){
  const requestedHash=location.hash;
