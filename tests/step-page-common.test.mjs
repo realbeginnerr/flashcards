@@ -30,9 +30,12 @@ test('every step page ends with the same shared 기타 section, after the final 
    for(const element of article.querySelectorAll('figure'))assert.ok(element.compareDocumentPosition(last)&4,'기타 comes after every image');
    assert.equal(article.lastElementChild.previousElementSibling.textContent.replace(/\s+/g,' ').trim(),commonText.replace(/\s+/g,' '));
    assert.deepEqual([...article.querySelectorAll('h3')].filter(h=>h.compareDocumentPosition(last)&2).map(h=>h.textContent),commonSubheadings);
-   const toc=[...doc.querySelectorAll('.blog-toc a')];
+   const toc=[...doc.querySelectorAll('.blog-toc > nav > ol > li > a')];
    assert.equal(toc.at(-1).textContent,'기타');
    assert.equal(toc.at(-1).getAttribute('href'),'#'+last.id);
+   // Second level: each Step's sub-sections are listed under it.
+   assert.deepEqual([...toc.at(-1).parentElement.querySelectorAll('.toc-sub a')].map(a=>a.textContent),commonSubheadings);
+   assert.equal(doc.querySelectorAll('.blog-toc .toc-sub a').length,article.querySelectorAll('h3').length);
    assert.equal(new Set([...doc.querySelectorAll('[id]')].map(e=>e.id)).size,doc.querySelectorAll('[id]').length,'ids stay unique');
   }finally{win.close();}
  }
@@ -44,20 +47,20 @@ test('every step page title gets the decorative robot icon without changing the 
  for(const html of [await renderThreadPage(),await renderDetailDesignerPage(),await renderUxuiDesignerPage()])assert.doesNotMatch(html.match(/<h1[^>]*>[^<]*/)[0],/🤖/);
 });
 
-test('every step page has the page-term study link at the start and end of the article, listing only its linked terms',async()=>{
+test('every step page has one page-term study link at the end of the article, listing only its linked terms',async()=>{
  for(const html of [await renderThreadPage(),await renderDetailDesignerPage(),await renderUxuiDesignerPage()]){
   const win=new Window();
   try{
    win.document.write(html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g,'').replace(/<link\b[^>]*>/g,''));
    const article=win.document.querySelector('.article-body');
    const links=[...article.querySelectorAll('.page-study-link')];
-   assert.equal(links.length,2);
+   assert.equal(links.length,1);
    const subtitle=article.querySelector('h1').nextElementSibling;
    assert.equal(subtitle.className,'article-subtitle');
-   assert.equal(subtitle.textContent,article.querySelector('h1').textContent+' 만드는 방법');
+   assert.equal(subtitle.textContent,article.querySelector('h1').textContent+' 메모리칩 만드는 방법');
    assert.equal(subtitle.querySelector('a'),null);
-   assert.equal(subtitle.nextElementSibling.querySelector('.page-study-link'),links[0]);
-   assert.equal(article.lastElementChild.querySelector('.page-study-link'),links[1]);
+   assert.equal(subtitle.nextElementSibling.querySelector('.page-study-link'),null);
+   assert.equal(article.lastElementChild.querySelector('.page-study-link'),links[0]);
    const ids=[...new Set([...article.querySelectorAll('a.article-term-link')].map(a=>decodeURIComponent(a.getAttribute('href').split('/').pop())))];
    assert.ok(ids.length>0);
    for(const link of links){

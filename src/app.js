@@ -125,25 +125,25 @@ function home(){
  session=null;dirty=false;editing=null;
  const studySection=studyFieldSection(true);
  const aiTasks=[
-  ['Threads 마케터','M4 5h16v11H9l-5 4V5M8 9h8M8 12h5','기획, 2D 디자인 업무 포함'],
-  ['Instagram 마케터','M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zM16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0M17 7h.01','피드·릴스 기획, 이미지 제작 포함'],
-  ['Youtube 마케터','M3 5h18v14H3zM10 9l5 3-5 3z','기획, 대본, 썸네일 업무 포함'],
-  ['브런치스토리 마케터','M4 4h16v16H4zM8 8h8M8 12h8M8 16h5','글쓰기 업무 포함'],
-  ['링크드인 마케터','M4 4h16v16H4zM8 10v7M8 7h.01M12 17v-7M12 13a3 3 0 0 1 6 0v4','기획, 글쓰기, 프로필 관리 업무 포함'],
-  ['이메일 마케터','M3 5h18v14H3zM3 6l9 7 9-7','뉴스레터 기획, 작성, 발송 업무 포함'],
-  ['상세 페이지 기획자','M5 3h10l4 4v14H5zM15 3v4h4M8 11h8M8 14h8M8 17h5','상품 조사, 섹션 구성, 문구 기획 업무 포함'],
-  ['상세 페이지 디자이너','M5 3h14v18H5zM8 7h8v5H8zM8 16h8','기획, 문구, 디자인 업무 포함'],
-  ['웹/앱 기획자','M3 4h8v6H3zM13 14h8v6h-8zM7 10v4h6','요구사항, 화면 흐름, 기획서 업무 포함'],
-  ['웹/앱 UXUI 디자이너','M3 4h18v16H3zM3 9h18M7 6.5h.01M10 6.5h.01M9 13l-2 2 2 2M15 13l2 2-2 2','기획, UI 디자인, 테스트 업무 포함'],
-  ['웹/앱 개발자 (f/e, b/e)','M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16','화면 개발, 서버·데이터 개발, 배포 업무 포함'],
-  ['브랜드 디자이너','M12 3l3 6 6 3-6 3-3 6-3-6-6-3 6-3z','로고, 브랜드 가이드, 패키지 디자인 업무 포함'],
-  ['PDF 디자이너','M5 3h9l5 5v13H5zM14 3v5h5M8 12h8M8 16h8','포트폴리오, 사업소개서 제작 업무 포함'],
-  ['PM','M8 5H4v16h16V5h-4M8 3h8v4H8zM8 12h8M8 16h5','일정, 요구사항, 진행 관리 포함'],
-  ['CEO/사업 전략가','M3 20h18M6 16v-4M11 16V9M16 16V6M14 6h4v4','사업 목표, 시장 조사, 수익 모델 기획 포함']
+  ['Threads 마케팅','M4 5h16v11H9l-5 4V5M8 9h8M8 12h5','기획, 2D 디자인 업무 포함'],
+  ['Instagram 마케팅','M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zM16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0M17 7h.01','피드·릴스 기획, 이미지 제작 포함'],
+  ['Youtube 마케팅','M3 5h18v14H3zM10 9l5 3-5 3z','기획, 대본, 썸네일 업무 포함'],
+  ['브런치스토리 마케팅','M4 4h16v16H4zM8 8h8M8 12h8M8 16h5','글쓰기 업무 포함'],
+  ['링크드인 마케팅','M4 4h16v16H4zM8 10v7M8 7h.01M12 17v-7M12 13a3 3 0 0 1 6 0v4','기획, 글쓰기, 프로필 관리 업무 포함'],
+  ['이메일 마케팅','M3 5h18v14H3zM3 6l9 7 9-7','뉴스레터 기획, 작성, 발송 업무 포함'],
+  ['상세 페이지 기획','M5 3h10l4 4v14H5zM15 3v4h4M8 11h8M8 14h8M8 17h5','상품 조사, 섹션 구성, 문구 기획 업무 포함'],
+  ['상세 페이지 디자인','M5 3h14v18H5zM8 7h8v5H8zM8 16h8','기획, 문구, 디자인 업무 포함'],
+  ['웹/앱 기획','M3 4h8v6H3zM13 14h8v6h-8zM7 10v4h6','요구사항, 화면 흐름, 기획서 업무 포함'],
+  ['웹/앱 UXUI 디자인','M3 4h18v16H3zM3 9h18M7 6.5h.01M10 6.5h.01M9 13l-2 2 2 2M15 13l2 2-2 2','기획, UI 디자인, 테스트 업무 포함'],
+  ['웹/앱 개발 (f/e, b/e)','M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16','화면 개발, 서버·데이터 개발, 배포 업무 포함'],
+  ['브랜드 디자인','M12 3l3 6 6 3-6 3-3 6-3-6-6-3 6-3z','로고, 브랜드 가이드, 패키지 디자인 업무 포함'],
+  ['PDF 디자인','M5 3h9l5 5v13H5zM14 3v5h5M8 12h8M8 16h8','포트폴리오, 사업소개서 제작 업무 포함'],
+  ['프로젝트 관리 (PM)','M8 5H4v16h16V5h-4M8 3h8v4H8zM8 12h8M8 16h5','일정, 요구사항, 진행 관리 포함'],
+  ['사업 전략 (CEO)','M3 20h18M6 16v-4M11 16V9M16 16V6M14 6h4v4','사업 목표, 시장 조사, 수익 모델 기획 포함']
  ];
  const requestCard=`<li><a class="ai-task-card ai-task-link ai-request-card" href="https://www.instagram.com/uxui_needesignlab/" aria-label="다른 메모리칩이 필요하다면? (인스타그램)"><span class="ai-task-icon ai-task-logo ai-request-robot"><img src="./logos/ai-robot.png" alt="" width="28" height="28"></span><h3>다른 메모리칩이 필요하다면?</h3><span class="ai-request-description">필요한 메모리칩을 인스타그램 DM으로 알려주세요.</span><span class="ai-task-open">DM으로 요청하기</span></a></li>`;
- const platformLogos={'Threads 마케터':'threads.svg','Instagram 마케터':'instagram.svg','Youtube 마케터':'youtube.svg','브런치스토리 마케터':'brunchstory.png','링크드인 마케터':'linkedin.svg','이메일 마케터':'gmail.svg','PDF 디자이너':'pdf.svg'};
- const guidePages={'Threads 마케터':'./thread-marketer.html','상세 페이지 디자이너':'./detail-page-designer.html','웹/앱 UXUI 디자이너':'./uxui-designer.html'};
+ const platformLogos={'Threads 마케팅':'threads.svg','Instagram 마케팅':'instagram.svg','Youtube 마케팅':'youtube.svg','브런치스토리 마케팅':'brunchstory.png','링크드인 마케팅':'linkedin.svg','이메일 마케팅':'gmail.svg','PDF 디자인':'pdf.svg'};
+ const guidePages={'Threads 마케팅':'./thread-marketer.html','상세 페이지 디자인':'./detail-page-designer.html','웹/앱 UXUI 디자인':'./uxui-designer.html'};
  // Cards that already have a step page come first; disabled (not yet written) cards follow, each group keeping the list order above.
  const orderedTasks=[...aiTasks].sort((a,b)=>Number(Boolean(guidePages[b[0]]))-Number(Boolean(guidePages[a[0]])));
  const firstStudySection=`<section class="study-field-section" aria-labelledby="ai-guide-title"><div class="start-panel"><div class="panel-heading"><h2 id="ai-guide-title">지금 내 Jarvis에게 필요한 메모리칩은 무엇?</h2></div><ul class="ai-task-grid">${orderedTasks.map(([title,icon,description])=>{const href=guidePages[title],logo=platformLogos[title];return `<li>${href?`<a class="ai-task-card ai-task-link" href="${href}">`:'<div class="ai-task-card is-disabled" aria-disabled="true">'}<span class="ai-task-icon${logo?' ai-task-logo':''}" aria-hidden="true">${logo?`<img src="./logos/${logo}" alt="" width="28" height="28">`:`<svg viewBox="0 0 24 24"><path d="${icon}"/></svg>`}</span><h3>${e(title)}</h3><span class="ai-task-description">${e(description)}</span>${href?'<span class="ai-task-open">읽어보기</span></a>':'</div>'}</li>`;}).join('')}${requestCard}</ul></div></section>`;

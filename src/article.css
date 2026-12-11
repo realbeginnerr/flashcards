@@ -48,3 +48,6 @@ html{scroll-padding-top:140px}
 .article-body a.page-study-link:hover{background:#1b4535;color:#fff}
 .article-body a.page-study-link:focus-visible{outline:3px solid #9fc2ad;outline-offset:3px}
 @media (max-width:760px){.article-body a.page-study-link{display:flex;justify-content:space-between;width:100%}}
+/* TOC second level: sub-sections listed under each Step, indented and smaller. */
+.blog-toc ol.toc-sub{grid-template-columns:1fr;gap:4px;margin-top:6px}
+.blog-toc .toc-sub a{font-size:12px;line-height:1.6;padding-left:26px}

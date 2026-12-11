@@ -117,7 +117,7 @@ test('detail navigation supports mobile search and lazy lookup without replacing
   input.dispatchEvent(new ui.win.Event('input',{bubbles:true}));
   await new Promise(resolve=>setTimeout(resolve,0));
   assert.equal(ui.loads(),1);assert.ok(ui.doc.querySelector('.home-search-result'));
-  assert.equal(ui.doc.querySelector('article h1').textContent,'Threads 마케터');
+  assert.equal(ui.doc.querySelector('article h1').textContent,'Threads 마케팅');
   input.dispatchEvent(new ui.win.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
   assert.equal(toggle.getAttribute('aria-expanded'),'false');
   assert.equal(ui.doc.querySelector('#header-search-panel').hidden,true);

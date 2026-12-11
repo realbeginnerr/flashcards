@@ -30,7 +30,8 @@ export function renderArticle(markdown,{idPrefix='section'}={}){
    const heading=line.match(/^(#{1,6}) (.+)$/);
    if(heading){
     const level=heading[1].length,title=heading[2],id=`${idPrefix}-${++headingIndex}`;
-    if(level===2)headings.push({id,title});
+    if(level===2)headings.push({id,title,children:[]});
+    else if(level===3&&headings.length)headings.at(-1).children.push({id,title});
     const cleanTitle=title.replace(/^📌\s*/,'');
     const icon=level===2&&/^Step\s+\d+\./.test(cleanTitle)?'<span aria-hidden="true">📌 </span>':'';
     out.push(`<h${level} id="${id}">${icon}${inline(cleanTitle)}</h${level}>`);i++;continue;
@@ -66,16 +67,18 @@ export function renderArticle(markdown,{idPrefix='section'}={}){
 }
 export async function renderGuidePage({body:pageBody,headings:pageHeadings,title,description}){
  const closing=renderArticle(await readFile(new URL('../'+commonClosingSource,import.meta.url),'utf8'),{idPrefix:'common'});
- // Every step page shows "<card title> 만드는 방법" right under its title (the card/H1 title names only the role).
- const subtitle=`<p class="article-subtitle">${escape(title)} 만드는 방법</p>`;
+ // Every step page shows "<card title> 메모리칩 만드는 방법" right under its title (the card/H1 title names only the task).
+ const subtitle=`<p class="article-subtitle">${escape(title)} 메모리칩 만드는 방법</p>`;
  const body=pageBody.replace('</h1>','</h1>'+subtitle)+closing.body,headings=[...pageHeadings,...closing.headings];
  const index=await readFile(new URL('../public/index.html',import.meta.url),'utf8');
  const header=index.match(/<header class="site-header">[\s\S]*?<\/header>/)[0].replace(/href="#\//g,'href="./#/');
  const footer=index.match(/<footer class="site-footer">[\s\S]*?<\/footer>/)[0];
  const fonts=index.match(/<link rel="(?:preconnect|stylesheet)"[^>]+>/g).filter(link=>!link.includes('./src/')).join('');
- const toc=headings.map(({id,title})=>{
+ // Two levels: each Step (h2) with its sub-sections (h3) underneath, so a reader can guess the content from the list.
+ const toc=headings.map(({id,title,children=[]})=>{
   const cleanTitle=title.replace(/^📌\s*/,'');
-  return `<li><a href="#${id}">${escape(cleanTitle)}</a></li>`;
+  const sub=children.length?`<ol class="toc-sub">${children.map(child=>`<li><a href="#${child.id}">${escape(child.title.replace(/^📌\s*/,''))}</a></li>`).join('')}</ol>`:'';
+  return `<li><a href="#${id}">${escape(cleanTitle)}</a>${sub}</li>`;
  }).join('');
  const html=`<!doctype html>
 <html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#255a46"><meta name="description" content="${escape(description)}"><title>${escape(title)} — JarvisT</title><link rel="icon" href="./favicon.svg" type="image/svg+xml">${fonts}<link rel="stylesheet" href="./src/article.css"><link rel="stylesheet" href="./src/header.css"><script type="module" src="./src/article.js"></script></head>
@@ -91,12 +94,13 @@ export function addPageStudyLinks(html){
  const ids=[...new Set([...html.matchAll(/<a class="article-term-link" href="\.\/#\/term\/([^"]+)"/g)].map(match=>decodeURIComponent(match[1])))];
  if(!ids.length)return html;
  const link=place=>`<p class="page-study page-study-${place}"><a class="page-study-link" href="./#/study/terms/${ids.map(encodeURIComponent).join(',')}" target="_blank" rel="noopener noreferrer">이 페이지에 나오는 단어 학습하기<span aria-hidden="true">↗</span></a></p>`;
- return html.replace(/<\/h1>(<p class="article-subtitle">[^<]*<\/p>)?/,match=>match+link('start')).replace(/<\/article>/,link('end')+'</article>');
+ // Only one study button, at the end: the page's job is to explain the work quickly, not to push study first.
+ return html.replace(/<\/article>/,link('end')+'</article>');
 }
 export async function renderThreadPage(){
  const markdown=await readFile(new URL('../'+articleSource,import.meta.url),'utf8');
  const pageMarkdown=markdown
-  .replace(/^# AI Native System 구축하기\r?$/m,'# Threads 마케터')
+  .replace(/^# AI Native System 구축하기\r?$/m,'# Threads 마케팅')
   .replace(/^이 챕터에서는 반복하는 업무 하나를 골라 AI에게 맡길 수 있는 형태로 만들었다\. 직접 일하면서 판단 기준을 기록했다\. 그 기록으로 작업 순서와 가이드를 만들었다\. 이후 AI가 초안을 만드는 단계부터 시험했다\.\r?\n?/m,'')
   .replace(/^실제 사례로는 Threads 게시물 작성과 성과 평가를 사용했다\. 작성, 게시, 성과 확인을 한 번씩 따라가면 AI에게 무엇을 맡기고 어디에서 사람이 개입할지 정할 수 있다\.\r?\n?/m,'');
  const prerequisites=`### 1-1. 계정과 앱 준비하기
@@ -108,8 +112,8 @@ export async function renderThreadPage(){
 `;
  const rendered=renderArticle(pageMarkdown.replace(/^(## Step 1\.[^\r\n]*\r?\n)/m,'$1\n'+prerequisites)),headings=rendered.headings;
  const body=rendered.body.replace('</h1>','</h1><figure class="article-hero"><img src="./guides/threads-approval-inbox.png" width="1280" height="462" alt="Notion AI 승인 대기함 화면. 주제 선택, 게시 승인, 성과 보고 요청이 AI 권장안·상태와 함께 목록으로 정리되어 있어요."></figure>');
- const page=await renderGuidePage({body,headings,title:'Threads 마케터',description:'Threads 콘텐츠 작성과 성과 평가를 사례로 배우는 AI 직원 구축 7단계 가이드'});
- return page.replaceAll('Thread 마케터 만들기','Threads 마케터');
+ const page=await renderGuidePage({body,headings,title:'Threads 마케팅',description:'Threads 콘텐츠 작성과 성과 평가를 사례로 배우는 AI 직원 구축 7단계 가이드'});
+ return page.replaceAll('Threads 마케팅 만들기','Threads 마케팅');
 }
 export async function buildThreadArticle(){
  await writeFile('dist/thread-marketer.html',await renderThreadPage());

@@ -681,7 +681,7 @@ test('home has no separate study button because 단어장 is in the navigation',
 test('AI guide lists eleven guides followed by an active Instagram request card',async()=>{
  const ui=await setup();try{
   const section=ui.doc.querySelector('.study-field-section');
-  const expected=['Threads 마케터','상세 페이지 디자이너','웹/앱 UXUI 디자이너','Instagram 마케터','Youtube 마케터','브런치스토리 마케터','링크드인 마케터','이메일 마케터','상세 페이지 기획자','웹/앱 기획자','웹/앱 개발자 (f/e, b/e)','브랜드 디자이너','PDF 디자이너','PM','CEO/사업 전략가','다른 메모리칩이 필요하다면?'];
+  const expected=['Threads 마케팅','상세 페이지 디자인','웹/앱 UXUI 디자인','Instagram 마케팅','Youtube 마케팅','브런치스토리 마케팅','링크드인 마케팅','이메일 마케팅','상세 페이지 기획','웹/앱 기획','웹/앱 개발 (f/e, b/e)','브랜드 디자인','PDF 디자인','프로젝트 관리 (PM)','사업 전략 (CEO)','다른 메모리칩이 필요하다면?'];
   assert.deepEqual([...section.querySelectorAll('.ai-task-grid li h3')].map(node=>node.textContent),expected);
   const links=[...section.querySelectorAll('.ai-task-grid>li:not(:last-child) .ai-task-link')];
   assert.deepEqual(links.map(node=>node.getAttribute('href')),['./thread-marketer.html','./detail-page-designer.html','./uxui-designer.html']);

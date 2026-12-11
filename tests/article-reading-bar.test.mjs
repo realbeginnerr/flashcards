@@ -12,7 +12,7 @@ test('guide pages render the reading bar with the page title',async()=>{
   const bar=win.document.querySelector('.reading-bar');
   assert.ok(bar);
   assert.equal(bar.getAttribute('aria-hidden'),'true');
-  assert.equal(bar.querySelector('.reading-title').textContent,'Threads 마케터');
+  assert.equal(bar.querySelector('.reading-title').textContent,'Threads 마케팅');
   assert.equal(bar.querySelector('.reading-progress'),null);
   assert.equal(bar.previousElementSibling.className,'site-header');
  }finally{win.close();}
