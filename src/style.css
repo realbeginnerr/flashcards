@@ -183,8 +183,11 @@ input:not([type=radio]):not([type=checkbox]),textarea,.category-row,.check-grid 
 /* Home guide cards. */
 .ai-task-card{padding:var(--card-padding)}
 .ai-task-grid{gap:var(--card-gap)}
-/* PC only: more room above the guide title. Tablet and phone keep their own value. */
-@media(min-width:961px){main.wide:has(#ai-guide-title){padding-top:var(--space-15)}}
+/* Home guide title: the space below is about half of the space above, at every width. */
+main.wide:has(#ai-guide-title){padding-top:var(--space-15)}
+.study-field-section .panel-heading:has(#ai-guide-title){margin-bottom:var(--space-12)}
+@media(max-width:960px){main.wide:has(#ai-guide-title){padding-top:var(--space-13)}.study-field-section .panel-heading:has(#ai-guide-title){margin-bottom:var(--space-10)}}
+@media(max-width:760px){main.wide:has(#ai-guide-title){padding-top:var(--space-12)}.study-field-section .panel-heading:has(#ai-guide-title){margin-bottom:var(--space-09)}}
 h1,h2,h3{font-family:var(--font-heading)}
 /* Error messages keep readable text; the status color is the left bar. */
 .field-error:not(:empty),#form-error:not(:empty),#admin-error:not(:empty),.user-login #login-error:not(:empty){border-left:var(--border-width-lg) solid var(--support-error);padding-left:var(--space-04)}
