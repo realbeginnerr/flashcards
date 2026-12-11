@@ -135,7 +135,7 @@ function home(){
   ['상세 페이지 디자인','M5 3h14v18H5zM8 7h8v5H8zM8 16h8','기획, 문구, 디자인 업무 포함'],
   ['웹/앱 기획','M3 4h8v6H3zM13 14h8v6h-8zM7 10v4h6','요구사항, 화면 흐름, 기획서 업무 포함'],
   ['웹/앱 UXUI 디자인','M3 4h18v16H3zM3 9h18M7 6.5h.01M10 6.5h.01M9 13l-2 2 2 2M15 13l2 2-2 2','기획, UI 디자인, 테스트 업무 포함'],
-  ['웹/앱 개발 (f/e, b/e)','M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16','화면 개발, 서버·데이터 개발, 배포 업무 포함'],
+  ['웹/앱 개발 (F/E, B/E)','M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16','화면 개발, 서버·데이터 개발, 배포 업무 포함'],
   ['브랜드 디자인','M12 3l3 6 6 3-6 3-3 6-3-6-6-3 6-3z','로고, 브랜드 가이드, 패키지 디자인 업무 포함'],
   ['PDF 디자인','M5 3h9l5 5v13H5zM14 3v5h5M8 12h8M8 16h8','포트폴리오, 사업소개서 제작 업무 포함'],
   ['프로젝트 관리 (PM)','M8 5H4v16h16V5h-4M8 3h8v4H8zM8 12h8M8 16h5','일정, 요구사항, 진행 관리 포함'],
@@ -308,7 +308,7 @@ function finish(){
  const next=s.mode==='normal'?nextBatch(terms,state,s.scope):s.remaining;
  const allDone=s.mode==='normal'&&!next.length;
  const completedScope=s.scope==='전체'?'전체 단어':`${HOME_CATEGORY_LABELS[s.scope]||s.scope} 관련 단어`;
- render(`<section class="complete-panel"><img class="completion-image" src="./boongeoppang-complete.png" alt="완성된 붕어빵"><h1 tabindex="-1">${allDone?`${e(completedScope)}를 모두 학습했어요.`:'이번 학습을 마쳤어요.'}</h1><p class="muted">조금 더 익숙해진 단어가 생겼네요.</p><div class="result-stats"><div><span>학습한 카드</span><strong>${s.queue.length}<small>장</small></strong></div><div><span>알아요</span><strong>${known}<small>장</small></strong></div><div><span>몰라요</span><strong>${unknown.length}<small>장</small></strong></div></div><div class="complete-actions">${unknown.length?button(`틀린 단어 복습 ${arrow}`,'review-session',next.length||allDone?'secondary':'primary'):'<p class="muted">이번에 모른다고 표시한 단어가 없어요.</p>'}${next.length?button(`${next.length<10?'남은 '+next.length+'장':'다음 10장'} 학습 ${arrow}`,'next'):allDone?button('처음부터 다시 학습','restart'):''}${button('처음으로','home','text-button')}</div></section>`);
+ render(`<section class="complete-panel"><img class="completion-image" src="./boongeoppang-complete.png" alt="완성된 붕어빵"><h1 tabindex="-1">${allDone?`${e(completedScope)}를 모두 학습했어요.`:'이번 학습을 마쳤어요.'}</h1><p class="muted">조금 더 익숙해진 단어가 생겼네요.</p><div class="result-stats"><div><span>학습한 카드</span><strong>${s.queue.length}<small>장</small></strong></div><div><span>알아요</span><strong>${known}<small>장</small></strong></div><div><span>몰라요</span><strong>${unknown.length}<small>장</small></strong></div></div><div class="complete-actions">${unknown.length?button(`틀린 단어 복습 ${arrow}`,'review-session',next.length||allDone?'secondary':'primary'):'<p class="muted">이번에 모른다고 표시한 단어가 없어요.</p>'}${next.length?button(`${next.length<10?'남은 '+next.length+'장':'다음 10장'} 학습 ${arrow}`,'next'):allDone?button('처음부터 다시 학습','restart'):''}${button('처음으로','to-study','text-button')}</div></section>`);
 }
 async function userAccount(){
  session=null;dirty=false;
@@ -415,6 +415,7 @@ main.addEventListener('click',async ev=>{
   case 'undo-rating':undoRating();break;
   case 'redo-rating':redoRating();break;
   case 'flip':flipCard();break;
+  case 'to-study':session=null;if(location.hash!=='#/study')location.hash='#/study';else await openStudy();break;
   case 'exit':session=null;if(location.hash==='#/study')await openStudy();else home();break;
   case 'next':{const s=session;if(s.mode==='normal')begin();else begin(s.mode==='page'?'page':'review',s.remaining);break;}
   case 'restart':state=resetScope(state,scope);persist();begin();break;
