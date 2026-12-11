@@ -472,7 +472,7 @@ test('completed category names the learned field in the heading',async()=>{
 test('review uses only unknown IDs and known removes it on next visit',async()=>{
  const state=core.rate(core.emptyState(),terms[5].id,'unknown');const ui=await setup({state});try{
  ui.click('review');assert.equal(ui.doc.querySelector('h1').textContent,terms[5].term);
- ui.click('flip');ui.click('known');await wait(270);ui.click('home');await wait(35);ui.click('review');
+ ui.click('flip');ui.click('known');await wait(270);ui.click('to-study');await wait(35);assert.equal(ui.win.location.hash,'#/study');ui.click('review');
  assert.match(ui.doc.querySelector('h1').textContent,/모르는 단어가 아직 없어요/);
  }finally{ui.close();}
 });
