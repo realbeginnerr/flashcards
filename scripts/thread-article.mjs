@@ -85,12 +85,12 @@ export async function renderGuidePage({body:pageBody,headings:pageHeadings,title
  const linked=linkArticleTerms(html.replace('</body>',`${footer}</body>`),terms);
  return addPageStudyLinks(linked);
 }
-// "이 페이지에 나오는 용어 학습하기": opens a flashcard session (new tab) with only the terms linked in this page, in reading order.
+// "이 페이지에 나오는 단어 학습하기": opens a flashcard session (new tab) with only the terms linked in this page, in reading order.
 // Added after term linking so the button text itself is never linked.
 export function addPageStudyLinks(html){
  const ids=[...new Set([...html.matchAll(/<a class="article-term-link" href="\.\/#\/term\/([^"]+)"/g)].map(match=>decodeURIComponent(match[1])))];
  if(!ids.length)return html;
- const link=place=>`<p class="page-study page-study-${place}"><a class="page-study-link" href="./#/study/terms/${ids.map(encodeURIComponent).join(',')}" target="_blank" rel="noopener noreferrer">이 페이지에 나오는 용어 학습하기<span aria-hidden="true">↗</span></a></p>`;
+ const link=place=>`<p class="page-study page-study-${place}"><a class="page-study-link" href="./#/study/terms/${ids.map(encodeURIComponent).join(',')}" target="_blank" rel="noopener noreferrer">이 페이지에 나오는 단어 학습하기<span aria-hidden="true">↗</span></a></p>`;
  return html.replace(/<\/h1>(<p class="article-subtitle">[^<]*<\/p>)?/,match=>match+link('start')).replace(/<\/article>/,link('end')+'</article>');
 }
 export async function renderThreadPage(){

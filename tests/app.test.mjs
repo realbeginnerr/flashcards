@@ -49,7 +49,7 @@ test('direct term link opens its definition without authentication or a study ti
 });
 test('deleted term links show a useful empty state',async()=>{
  const ui=await setup({hash:'#/term/missing-term',preloadStudy:false});
- try{assert.equal(ui.doc.querySelector('h1').textContent,'이 용어를 찾을 수 없어요.');}
+ try{assert.equal(ui.doc.querySelector('h1').textContent,'이 단어를 찾을 수 없어요.');}
  finally{ui.close();}
 });
 test('cold home never requests terminology, authentication or study records',async()=>{
@@ -180,7 +180,7 @@ test('study toolbar describes the selected category as terminology in progress',
   const marketing=ui.doc.querySelector('input[name="scope"][value="마케팅"]');
   marketing.checked=true;marketing.dispatchEvent(new ui.win.Event('change',{bubbles:true}));
   ui.click('start');
-  assert.equal(ui.doc.querySelector('.session-name').textContent,'마케팅 용어 학습 중');
+  assert.equal(ui.doc.querySelector('.session-name').textContent,'마케팅 단어 학습 중');
  }finally{ui.close();}
 });
 test('study position stays left while the elapsed-time bar stays right and reveals after ten seconds',async()=>{
@@ -291,7 +291,7 @@ test('category tags and mention-frequency stars use the same top row on both fac
 });
 test('homepage shows the requested study copy and official ChatGPT app links',async()=>{
  const ui=await setup();try{
-  assert.equal(ui.doc.querySelector('.home-intro h1').textContent,'AI시대 뒤처지긴 싫고 시간은 없고,하루 용어 딱 10개씩만.');
+  assert.equal(ui.doc.querySelector('.home-intro h1').textContent,'AI시대 뒤처지긴 싫고 시간은 없고,하루 단어 딱 10개씩만.');
   assert.equal(ui.doc.querySelector('.intro-copy').textContent,'10분이면 충분해요.저녁 먹고 릴스 켜기 전에, 딱 한 번만 해보세요.');
   assert.equal(ui.doc.querySelector('.store-links').getAttribute('aria-label'),'ChatGPT 앱 다운로드');
   const links=[...ui.doc.querySelectorAll('.store-links a')];
@@ -313,8 +313,8 @@ test('homepage shows the requested study copy and official ChatGPT app links',as
   assert.ok(prompt.querySelector('.prompt-copy-button').classList.contains('copied'));
   ui.click('close-pickle-prompt');assert.equal(prompt.open,false);
   assert.equal(ui.doc.querySelector('.sample'),null);
-  assert.doesNotMatch(ui.doc.querySelector('.home-intro').textContent,/오늘, 이런 용어는 어때요|AI에게 작업 방법을 알려주는 지침 묶음/);
-  assert.doesNotMatch(ui.doc.querySelector('.home-intro').textContent,/하루 열 장, 새로운 지식 한 조각|알 듯 말 듯한 용어|가입 없이 가볍게 시작/);
+  assert.doesNotMatch(ui.doc.querySelector('.home-intro').textContent,/오늘, 이런 단어는 어때요|AI에게 작업 방법을 알려주는 지침 묶음/);
+  assert.doesNotMatch(ui.doc.querySelector('.home-intro').textContent,/하루 열 장, 새로운 지식 한 조각|알 듯 말 듯한 단어|가입 없이 가볍게 시작/);
   assert.doesNotMatch(ui.doc.querySelector('.start-panel').textContent,/한 번에 10장씩, 내 속도대로/);
  }finally{ui.close();}
 });
@@ -400,7 +400,7 @@ test('mypage shows cloud progress and submits an irreversible deletion request',
  const saved=core.rate(core.emptyState(),terms[0].id,'unknown');
  const ui=await setup({hash:'#/login',cloudState:saved});try{
   assert.equal(ui.doc.querySelector('.header-login').textContent,'마이페이지');
-  assert.match(ui.doc.querySelector('.account-stats').textContent,/학습한 용어1/);
+  assert.match(ui.doc.querySelector('.account-stats').textContent,/학습한 단어1/);
   ui.click('show-delete-request');
   assert.match(ui.doc.querySelector('.delete-warning').textContent,/약 1일/);
   assert.match(ui.doc.querySelector('.delete-warning').textContent,/다시 복구할 수 없어요/);
@@ -412,11 +412,11 @@ test('mypage shows cloud progress and submits an irreversible deletion request',
 test('home omits browser storage note and footer links to Instagram proposals',async()=>{
  const ui=await setup();try{
   assert.doesNotMatch(ui.doc.querySelector('.start-panel').textContent,/기록은 이 브라우저에 저장돼요|자세히/);
-  const proposal=[...ui.doc.querySelectorAll('.site-footer a')].find(link=>link.textContent==='용어제안/기타제휴');
+  const proposal=[...ui.doc.querySelectorAll('.site-footer a')].find(link=>link.textContent==='단어제안/기타제휴');
   assert.ok(proposal);
   assert.equal(proposal.href,'https://www.instagram.com/t_s_recipe?vrfl=MWRzMTVmNW1iMjlqdA%3D%3D&utm_source=qr');
   assert.equal(proposal.target,'_blank');
-  assert.deepEqual([...ui.doc.querySelector('.site-footer').children].map(element=>element.textContent),['© JarvisT','용어제안/기타제휴']);
+  assert.deepEqual([...ui.doc.querySelector('.site-footer').children].map(element=>element.textContent),['© JarvisT','단어제안/기타제휴']);
   assert.equal(ui.doc.querySelector('.site-footer a[href="#/admin"]'),null);
  }finally{ui.close();}
 });
@@ -431,7 +431,7 @@ test('ten evaluations finish one batch and next starts at card eleven',async()=>
  assert.match(ui.doc.querySelector('.result-stats').textContent,/10/);
  const completionButtons=[...ui.doc.querySelectorAll('.complete-actions>.btn:not(.text-button)')];
  assert.deepEqual(completionButtons.map(button=>button.dataset.action),['review-session','next']);
- assert.equal(completionButtons[0].textContent.trim(),'틀린 용어 복습 ↗');
+ assert.equal(completionButtons[0].textContent.trim(),'틀린 단어 복습 ↗');
  assert.equal(completionButtons[1].textContent.trim(),'다음 10장 학습 ↗');
  ui.click('next');assert.equal(ui.doc.querySelector('h1').textContent,terms[10].term);
  assert.equal(ui.cloudState().completed['전체'].length,10);
@@ -442,8 +442,8 @@ test('last batch is nine and restart preserves ratings',async()=>{
  const ui=await setup({state});try{
  ui.click('start');assert.match(ui.doc.querySelector('.numeric').textContent,/1.*9/);
  for(let i=0;i<9;i++){ui.click('flip');ui.click('known');await wait(260);}
- assert.equal(ui.doc.querySelector('h1').textContent,'전체 용어를 모두 학습했어요.');
- assert.match(ui.doc.querySelector('.complete-actions').textContent,/이번에 모른다고 표시한 용어가 없어요/);
+ assert.equal(ui.doc.querySelector('h1').textContent,'전체 단어를 모두 학습했어요.');
+ assert.match(ui.doc.querySelector('.complete-actions').textContent,/이번에 모른다고 표시한 단어가 없어요/);
  assert.equal(ui.doc.querySelector('[data-action="review-session"]'),null);
  assert.ok(ui.doc.querySelector('[data-action="restart"]'));
  assert.match(styles,/\.complete-actions:not\(:has\(\[data-action="review-session"\]\)\)>\[data-action="restart"\]\{grid-column:1\/-1;justify-self:center\}/);
@@ -457,14 +457,14 @@ test('completed category names the learned field in the heading',async()=>{
  const ui=await setup({cards:[card]});try{
   const field=ui.doc.querySelector('input[name="scope"][value="개발"]');field.checked=true;field.dispatchEvent(new ui.win.Event('change',{bubbles:true}));
   ui.click('start');ui.click('known');await wait(260);
-  assert.equal(ui.doc.querySelector('h1').textContent,'개발 관련 용어를 모두 학습했어요.');
+  assert.equal(ui.doc.querySelector('h1').textContent,'개발 관련 단어를 모두 학습했어요.');
  }finally{ui.close();}
 });
 test('review uses only unknown IDs and known removes it on next visit',async()=>{
  const state=core.rate(core.emptyState(),terms[5].id,'unknown');const ui=await setup({state});try{
  ui.click('review');assert.equal(ui.doc.querySelector('h1').textContent,terms[5].term);
  ui.click('flip');ui.click('known');await wait(270);ui.click('home');await wait(35);ui.click('review');
- assert.match(ui.doc.querySelector('h1').textContent,/모르는 용어가 아직 없어요/);
+ assert.match(ui.doc.querySelector('h1').textContent,/모르는 단어가 아직 없어요/);
  }finally{ui.close();}
 });
 test('guest ignores browser records and can still study without persistence',async()=>{
@@ -477,13 +477,13 @@ test('HTML in term data is text, not executable markup',async()=>{
 test('admin Google login leads to list and shared editor validates categories',async()=>{
  const ui=await setup({hash:'#/admin',authenticated:false});try{
  assert.equal(ui.doc.querySelector('h1').textContent,'로그인');assert.equal(ui.win.location.hash,'#/login');ui.click('login');await wait(35);
- assert.match(ui.doc.querySelector('h1').textContent,/용어 관리/);assert.equal(ui.win.location.hash,'#/admin');assert.equal(ui.doc.querySelector('.header-login').textContent,'관리자');ui.click('add');
- const form=ui.doc.querySelector('#term-form');form.elements.term.value='새 용어';form.elements.definition.value='새 뜻';
+ assert.match(ui.doc.querySelector('h1').textContent,/단어 관리/);assert.equal(ui.win.location.hash,'#/admin');assert.equal(ui.doc.querySelector('.header-login').textContent,'관리자');ui.click('add');
+ const form=ui.doc.querySelector('#term-form');form.elements.term.value='새 단어';form.elements.definition.value='새 뜻';
  form.dispatchEvent(new ui.win.Event('submit',{bubbles:true,cancelable:true}));await wait(10);
  assert.match(ui.doc.querySelector('#category-error').textContent,/하나 이상/);assert.equal(ui.saved(),null);
  form.querySelector('[name=categories]').checked=true;
  form.dispatchEvent(new ui.win.Event('submit',{bubbles:true,cancelable:true}));await wait(35);
- assert.equal(ui.saved().term,'새 용어');assert.equal(ui.saved().imageUrl,'');assert.equal(ui.saved().synonyms,'');assert.equal(ui.saved().antonyms,'');assert.equal(ui.saved().categories.length,1);assert.equal(ui.saved().importance,3);
+ assert.equal(ui.saved().term,'새 단어');assert.equal(ui.saved().imageUrl,'');assert.equal(ui.saved().synonyms,'');assert.equal(ui.saved().antonyms,'');assert.equal(ui.saved().categories.length,1);assert.equal(ui.saved().importance,3);
  }finally{ui.close();}
 });
 test('clicking either card face repeatedly flips without rating or advancing',async()=>{
@@ -597,7 +597,7 @@ test('rating dock occupies the same position after the card on both faces',async
    assert.match(styles,/\.study-shell \.card-footer \[data-action="exit"\]\{color:var\(--ink\)\}/);
    assert.doesNotMatch(styles,/\.study-shell \.card-footer \[data-action="exit"\]\{color:var\(--destructive\)\}/);
    assert.equal(ui.doc.body.textContent.includes('카드를 누르면 앞뒤로 계속 확인할 수 있어요.'),false);
-   assert.equal(ui.doc.body.textContent.includes('이 용어, 이제 어느 정도 아세요?'),false);
+   assert.equal(ui.doc.body.textContent.includes('이 단어, 이제 어느 정도 아세요?'),false);
    assert.deepEqual([...ui.doc.querySelectorAll('.rating-dock button')].map(b=>b.textContent),['몰라요','알아요']);
    card.click();
   }
@@ -654,7 +654,7 @@ test('review button has left-aligned copy, count, and a trailing arrow',async()=
  const ui=await setup();try{
   const review=ui.doc.querySelector('[data-action="review"]');
   assert.ok(review.querySelector('.review-copy'));
-  assert.match(review.textContent,/틀린 용어 복습/);
+  assert.match(review.textContent,/틀린 단어 복습/);
   assert.ok(review.querySelector('.count'));
   assert.equal(review.querySelector('[aria-hidden="true"]').textContent,'↗');
  }finally{ui.close();}
@@ -743,7 +743,7 @@ test('selecting category cards preserves the screen and never scrolls to the top
 test('mobile search icon opens the field and closes with Escape or outside click without eager loading',async()=>{
  const ui=await setup({mobile:true,preloadStudy:false});try{
   const toggle=ui.doc.querySelector('.header-search-toggle'),wrapper=toggle.parentElement;
-  assert.equal(toggle.getAttribute('aria-label'),'용어 검색 열기');
+  assert.equal(toggle.getAttribute('aria-label'),'단어 검색 열기');
   assert.equal(toggle.getAttribute('aria-expanded'),'false');
   toggle.click();
   assert.ok(wrapper.classList.contains('is-open'));
@@ -794,7 +794,7 @@ test('step page study link opens only that page’s terms, in the given order',a
  try{
   await new Promise(resolve=>setTimeout(resolve,0));
   const text=ui.doc.querySelector('main').textContent;
-  assert.match(text,/이 페이지 용어 학습 중/);
+  assert.match(text,/이 페이지 단어 학습 중/);
   assert.match(ui.doc.querySelector('.study-position').textContent,/1\s*\/\s*2/);
   assert.ok(ui.doc.querySelector('.flashcard').textContent.includes(terms[2].term));
  }finally{ui.close();}

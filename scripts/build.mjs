@@ -9,5 +9,5 @@ await buildThreadArticle();
 await buildDetailDesignerArticle();
 await buildUxuiDesignerArticle();
 const data=JSON.parse(await readFile('public/terms.json','utf8'));
-if(!Array.isArray(data)||!data.length)throw new Error('초기 용어 데이터가 없습니다.');
+if(!Array.isArray(data)||!data.length)throw new Error('초기 단어 데이터가 없습니다.');
 console.log(`Build complete: ${data.length} cards`);

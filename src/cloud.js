@@ -14,7 +14,7 @@ export function cloud(){
  })().catch(err=>{cloudPromise=null;throw err;});
 }
 export async function loadCatalog(){
- if(!configured){const response=await fetch(new URL('../terms.json',import.meta.url));if(!response.ok)throw new Error('용어를 불러오지 못했어요.');return normalizeCatalog(await response.json());}
+ if(!configured){const response=await fetch(new URL('../terms.json',import.meta.url));if(!response.ok)throw new Error('단어를 불러오지 못했어요.');return normalizeCatalog(await response.json());}
  const {db,fs}=await cloud();const snap=await fs.getDocs(fs.collection(db,'terms'));
  const raw=snap.docs.map(doc=>({...doc.data(),id:doc.id})).sort((a,b)=>(a.position??1e9)-(b.position??1e9)||a.term.localeCompare(b.term,'ko'));
  const terms=normalizeCatalog(raw);return terms.map((t,i)=>({...t,revision:raw[i].revision??0,position:raw[i].position??1e9}));
@@ -72,8 +72,8 @@ export async function writeTerm(value,previous){
  const clean=normalizeTerm(value);const {db,fs}=await cloud();const ref=fs.doc(db,'terms',clean.id);
  await fs.runTransaction(db,async tx=>{
   const doc=await tx.get(ref);
-  if(previous&&(!doc.exists()||(doc.data().revision??0)!==previous.revision))throw new Error('다른 화면에서 수정되었거나 삭제된 용어예요. 입력 내용을 복사해 둔 뒤 최신 목록을 다시 확인해주세요.');
-  if(!previous&&doc.exists())throw new Error('이미 존재하는 용어 ID예요. 다시 시도해주세요.');
+  if(previous&&(!doc.exists()||(doc.data().revision??0)!==previous.revision))throw new Error('다른 화면에서 수정되었거나 삭제된 단어예요. 입력 내용을 복사해 둔 뒤 최신 목록을 다시 확인해주세요.');
+  if(!previous&&doc.exists())throw new Error('이미 존재하는 단어 ID예요. 다시 시도해주세요.');
   const revision=(previous?.revision??0)+1;
   tx.set(ref,{...clean,revision,position:previous?.position??Date.now(),updatedAt:fs.serverTimestamp()});
  });
@@ -83,7 +83,7 @@ export async function deleteTerm(previous){
  const {db,fs}=await cloud();const ref=fs.doc(db,'terms',previous.id);
  await fs.runTransaction(db,async tx=>{
   const doc=await tx.get(ref);
-  if(!doc.exists()||(doc.data().revision??0)!==previous.revision)throw new Error('용어가 변경되었어요. 최신 목록을 확인한 뒤 다시 시도해주세요.');
+  if(!doc.exists()||(doc.data().revision??0)!==previous.revision)throw new Error('단어가 변경되었어요. 최신 목록을 확인한 뒤 다시 시도해주세요.');
   tx.delete(ref);
  });
 }
@@ -93,7 +93,7 @@ export async function seedCatalog(){
  const terms=normalizeCatalog(await response.json());const {db,fs}=await cloud();
  await fs.runTransaction(db,async tx=>{
   const refs=terms.map(t=>fs.doc(db,'terms',t.id));const snaps=await Promise.all(refs.map(ref=>tx.get(ref)));
-  if(snaps.some(doc=>doc.exists()))throw new Error('이미 등록된 용어가 있어 초기 등록을 중단했어요. 기존 데이터를 변경하지 않았습니다.');
+  if(snaps.some(doc=>doc.exists()))throw new Error('이미 등록된 단어가 있어 초기 등록을 중단했어요. 기존 데이터를 변경하지 않았습니다.');
   terms.forEach((term,i)=>tx.set(refs[i],{...term,position:i,revision:1,updatedAt:fs.serverTimestamp()}));
  });
 }

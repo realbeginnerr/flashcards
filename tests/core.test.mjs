@@ -78,7 +78,7 @@ test('duplicate IDs, missing definitions and invalid categories reject whole cat
  assert.throws(()=>normalizeCatalog([{...terms[0],categories:['other']}]));
 });
 test('bilingual display avoids same label twice and keeps optional English',()=>{
- assert.equal(bilingual({term:'Git',englishTerm:'git'}),'');assert.equal(bilingual({term:'용어',englishTerm:''}),'');
+ assert.equal(bilingual({term:'Git',englishTerm:'git'}),'');assert.equal(bilingual({term:'단어',englishTerm:''}),'');
  assert.equal(bilingual({term:'스킬',englishTerm:'Skills'}),'Skills');
 });
 test('untrusted content is escaped and unsafe source URLs excluded',()=>{

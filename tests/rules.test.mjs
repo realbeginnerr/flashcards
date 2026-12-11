@@ -23,7 +23,7 @@ test('admin email without verified identity cannot write',async()=>{
 test('verified administrator can create, update and delete',async()=>{
  const db=env.authenticatedContext('admin-user',{email:'hijmjo@gmail.com',email_verified:true}).firestore();const ref=doc(db,'terms','admin-probe');
  await assertSucceeds(setDoc(ref,value('admin-probe')));
- await assertSucceeds(setDoc(ref,{...value('admin-probe',2),term:'수정한 용어'}));
+ await assertSucceeds(setDoc(ref,{...value('admin-probe',2),term:'수정한 단어'}));
  await assertFails(setDoc(ref,{...value('admin-probe',2),term:'오래된 버전'}));
  await assertSucceeds(deleteDoc(ref));
 });

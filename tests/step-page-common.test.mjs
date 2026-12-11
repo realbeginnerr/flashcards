@@ -61,7 +61,7 @@ test('every step page has the page-term study link at the start and end of the a
    const ids=[...new Set([...article.querySelectorAll('a.article-term-link')].map(a=>decodeURIComponent(a.getAttribute('href').split('/').pop())))];
    assert.ok(ids.length>0);
    for(const link of links){
-    assert.match(link.textContent,/^이 페이지에 나오는 용어 학습하기/);
+    assert.match(link.textContent,/^이 페이지에 나오는 단어 학습하기/);
     assert.equal(link.target,'_blank');
     assert.equal(link.getAttribute('href'),'./#/study/terms/'+ids.map(encodeURIComponent).join(','));
     assert.equal(link.querySelector('.article-term-link'),null);
