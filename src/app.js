@@ -124,7 +124,7 @@ function home(){
   ['프로젝트 관리 (PM)','M8 5H4v16h16V5h-4M8 3h8v4H8zM8 12h8M8 16h5','일정, 요구사항, 진행 관리 포함'],
   ['사업 전략 (CEO)','M3 20h18M6 16v-4M11 16V9M16 16V6M14 6h4v4','사업 목표, 시장 조사, 수익 모델 기획 포함']
  ];
- const requestCard=`<li><a class="ai-task-card ai-task-link ai-request-card" href="https://www.instagram.com/uxui_needesignlab/" aria-label="다른 메모리칩이 필요하다면? (인스타그램)"><span class="ai-task-icon ai-task-logo ai-request-robot"><img src="./logos/ai-robot.png" alt="" width="28" height="28"></span><h3>다른 메모리칩이 필요하다면?</h3><span class="ai-request-description">필요한 메모리칩을 인스타그램 DM으로 알려주세요.</span><span class="ai-task-open">DM으로 요청하기</span></a></li>`;
+ const requestCard=`<li><a class="ai-task-card ai-task-link ai-request-card" href="https://www.instagram.com/uxui_needesignlab/" aria-label="다른 메모리칩이 필요하다면? (인스타그램)"><span class="ai-task-icon ai-task-logo ai-request-robot" aria-hidden="true">🤖</span><h3>다른 메모리칩이 필요하다면?</h3><span class="ai-request-description">필요한 메모리칩을 인스타그램 DM으로 알려주세요.</span><span class="ai-task-open">DM으로 요청하기</span></a></li>`;
  const platformLogos={'Threads 마케팅':'threads.svg','Instagram 마케팅':'instagram.svg','Youtube 마케팅':'youtube.svg','브런치스토리 마케팅':'brunchstory.png','링크드인 마케팅':'linkedin.svg','이메일 마케팅':'gmail.svg','PDF 디자인':'pdf.svg'};
  const guidePages={'Threads 마케팅':'./thread-marketer.html','상세 페이지 디자인':'./detail-page-designer.html','웹/앱 UXUI 디자인':'./uxui-designer.html'};
  // Cards that already have a step page come first; disabled (not yet written) cards follow, each group keeping the list order above.

@@ -136,7 +136,7 @@ button.ai-task-card{width:100%;text-align:left;color:var(--text-primary)}
 .ai-task-open{display:flex;justify-content:space-between;gap:var(--space-05);width:100%;margin-top:auto;color:var(--interactive);font-size:var(--type-body-size);font-weight:var(--weight-semibold)}
 .ai-task-card.is-disabled{opacity:.5;cursor:default;pointer-events:none;user-select:none}
 .ai-request-card{background:var(--layer-brand);border-color:var(--border-brand)}
-.ai-request-card .ai-task-icon{background:var(--background)}.ai-task-logo{background:var(--background);border:var(--border-width-sm) solid var(--border-subtle)}.ai-task-logo img{display:block;width:28px;height:28px;border-radius:var(--radius-sm)}.ai-request-robot img{width:36px;height:36px}
+.ai-request-card .ai-task-icon{background:var(--background)}.ai-task-logo{background:var(--background);border:var(--border-width-sm) solid var(--border-subtle)}.ai-task-logo img{display:block;width:28px;height:28px;border-radius:var(--radius-sm)}.ai-request-robot{font-size:var(--type-heading-04-size);line-height:var(--leading-none)}
 .ai-request-description,.ai-task-description{font-size:var(--type-body-size);line-height:20px;color:var(--text-secondary)}
 .study-load-status{font-size:var(--type-body-size);color:var(--text-secondary);text-align:center}
 @media(max-width:960px){.ai-task-grid{grid-template-columns:repeat(2,minmax(0,1fr));--card-gap:var(--space-05)}}
