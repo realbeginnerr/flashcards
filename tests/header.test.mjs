@@ -69,7 +69,7 @@ test('home and detail pages share the same navigation markup, destinations and d
   const nav=ui=>ui.doc.querySelector('.site-header');
   assert.equal(nav(a).outerHTML.replaceAll('href="#/','href="./#/'),nav(b).outerHTML);
   assert.equal(b.doc.querySelector('.blog-header'),null);
-  for(const selector of ['.site-header','.brand','.brand-mark','.header-actions','.header-search','#home-search-form','#home-term-search','.header-admin','.header-login']){
+  for(const selector of ['.site-header','.brand','.brand-mark','.header-actions','.header-search','#home-search-form','#home-term-search','.header-menu-link','.header-login']){
    const left=a.win.getComputedStyle(a.doc.querySelector(selector)),right=b.win.getComputedStyle(b.doc.querySelector(selector));
    for(const property of ['height','position','top','background-color','color','font-family','font-size','padding-left','padding-right','flex-wrap'])assert.equal(left.getPropertyValue(property),right.getPropertyValue(property),`${selector}: ${property}`);
   }

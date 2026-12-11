@@ -14,7 +14,7 @@ function ensureStudyData(){
  if(studyReady)return Promise.resolve();
  return studyPromise??=(async()=>{
   await ensureCatalog();
-  const user=configured?await currentUser():null;activeUser=user;setHeaderUser(user);
+  const user=configured?await currentUser():null;activeUser=user;setHeaderUser(user,Boolean(user&&await currentAdmin()));
   if(user){const saved=await loadStudyState();if(saved)state=saved;else await saveStudyState(state);}else state=emptyState();
   studyReady=true;
  })().finally(()=>{studyPromise=null;});
@@ -71,7 +71,7 @@ function persist(){
  const snapshot=state;
  cloudSaveQueue=cloudSaveQueue.catch(()=>{}).then(()=>saveStudyState(snapshot)).catch(error=>banner(error.message||'학습 기록을 저장소에 저장하지 못했어요. 다시 시도해주세요.'));
 }
-function setHeaderUser(user){const link=document.querySelector('.header-login');if(!link)return;link.textContent=user?'마이페이지':'로그인';link.href='#/login';}
+function setHeaderUser(user,isAdmin=false){const link=document.querySelector('.header-login');if(!link)return;link.textContent=isAdmin?'관리자':user?'마이페이지':'로그인';link.href='#/login';}
 function clearRecallTimer(){if(recallInterval!==null){window.clearInterval(recallInterval);recallInterval=null;}}
 window.addEventListener('pagehide',clearRecallTimer);
 function startRecallTimer(active,index){
@@ -84,7 +84,9 @@ function startRecallTimer(active,index){
  };
  tick();if(session===active&&Date.now()-active.timerStartedAt<RECALL_LIMIT_MS)recallInterval=window.setInterval(tick,100);
 }
-function render(content,{wide=false}={}){clearRecallTimer();updateReplayForRoute(location.hash);main.className=wide?'wide':'';main.innerHTML=content;document.querySelector('.site-footer').hidden=Boolean(session&&!session.done);focusTitle();}
+// Highlight the header menu item for the current screen: 메모리칩 = home, 단어장 = #/study.
+function markHeaderMenu(){const hash=location.hash||'#/';document.querySelectorAll('.header-menu-link').forEach(link=>{const target=link.getAttribute('href');const on=target==='#/'?hash==='#/':hash===target;if(on)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});}
+function render(content,{wide=false}={}){clearRecallTimer();updateReplayForRoute(location.hash);markHeaderMenu();main.className=wide?'wide':'';main.innerHTML=content;document.querySelector('.site-footer').hidden=Boolean(session&&!session.done);focusTitle();}
 function categoryProgress(category){
  const categoryTerms=eligible(terms,category),known=categoryTerms.filter(term=>state.ratings[term.id]==='known').length;
  return `${known}/${categoryTerms.length}`;
@@ -310,20 +312,24 @@ async function userAccount(){
  if(!configured){render(`<section class="admin-login"><h1 tabindex="-1">로그인</h1><p>로그인 연결을 준비 중이에요.</p>${button('처음으로','home','secondary')}</section>`);return;}
  render('<p class="loading">로그인 상태를 확인하는 중이에요.</p>');
  try{
-  const user=await currentUser();activeUser=user;setHeaderUser(user);
+  const user=await currentUser();activeUser=user;
+  // The admin account logs in through the same 로그인 screen and lands in admin mode (용어 관리).
+  if(user&&await currentAdmin()){setHeaderUser(user,true);if(location.hash!=='#/admin')history.replaceState(null,'','#/admin');await ensureCatalog();return adminList();}
+  setHeaderUser(user);
   if(user&&!studyReady)await ensureStudyData();
   if(user){
    const known=Object.values(state.ratings).filter(value=>value==='known').length,unknown=Object.values(state.ratings).filter(value=>value==='unknown').length;
    render(`<section class="admin-login account-page"><p class="eyebrow">마이페이지</p><h1 tabindex="-1">내 계정</h1><p>${e(user.email||'')}</p><div class="account-stats"><div><span>학습한 용어</span><strong>${known+unknown}</strong></div><div><span>알아요</span><strong>${known}</strong></div><div><span>몰라요</span><strong>${unknown}</strong></div></div>${button('비밀번호 변경 메일 받기','password-change','secondary')}${button('로그아웃','user-logout','secondary')}${button('계정 삭제 요청','show-delete-request','danger')}${button('처음으로','home','text-button')}</section>`);return;
   }
-  render(`<section class="admin-login user-login"><p class="eyebrow">승인된 사용자 전용</p><h1 tabindex="-1">로그인</h1><p>관리자가 미리 등록한 이메일만 이용할 수 있어요.</p><form id="user-login-form"><label>이메일<input name="email" type="email" autocomplete="username" required></label><label>비밀번호<input name="password" type="password" autocomplete="current-password" minlength="6" required></label><div id="login-error" role="alert"></div><button class="btn primary" type="submit">로그인</button><button class="btn text-button" type="button" data-action="password-setup">최초 비밀번호 설정·재설정</button></form>${button('처음으로','home','text-button')}</section>`);
+  render(`<section class="admin-login user-login"><p class="eyebrow">승인된 사용자 전용</p><h1 tabindex="-1">로그인</h1><p>관리자가 미리 등록한 이메일만 이용할 수 있어요.</p><form id="user-login-form"><label>이메일<input name="email" type="email" autocomplete="username" required></label><label>비밀번호<input name="password" type="password" autocomplete="current-password" minlength="6" required></label><div id="login-error" role="alert"></div><button class="btn primary" type="submit">로그인</button><button class="btn text-button" type="button" data-action="password-setup">최초 비밀번호 설정·재설정</button></form>${button('Google 계정으로 로그인','login','secondary')}${button('처음으로','home','text-button')}</section>`);
  }catch(err){render(`<section class="empty-state"><h1 tabindex="-1">로그인을 준비하지 못했어요.</h1><p>${e(err.message)}</p>${button('다시 시도','user-account')}</section>`);}
 }
+// #/admin is admin mode. Anyone who is not the logged-in admin is sent to the one 로그인 screen.
 async function admin(){
  session=null;
- if(!configured){render(`<section class="admin-login"><p class="eyebrow">운영자 전용</p><h1 tabindex="-1">관리자 로그인</h1><p>학습 공간을 차근차근 준비하고 있어요.</p><div class="info-box">Google 관리자 로그인 연결을 준비 중이에요.<br>일반 학습과 복습은 지금 이용할 수 있어요.</div>${button('학습으로 돌아가기','home','secondary')}</section>`);return;}
+ if(!configured){history.replaceState(null,'','#/login');return userAccount();}
  render('<p class="loading">로그인 상태를 확인하는 중이에요.</p>');
- try{const user=await currentAdmin();if(user){await ensureCatalog();return adminList();}render(`<section class="admin-login"><p class="eyebrow">운영자 전용</p><h1 tabindex="-1">관리자 로그인</h1><p>등록된 관리자 계정으로<br>용어를 관리할 수 있어요.</p><div id="admin-error" role="alert"></div>${button('Google로 로그인','login')}${button('학습으로 돌아가기','home','text-button')}</section>`);}catch(err){render(`<section class="empty-state"><h1 tabindex="-1">로그인을 준비하지 못했어요.</h1><p>${e(err.message)}</p>${button('다시 시도','admin')}</section>`);}
+ try{const user=await currentAdmin();if(user){setHeaderUser(user,true);await ensureCatalog();return adminList();}history.replaceState(null,'','#/login');return userAccount();}catch(err){render(`<section class="empty-state"><h1 tabindex="-1">로그인을 준비하지 못했어요.</h1><p>${e(err.message)}</p>${button('다시 시도','admin')}</section>`);}
 }
 function adminList(){
  editing=null;dirty=false;
@@ -433,8 +439,8 @@ main.addEventListener('click',async ev=>{
     finally{busy=false;target.disabled=false;}
     break;
    }
-  case 'login':busy=true;target.disabled=true;try{await login();await admin();}catch(err){main.querySelector('#admin-error').textContent=err.code==='auth/popup-closed-by-user'?'로그인을 취소했어요. 다시 시도할 수 있어요.':err.message;}finally{busy=false;target.disabled=false;}break;
-  case 'logout':if(canLeave()){await logout();dirty=false;await admin();}break;
+  case 'login':busy=true;target.disabled=true;try{await login();history.replaceState(null,'','#/admin');await admin();}catch(err){const error=main.querySelector('#login-error,#admin-error');if(error)error.textContent=err.code==='auth/popup-closed-by-user'?'로그인을 취소했어요. 다시 시도할 수 있어요.':err.message;}finally{busy=false;target.disabled=false;}break;
+  case 'logout':if(canLeave()){await logout();dirty=false;activeUser=null;state=emptyState();setHeaderUser(null);history.replaceState(null,'','#/login');await userAccount();}break;
   case 'add':editor();break;
   case 'edit':editor(terms.find(t=>t.id===target.dataset.id));break;
   case 'cancel':if(canLeave())adminList();break;

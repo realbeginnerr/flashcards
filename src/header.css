@@ -24,6 +24,12 @@
 .brand img.brand-mark{display:block;object-fit:contain;background:transparent}
 .brand{letter-spacing:-.04em;font-weight:600}
 .header-actions{display:flex;align-items:center;gap:20px}
+.header-menu{display:flex;align-items:center;gap:24px;margin-right:auto;margin-left:24px}
+.site-header .header-menu-link{display:inline-flex;align-items:center;min-height:44px;padding:8px 0;color:var(--muted);font-size:15px;line-height:20px;font-weight:500;border-bottom:2px solid transparent}
+.site-header .header-menu-link:hover{color:var(--ink)}
+.site-header .header-menu-link[aria-current="page"]{color:var(--green);font-weight:600;border-bottom-color:var(--green)}
+@media (max-width:760px){.header-menu{gap:12px;margin-left:4px}.site-header .header-menu-link{font-size:14px}}
+@media (max-width:360px){.header-menu{gap:10px;margin-left:0}.site-header .header-menu-link{font-size:13px}}
 .header-login,.header-admin{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 0;text-decoration:underline;text-underline-offset:4px}
 .header-login{color:var(--green)}
 .header-admin{color:#aeb6b1}

@@ -378,9 +378,9 @@ test('header shows only the logo name without a side tagline',async()=>{
   assert.equal(ui.doc.querySelector('.brand-tag'),null);
   assert.equal(ui.doc.querySelector('.header-login').textContent,'마이페이지');
   assert.equal(ui.doc.querySelector('.header-login').getAttribute('href'),'#/login');
-  assert.equal(ui.doc.querySelector('.header-admin').textContent,'관리자');
-  assert.equal(ui.doc.querySelector('.header-admin').getAttribute('href'),'#/admin');
-  assert.equal(ui.doc.querySelector('.header-admin').nextElementSibling,ui.doc.querySelector('.header-login'));
+  assert.equal(ui.doc.querySelector('.header-admin'),null);
+  assert.deepEqual([...ui.doc.querySelectorAll('.header-menu-link')].map(link=>[link.textContent,link.getAttribute('href')]).flat(),['메모리칩','#/','단어장','#/study']);
+  assert.equal(ui.doc.querySelector('.header-menu-link[aria-current="page"]').textContent,'메모리칩');
  }finally{ui.close();}
 });
 test('approved user can open login, request password setup and sign in',async()=>{
@@ -475,9 +475,9 @@ test('HTML in term data is text, not executable markup',async()=>{
  const ui=await setup({cards});try{ui.click('start');assert.equal(ui.doc.querySelector('h1 img'),null);ui.click('flip');assert.match(ui.doc.querySelector('.definition').textContent,/<script>/);assert.equal(ui.doc.querySelector('.definition script'),null);}finally{ui.close();}
 });
 test('admin Google login leads to list and shared editor validates categories',async()=>{
- const ui=await setup({hash:'#/admin'});try{
- assert.match(ui.doc.querySelector('h1').textContent,/관리자 로그인/);ui.click('login');await wait(35);
- assert.match(ui.doc.querySelector('h1').textContent,/용어 관리/);ui.click('add');
+ const ui=await setup({hash:'#/admin',authenticated:false});try{
+ assert.equal(ui.doc.querySelector('h1').textContent,'로그인');assert.equal(ui.win.location.hash,'#/login');ui.click('login');await wait(35);
+ assert.match(ui.doc.querySelector('h1').textContent,/용어 관리/);assert.equal(ui.win.location.hash,'#/admin');assert.equal(ui.doc.querySelector('.header-login').textContent,'관리자');ui.click('add');
  const form=ui.doc.querySelector('#term-form');form.elements.term.value='새 용어';form.elements.definition.value='새 뜻';
  form.dispatchEvent(new ui.win.Event('submit',{bubbles:true,cancelable:true}));await wait(10);
  assert.match(ui.doc.querySelector('#category-error').textContent,/하나 이상/);assert.equal(ui.saved(),null);
@@ -761,7 +761,7 @@ test('mobile search icon opens the field and closes with Escape or outside click
 test('home search filters saved terms, reveals definitions and clears results safely',async()=>{
  const ui=await setup({authenticated:false});try{
   assert.equal(ui.doc.querySelector('.home-sections').firstElementChild.getAttribute('aria-labelledby'),'ai-guide-title');
-  assert.equal(ui.doc.querySelector('.header-admin').previousElementSibling.className,'header-search');
+  assert.equal(ui.doc.querySelector('.header-login').previousElementSibling.className,'header-search');
   assert.equal(ui.doc.querySelector('#home-search-title'),null);
   const input=ui.doc.querySelector('#home-term-search');
   input.value=terms[0].term;input.dispatchEvent(new ui.win.Event('input',{bubbles:true}));
