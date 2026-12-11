@@ -14,8 +14,27 @@
 --support-success:#4aa660;--support-warning:#f8c166;--support-error:#ec4e20;
 /* project exceptions: glossary links stay blue to differ from other links; key sentences use a yellow highlighter */
 --link-term:#1a5fd0;--link-term-hover:#0f4aa8;--highlight:#fbe7a1;
-/* corners: sm tags and inline code, md controls, lg cards and panels, full pills */
+/* corners: sm tags and inline code, md inputs and boxes, lg cards and panels, full pills */
 --radius-sm:4px;--radius-md:8px;--radius-lg:16px;--radius-full:999px;
+/* buttons: height and corner grow together */
+--control-height-sm:36px;--control-height-md:44px;--control-height-lg:50px;
+--radius-button-sm:4px;--radius-button-md:6px;--radius-button-lg:8px;
+/* font families and weights. To change the body font, edit --font-body only. */
+--font-body:'IBM Plex Sans',Pretendard,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+--font-heading:var(--font-body);
+--font-code:'IBM Plex Mono',ui-monospace,SFMono-Regular,Consolas,monospace;
+--weight-light:300;--weight-regular:400;--weight-medium:500;--weight-semibold:600;--weight-bold:700;
+/* spacing scale */
+--space-01:2px;--space-02:4px;--space-03:8px;--space-04:12px;--space-05:16px;--space-06:20px;--space-07:24px;--space-08:28px;--space-09:32px;--space-10:40px;--space-11:48px;--space-12:64px;--space-13:80px;--space-14:96px;
+/* layout defaults. Media query breakpoints cannot be variables and stay in the stylesheets. */
+--width-content:1200px;
+--card-padding:var(--space-07);--card-gap:var(--space-06);
+--chapter-space:156px;--chapter-space-mobile:114px;
+/* shadow, focus, motion */
+--shadow-card-hover:0 6px 24px color-mix(in srgb,var(--interactive) 6%,transparent);
+--shadow-popover:0 12px 40px color-mix(in srgb,var(--text-primary) 12%,transparent);
+--focus-ring:3px solid var(--focus);
+--duration-fast:.15s;--duration-base:.18s;--duration-slow:.28s;
 /* type scale */
 --type-label-size:12px;--type-label-line:16px;--type-label-track:.32px;--type-body-compact-size:14px;--type-body-compact-line:18px;--type-body-compact-track:.16px;--type-body-size:14px;--type-body-line:20px;--type-body-track:.16px;--type-body-expressive-size:16px;--type-body-expressive-line:24px;--type-heading-compact-size:14px;--type-heading-compact-line:18px;--type-heading-compact-track:.16px;--type-heading-02-size:18px;--type-heading-02-line:24px;--type-heading-03-size:20px;--type-heading-03-line:28px;--type-heading-04-size:28px;--type-heading-04-line:36px;--type-heading-05-size:32px;--type-heading-05-line:40px;--type-heading-06-size:42px;--type-heading-06-line:50px
 }

@@ -256,8 +256,8 @@ test('card back renders example labels as same-size bold subheadings above their
   assert.deepEqual(examples.map(node=>node.querySelector('h2').textContent),['업무 관련 예시','상황 예시']);
   assert.deepEqual(examples.map(node=>node.querySelector('p').textContent),[structured.explanation.replace(/^\(업무 관련 예시\)\s*/,''),structured.example.replace(/^\(상황 예시\)\s*/,'')]);
   assert.equal(ui.doc.querySelector('.example'),null);
-  assert.match(styles,/\.back \.term-heading\{border-bottom:0;padding-bottom:0;margin-bottom:20px\}/);
-  assert.match(styles,/\.definition-example h2\{[^}]*font-size:inherit;[^}]*font-weight:600/);
+  assert.match(styles,/\.back \.term-heading\{border-bottom:0;padding-bottom:0;margin-bottom:var\(--space-06\)\}/);
+  assert.match(styles,/\.definition-example h2\{[^}]*font-size:inherit;[^}]*font-weight:var\(--weight-semibold\)/);
  }finally{ui.close();}
 });
 test('card back shows only populated synonym and antonym sections after examples',async()=>{
@@ -267,7 +267,7 @@ test('card back shows only populated synonym and antonym sections after examples
   assert.deepEqual(sections.map(section=>section.querySelector('h2').textContent),['유의어','반의어']);
   assert.deepEqual(sections.map(section=>section.querySelector('p').textContent),[related.synonyms,related.antonyms]);
   assert.equal(sections[0].previousElementSibling.className,'definition-example');
-  assert.match(styles,/\.term-relation h2\{[^}]*font-size:inherit;[^}]*font-weight:600/);
+  assert.match(styles,/\.term-relation h2\{[^}]*font-size:inherit;[^}]*font-weight:var\(--weight-semibold\)/);
  }finally{ui.close();}
  const empty=await setup({cards:[base]});try{empty.click('start');empty.click('flip');assert.equal(empty.doc.querySelector('.term-relation'),null);}finally{empty.close();}
 });
@@ -281,7 +281,7 @@ test('card back places workbook reference media between English label and defini
    else assert.equal(media.getAttribute('preload'),'metadata');
   }finally{ui.close();}
  }
- assert.match(styles,/\.term-reference-media\{[^}]*margin:0 0 20px/);
+ assert.match(styles,/\.term-reference-media\{[^}]*margin:0 0 var\(--space-06\)/);
 });
 test('category tags and mention-frequency stars use the same top row on both faces',async()=>{
  const ui=await setup();try{
@@ -338,11 +338,11 @@ test('homepage fills three-card and two-card Bento rows and keeps UXUI choices i
   assert.match(styles,/\.bento-grid \.category-group:nth-of-type\(n\+4\)\{grid-column:span 3\}/);
   assert.match(styles,/grid-auto-rows:156px/);
   assert.match(styles,/\.study-field-section\{width:100%;max-width:none/);
-  assert.match(styles,/@media\(max-width:760px\)\{\.home-sections\{gap:64px\}.*\.bento-grid\{grid-template-columns:1fr;grid-auto-rows:140px.*\.bento-grid \.category-group\{grid-column:1\/-1\}/);
+  assert.match(styles,/@media\(max-width:760px\)\{\.home-sections\{gap:var\(--space-12\)\}.*\.bento-grid\{grid-template-columns:1fr;grid-auto-rows:140px.*\.bento-grid \.category-group\{grid-column:1\/-1\}/);
   assert.match(styles,/\.home-sections \.home-intro\{[^}]*text-align:center/);
   assert.match(styles,/\.home-sections \.home-intro\{[^}]*background:var\(--interactive\);color:var\(--text-on-color\)/);
   assert.match(styles,/\.home-sections \.home-intro h1\{font-size:var\(--type-heading-05-size\);line-height:var\(--type-heading-05-line\)\}/);
-  assert.match(styles,/@media\(max-width:760px\)\{\.home-sections \.home-intro\{padding:44px 20px\}\.home-sections \.home-intro h1\{font-size:var\(--type-heading-04-size\);line-height:var\(--type-heading-04-line\)\}\}/);
+  assert.match(styles,/@media\(max-width:760px\)\{\.home-sections \.home-intro\{padding:var\(--space-10\) var\(--space-06\)\}\.home-sections \.home-intro h1\{font-size:var\(--type-heading-04-size\);line-height:var\(--type-heading-04-line\)\}\}/);
   assert.match(styles,/\.home-sections \.home-intro h1,[^}]*\.home-sections \.intro-copy\{color:var\(--text-on-color\)\}/);
   assert.match(styles,/\.home-sections \.store-links a\{border-color:var\(--text-on-color\);color:var\(--text-on-color\)\}/);
   assert.match(styles,/\.home-sections \.store-links a\{text-align:left;justify-content:flex-start\}/);
@@ -372,7 +372,7 @@ test('homepage fills three-card and two-card Bento rows and keeps UXUI choices i
   ui.click('select-category');
   assert.equal(ui.doc.querySelector('.category-composite input[value="UX/UI 디자인"]').checked,true);
   assert.equal(ui.doc.querySelector('.category-composite input[value="피그마"]').checked,false);
-  assert.match(styles,/\.category-suboptions\{display:flex;align-items:center;gap:24px/);
+  assert.match(styles,/\.category-suboptions\{display:flex;align-items:center;gap:var\(--space-07\)/);
   assert.match(styles,/\.category-suboption\{min-height:0;padding:0;border:0;background:transparent/);
   assert.match(styles,/\.category-suboption:has\(input:checked\)\{border-color:transparent;background:transparent\}/);
  }finally{ui.close();}
