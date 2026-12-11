@@ -53,7 +53,7 @@
 --type-heading-06-size:42px;--type-heading-06-line:50px;--type-heading-06-track:0px;
 
 /* ---------- spacing and layout ---------- */
---space-01:2px;--space-02:4px;--space-03:8px;--space-04:12px;--space-05:16px;--space-06:20px;--space-07:24px;--space-08:28px;--space-09:32px;--space-10:40px;--space-11:48px;--space-12:64px;--space-13:80px;--space-14:96px;
+--space-01:2px;--space-02:4px;--space-03:8px;--space-04:12px;--space-05:16px;--space-06:20px;--space-07:24px;--space-08:28px;--space-09:32px;--space-10:40px;--space-11:48px;--space-12:64px;--space-13:80px;--space-14:96px;--space-15:120px;
 /* Media query breakpoints cannot be variables and stay in the stylesheets. */
 --width-content:1200px;--width-reading:760px;--width-narrow:640px;
 --header-height:80px;--header-height-mobile:60px;
