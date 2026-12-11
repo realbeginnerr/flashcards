@@ -1,4 +1,4 @@
-import {initHeader} from './header.js';
+import {initHeader,setHeaderAccount} from './header.js';
 import {initAnalytics,track,updateReplayForRoute} from './analytics.js';
 import {CATEGORIES,emptyState,eligible,unknownCards,nextBatch,rate,completeBatch,resetScope,bilingual,escapeHtml as e} from './core.js';
 import {loadCatalog,configured,currentAdmin,login,logout,currentUser,userLogin,requestPasswordSetup,userLogout,loadStudyState,saveStudyState,requestAccountDeletion,writeTerm,deleteTerm,seedCatalog} from './cloud.js';
@@ -71,7 +71,7 @@ function persist(){
  const snapshot=state;
  cloudSaveQueue=cloudSaveQueue.catch(()=>{}).then(()=>saveStudyState(snapshot)).catch(error=>banner(error.message||'학습 기록을 저장소에 저장하지 못했어요. 다시 시도해주세요.'));
 }
-function setHeaderUser(user,isAdmin=false){const link=document.querySelector('.header-login');if(!link)return;link.textContent=isAdmin?'관리자':user?'마이페이지':'로그인';link.href='#/login';}
+function setHeaderUser(user,isAdmin=false){setHeaderAccount(document,window,user?{photoURL:user.photoURL,isAdmin}:null);}
 function clearRecallTimer(){if(recallInterval!==null){window.clearInterval(recallInterval);recallInterval=null;}}
 window.addEventListener('pagehide',clearRecallTimer);
 function startRecallTimer(active,index){
@@ -141,14 +141,13 @@ function home(){
   ['PM','M8 5H4v16h16V5h-4M8 3h8v4H8zM8 12h8M8 16h5','일정, 요구사항, 진행 관리 포함'],
   ['CEO/사업 전략가','M3 20h18M6 16v-4M11 16V9M16 16V6M14 6h4v4','사업 목표, 시장 조사, 수익 모델 기획 포함']
  ];
- const requestCard=`<li><a class="ai-task-card ai-task-link ai-request-card" href="https://www.instagram.com/uxui_needesignlab/" aria-label="다른 직원이 필요하다면? (인스타그램)"><span class="ai-task-icon ai-task-logo ai-request-robot"><img src="./logos/ai-robot.png" alt="" width="28" height="28"></span><h3>다른 직원이 필요하다면?</h3><span class="ai-request-description">필요한 직원을 인스타그램 DM으로 알려주세요.</span><span class="ai-task-open">DM으로 요청하기</span></a></li>`;
+ const requestCard=`<li><a class="ai-task-card ai-task-link ai-request-card" href="https://www.instagram.com/uxui_needesignlab/" aria-label="다른 메모리칩이 필요하다면? (인스타그램)"><span class="ai-task-icon ai-task-logo ai-request-robot"><img src="./logos/ai-robot.png" alt="" width="28" height="28"></span><h3>다른 메모리칩이 필요하다면?</h3><span class="ai-request-description">필요한 메모리칩을 인스타그램 DM으로 알려주세요.</span><span class="ai-task-open">DM으로 요청하기</span></a></li>`;
  const platformLogos={'Threads 마케터':'threads.svg','Instagram 마케터':'instagram.svg','Youtube 마케터':'youtube.svg','브런치스토리 마케터':'brunchstory.png','링크드인 마케터':'linkedin.svg','이메일 마케터':'gmail.svg','PDF 디자이너':'pdf.svg'};
  const guidePages={'Threads 마케터':'./thread-marketer.html','상세 페이지 디자이너':'./detail-page-designer.html','웹/앱 UXUI 디자이너':'./uxui-designer.html'};
  // Cards that already have a step page come first; disabled (not yet written) cards follow, each group keeping the list order above.
  const orderedTasks=[...aiTasks].sort((a,b)=>Number(Boolean(guidePages[b[0]]))-Number(Boolean(guidePages[a[0]])));
  const firstStudySection=`<section class="study-field-section" aria-labelledby="ai-guide-title"><div class="start-panel"><div class="panel-heading"><h2 id="ai-guide-title">지금 내 Jarvis에게 필요한 메모리칩은 무엇?</h2></div><ul class="ai-task-grid">${orderedTasks.map(([title,icon,description])=>{const href=guidePages[title],logo=platformLogos[title];return `<li>${href?`<a class="ai-task-card ai-task-link" href="${href}">`:'<div class="ai-task-card is-disabled" aria-disabled="true">'}<span class="ai-task-icon${logo?' ai-task-logo':''}" aria-hidden="true">${logo?`<img src="./logos/${logo}" alt="" width="28" height="28">`:`<svg viewBox="0 0 24 24"><path d="${icon}"/></svg>`}</span><h3>${e(title)}</h3><span class="ai-task-description">${e(description)}</span>${href?'<span class="ai-task-open">읽어보기</span></a>':'</div>'}</li>`;}).join('')}${requestCard}</ul></div></section>`;
  render(`<div class="home-sections">${firstStudySection}${studySection}<section class="home-intro" aria-labelledby="home-intro-title" hidden><h1 id="home-intro-title" tabindex="-1">AI시대 뒤처지긴 싫고 시간은 없고,<br><span>하루 단어 딱 10개씩만.</span></h1><p class="intro-copy">내 AI 비서 "피클"을 연결해 두면<br>매일 저녁 8시, 단어 퀴즈 전화가 와요. 물론 ChatGPT에게 단어 질문해달라고 해도 돼요. 단, ChatGPT는 정해진 시간에 내게 전화를 해주지는 못해요.</p><div class="store-links" aria-label="피클 앱 다운로드"><a href="https://play.google.com/store/apps/details?id=com.pickle.client" target="_blank" rel="noopener noreferrer"><img src="./google-play.svg" alt="">Google Play에서 받기 <span aria-hidden="true">↗</span></a><a href="https://apps.apple.com/kr/app/id6795790129" target="_blank" rel="noopener noreferrer"><img src="./app-store.svg" alt="">App Store에서 받기 <span aria-hidden="true">↗</span></a></div></section></div>`,{wide:true});
- main.querySelector('[aria-labelledby="ai-guide-title"]').insertAdjacentHTML('afterend',`<section class="home-study-entry" aria-label="단어 학습"><a class="btn primary" href="#/study" target="_blank" rel="noopener noreferrer" aria-label="관련 단어 학습하기 (새 탭)">관련 단어 학습하기 ${arrow}</a></section>`);
  main.querySelector('.intro-copy').innerHTML='10분이면 충분해요.<br>저녁 먹고 릴스 켜기 전에, 딱 한 번만 해보세요.';
  const storeLinks=main.querySelector('.store-links'),downloadLinks=storeLinks.querySelectorAll('a');
  storeLinks.setAttribute('aria-label','ChatGPT 앱 다운로드');downloadLinks[0].href='https://play.google.com/store/apps/details?id=com.openai.chatgpt';downloadLinks[1].href='https://apps.apple.com/app/openai-chatgpt/id6448311069';
@@ -514,5 +513,5 @@ window.addEventListener('popstate',()=>{
  dirty=false;route();
 });
 
-initHeader({document,window,getTerms:()=>catalogReady?terms:null,loadTerms:async()=>{await ensureCatalog();return terms;},e,bilingual,exampleBlock});
+initHeader({document,window,getTerms:()=>catalogReady?terms:null,loadTerms:async()=>{await ensureCatalog();return terms;},e,bilingual,exampleBlock,loadAccount:async()=>{if(!configured)return null;const user=await currentUser();return user?{photoURL:user.photoURL,isAdmin:Boolean(await currentAdmin())}:null;}});
 route();

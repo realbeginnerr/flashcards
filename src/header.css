@@ -24,6 +24,11 @@
 .brand img.brand-mark{display:block;object-fit:contain;background:transparent}
 .brand{letter-spacing:-.04em;font-weight:600}
 .header-actions{display:flex;align-items:center;gap:20px}
+.site-header .header-avatar{width:44px;height:44px;padding:0;border-radius:50%;text-decoration:none}
+.header-avatar img,.header-avatar svg{display:block;width:32px;height:32px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px var(--line)}
+.header-avatar:hover img,.header-avatar:hover svg{box-shadow:0 0 0 2px var(--green)}
+.header-avatar-placeholder .avatar-bg{fill:var(--soft)}
+.header-avatar-placeholder .avatar-person{fill:var(--muted)}
 .header-menu{display:flex;align-items:center;gap:24px;margin-right:auto;margin-left:24px}
 .site-header .header-menu-link{display:inline-flex;align-items:center;min-height:44px;padding:8px 0;color:var(--muted);font-size:15px;line-height:20px;font-weight:500;border-bottom:2px solid transparent}
 .site-header .header-menu-link:hover{color:var(--ink)}

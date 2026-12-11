@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {Window} from 'happy-dom';
 import * as core from '../src/core.js';
-import {initHeader} from '../src/header.js';
+import {initHeader,setHeaderAccount} from '../src/header.js';
 const html=await readFile(new URL('../public/index.html',import.meta.url),'utf8');
 const source=await readFile(new URL('../src/app.js',import.meta.url),'utf8');
 const styles=await readFile(new URL('../src/style.css',import.meta.url),'utf8');
@@ -29,7 +29,7 @@ async function setup({cards=terms,state,hash='',motion=false,mobile=false,authen
   ? (items,currentState,currentScope)=>core.nextBatch(items,currentState,currentScope,()=>0.999999)
   : (items,currentState,currentScope='전체')=>{const done=new Set(currentState.completed[currentScope]||[]);return core.eligible(items,currentScope).filter(card=>!done.has(card.id)).slice(0,10);};
  const calls={catalog:0,user:0,state:0};
- win.__tracked=[];win.__replayRoutes=[];win.__deps={...core,initHeader,initAnalytics:()=>Promise.resolve(null),track:(name,properties)=>win.__tracked.push([name,properties]),updateReplayForRoute:hash=>win.__replayRoutes.push(hash),nextBatch:testNextBatch,e:core.escapeHtml,configured:true,loadCatalog:async()=>{calls.catalog++;return catalogLoader?catalogLoader():cards;},currentAdmin:async()=>admin,login:async()=>{admin=true;},logout:async()=>{admin=false;},currentUser:async()=>{calls.user++;return user;},userLogin:async email=>{user={uid:'approved-user',email,emailVerified:true};},requestPasswordSetup:async email=>{passwordSetupEmail=email;},userLogout:async()=>{user=null;},loadStudyState:async()=>{calls.state++;return savedCloudState;},saveStudyState:async value=>{savedCloudState=value;},requestAccountDeletion:async()=>{deletionRequested=true;},writeTerm:async value=>{saved=value;},deleteTerm:async()=>{},seedCatalog:async()=>{}};
+ win.__tracked=[];win.__replayRoutes=[];win.__deps={...core,initHeader,setHeaderAccount,initAnalytics:()=>Promise.resolve(null),track:(name,properties)=>win.__tracked.push([name,properties]),updateReplayForRoute:hash=>win.__replayRoutes.push(hash),nextBatch:testNextBatch,e:core.escapeHtml,configured:true,loadCatalog:async()=>{calls.catalog++;return catalogLoader?catalogLoader():cards;},currentAdmin:async()=>admin,login:async()=>{admin=true;},logout:async()=>{admin=false;},currentUser:async()=>{calls.user++;return user;},userLogin:async email=>{user={uid:'approved-user',email,emailVerified:true};},requestPasswordSetup:async email=>{passwordSetupEmail=email;},userLogout:async()=>{user=null;},loadStudyState:async()=>{calls.state++;return savedCloudState;},saveStudyState:async value=>{savedCloudState=value;},requestAccountDeletion:async()=>{deletionRequested=true;},writeTerm:async value=>{saved=value;},deleteTerm:async()=>{},seedCatalog:async()=>{}};
  const body=source.replace(/^import .*;\r?\n/gm,'');
  const bindings=Object.keys(win.__deps).join(',');
  win.eval(`{ ${manualClock?'const Date=class extends window.Date {static now(){return window.__testClock.now;}};':''} const {${bindings}} = window.__deps; ${body} window.__prepareStudy=async()=>{await ensureStudyData();if(!location.hash||location.hash==='#/')home();}; }`);
@@ -57,7 +57,6 @@ test('cold home never requests terminology, authentication or study records',asy
   assert.deepEqual(ui.calls,{catalog:0,user:0,state:0});
   assert.ok(ui.doc.querySelector('.ai-task-link'));
   assert.equal(ui.doc.querySelector('.loading'),null);
-  assert.equal(ui.doc.querySelector('.home-study-entry a').target,'_blank');
   ui.doc.querySelector('.brand').click();
   assert.deepEqual(ui.calls,{catalog:0,user:0,state:0});
  }finally{ui.close();}
@@ -383,7 +382,10 @@ test('header shows only the logo name without a side tagline',async()=>{
   assert.equal(ui.doc.querySelector('.brand').textContent.trim(),'JarvisT');
   assert.equal(ui.doc.querySelector('.brand-mark').getAttribute('src'),'./jarvis.svg');
   assert.equal(ui.doc.querySelector('.brand-tag'),null);
-  assert.equal(ui.doc.querySelector('.header-login').textContent,'마이페이지');
+  // Logged in without a profile photo: the default placeholder picture, no text.
+  assert.equal(ui.doc.querySelector('.header-login').textContent,'');
+  assert.ok(ui.doc.querySelector('.header-login.header-avatar .header-avatar-placeholder'));
+  assert.equal(ui.doc.querySelector('.header-login').getAttribute('aria-label'),'내 계정');
   assert.equal(ui.doc.querySelector('.header-login').getAttribute('href'),'#/login');
   assert.equal(ui.doc.querySelector('.header-admin'),null);
   assert.deepEqual([...ui.doc.querySelectorAll('.header-menu-link')].map(link=>[link.textContent,link.getAttribute('href')]).flat(),['메모리칩','#/','단어장','#/study']);
@@ -406,7 +408,7 @@ test('approved user can open login, request password setup and sign in',async()=
 test('mypage shows cloud progress and submits an irreversible deletion request',async()=>{
  const saved=core.rate(core.emptyState(),terms[0].id,'unknown');
  const ui=await setup({hash:'#/login',cloudState:saved});try{
-  assert.equal(ui.doc.querySelector('.header-login').textContent,'마이페이지');
+  assert.equal(ui.doc.querySelector('.header-login').getAttribute('aria-label'),'내 계정');
   assert.match(ui.doc.querySelector('.account-stats').textContent,/학습한 단어1/);
   ui.click('show-delete-request');
   assert.match(ui.doc.querySelector('.delete-warning').textContent,/약 1일/);
@@ -484,7 +486,7 @@ test('HTML in term data is text, not executable markup',async()=>{
 test('admin Google login leads to list and shared editor validates categories',async()=>{
  const ui=await setup({hash:'#/admin',authenticated:false});try{
  assert.equal(ui.doc.querySelector('h1').textContent,'로그인');assert.equal(ui.win.location.hash,'#/login');ui.click('login');await wait(35);
- assert.match(ui.doc.querySelector('h1').textContent,/단어 관리/);assert.equal(ui.win.location.hash,'#/admin');assert.equal(ui.doc.querySelector('.header-login').textContent,'관리자');ui.click('add');
+ assert.match(ui.doc.querySelector('h1').textContent,/단어 관리/);assert.equal(ui.win.location.hash,'#/admin');assert.equal(ui.doc.querySelector('.header-login').getAttribute('aria-label'),'관리자 계정');ui.click('add');
  const form=ui.doc.querySelector('#term-form');form.elements.term.value='새 단어';form.elements.definition.value='새 뜻';
  form.dispatchEvent(new ui.win.Event('submit',{bubbles:true,cancelable:true}));await wait(10);
  assert.match(ui.doc.querySelector('#category-error').textContent,/하나 이상/);assert.equal(ui.saved(),null);
@@ -668,26 +670,18 @@ test('review button has left-aligned copy, count, and a trailing arrow',async()=
 });
 
 
-test('secondary study link opens the dedicated route in a new tab without loading home data',async()=>{
+test('home has no separate study button because 단어장 is in the navigation',async()=>{
  const ui=await setup();try{
-  const section=ui.doc.querySelector('.home-study-entry');
-  assert.equal(section.previousElementSibling.getAttribute('aria-labelledby'),'ai-guide-title');
-  assert.equal(section.querySelectorAll('a').length,1);
-  const start=section.querySelector('a.btn.primary');
-  assert.equal(start.getAttribute('href'),'#/study');
-  assert.equal(start.target,'_blank');
-  assert.ok(start.rel.includes('noopener'));
-  const before=ui.calls.catalog;
-  start.click();
-  assert.equal(ui.calls.catalog,before);
-  assert.ok(ui.doc.querySelector('.ai-task-grid'));
+  assert.equal(ui.doc.querySelector('.home-study-entry'),null);
+  assert.equal(ui.doc.querySelector('main a[href="#/study"]'),null);
+  assert.equal(ui.doc.querySelector('.header-menu-link[href="#/study"]').textContent,'단어장');
  }finally{ui.close();}
 });
 
 test('AI guide lists eleven guides followed by an active Instagram request card',async()=>{
  const ui=await setup();try{
   const section=ui.doc.querySelector('.study-field-section');
-  const expected=['Threads 마케터','상세 페이지 디자이너','웹/앱 UXUI 디자이너','Instagram 마케터','Youtube 마케터','브런치스토리 마케터','링크드인 마케터','이메일 마케터','상세 페이지 기획자','웹/앱 기획자','웹/앱 개발자 (f/e, b/e)','브랜드 디자이너','PDF 디자이너','PM','CEO/사업 전략가','다른 직원이 필요하다면?'];
+  const expected=['Threads 마케터','상세 페이지 디자이너','웹/앱 UXUI 디자이너','Instagram 마케터','Youtube 마케터','브런치스토리 마케터','링크드인 마케터','이메일 마케터','상세 페이지 기획자','웹/앱 기획자','웹/앱 개발자 (f/e, b/e)','브랜드 디자이너','PDF 디자이너','PM','CEO/사업 전략가','다른 메모리칩이 필요하다면?'];
   assert.deepEqual([...section.querySelectorAll('.ai-task-grid li h3')].map(node=>node.textContent),expected);
   const links=[...section.querySelectorAll('.ai-task-grid>li:not(:last-child) .ai-task-link')];
   assert.deepEqual(links.map(node=>node.getAttribute('href')),['./thread-marketer.html','./detail-page-designer.html','./uxui-designer.html']);
@@ -815,4 +809,24 @@ test('home sends exactly one Viewed Home Page event and admin/login screens tell
   await new Promise(resolve=>setTimeout(resolve,20));
   assert.equal(ui.win.__replayRoutes.at(-1),'#/login');
  }finally{ui.close();}
+});
+
+test('nav account shows the profile photo, a placeholder without one, and login text when logged out',()=>{
+ const win=new Window({url:'https://example.test/'});
+ try{
+  win.document.write(html);
+  const link=()=>win.document.querySelector('.header-login');
+  setHeaderAccount(win.document,win,{photoURL:'https://lh3.example/photo.jpg',isAdmin:false});
+  assert.equal(link().querySelector('img').getAttribute('src'),'https://lh3.example/photo.jpg');
+  assert.equal(link().querySelector('img').getAttribute('alt'),'');
+  assert.ok(win.localStorage.getItem('jarvist-header-account'));
+  setHeaderAccount(win.document,win,{photoURL:'javascript:alert(1)',isAdmin:true});
+  assert.equal(link().querySelector('img'),null);
+  assert.ok(link().querySelector('.header-avatar-placeholder'));
+  assert.equal(link().getAttribute('aria-label'),'관리자 계정');
+  setHeaderAccount(win.document,win,null);
+  assert.equal(link().textContent,'로그인');
+  assert.equal(link().classList.contains('header-avatar'),false);
+  assert.equal(win.localStorage.getItem('jarvist-header-account'),null);
+ }finally{win.close();}
 });

@@ -1,5 +1,34 @@
-export function initHeader({document,window,getTerms,loadTerms,e,bilingual}){
+// Account button in the nav, like most websites: 로그인 text when logged out; the profile picture
+// (or a default placeholder picture) when logged in. The last known state is cached so every page can
+// show it right away without loading the login SDK; loadAccount() then confirms it in the background.
+const ACCOUNT_KEY='jarvist-header-account';
+const placeholderAvatar='<svg class="header-avatar-placeholder" viewBox="0 0 32 32" aria-hidden="true"><rect class="avatar-bg" width="32" height="32"/><circle class="avatar-person" cx="16" cy="12.5" r="5.5"/><path class="avatar-person" d="M4 32c0-7 5.4-11.5 12-11.5S28 25 28 32z"/></svg>';
+const safePhoto=url=>typeof url==='string'&&/^https:\/\//.test(url)?url:'';
+export function renderHeaderAccount(document,account){
+ const link=document.querySelector('.header-login');if(!link)return;
+ if(!account){link.classList.remove('header-avatar');link.removeAttribute('aria-label');link.textContent='로그인';return;}
+ link.classList.add('header-avatar');
+ link.setAttribute('aria-label',account.isAdmin?'관리자 계정':'내 계정');
+ link.textContent='';
+ const photo=safePhoto(account.photoURL);
+ if(!photo){link.insertAdjacentHTML('beforeend',placeholderAvatar);return;}
+ const img=document.createElement('img');img.src=photo;img.alt='';img.width=32;img.height=32;img.referrerPolicy='no-referrer';
+ img.addEventListener('error',()=>{img.remove();link.insertAdjacentHTML('beforeend',placeholderAvatar);},{once:true});
+ link.append(img);
+}
+export function setHeaderAccount(document,window,account){
+ const value=account?{photoURL:safePhoto(account.photoURL),isAdmin:Boolean(account.isAdmin)}:null;
+ try{if(value)window.localStorage.setItem(ACCOUNT_KEY,JSON.stringify(value));else window.localStorage.removeItem(ACCOUNT_KEY);}catch{}
+ renderHeaderAccount(document,value);
+}
+function cachedAccount(window){
+ try{const value=JSON.parse(window.localStorage.getItem(ACCOUNT_KEY)||'null');return value&&typeof value==='object'?{photoURL:safePhoto(value.photoURL),isAdmin:value.isAdmin===true}:null;}catch{return null;}
+}
+export function initHeader({document,window,getTerms,loadTerms,e,bilingual,loadAccount}){
  if(document.querySelector('.header-search'))return;
+ const cached=cachedAccount(window);
+ renderHeaderAccount(document,cached);
+ if(cached&&loadAccount)window.setTimeout(()=>{loadAccount().then(account=>setHeaderAccount(document,window,account)).catch(()=>{});},1500);
 async function updateHomeSearch(){
  const input=document.querySelector('#home-term-search'),results=document.querySelector('#home-search-results'),status=document.querySelector('#home-search-status');
  if(!input||!results)return;
