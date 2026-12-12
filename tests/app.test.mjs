@@ -79,6 +79,7 @@ test('암기장 loads once, shows the category screen and restores saved progres
   assert.equal(field.querySelectorAll('[data-action="start"]').length,5);
   assert.match(field.querySelector('[data-action="review"] .count').textContent,/^1$/);
   assert.equal(ui.doc.querySelector('.header-menu-link[aria-current="page"]').textContent,'암기장');
+  assert.equal(ui.doc.title,'암기장');
   ui.click('start');
   assert.ok(ui.doc.querySelector('.flashcard'));
   assert.equal(ui.calls.state,1);
@@ -366,7 +367,17 @@ test('header shows only the logo name without a side tagline',async()=>{
   assert.equal(ui.doc.querySelector('.header-admin'),null);
   assert.deepEqual([...ui.doc.querySelectorAll('.header-menu-link')].map(link=>[link.textContent,link.getAttribute('href')]).flat(),['목표','#/goal','내 AI','#/','암기장','#/study','포도알 자랑','#/grape-brag','시행착오','#/trial-and-error']);
   assert.equal(ui.doc.querySelector('.header-menu-link[aria-current="page"]').textContent,'내 AI');
+  assert.equal(ui.doc.title,'내 AI');
  }finally{ui.close();}
+});
+test('the browser tab title is the same as the menu name',async()=>{
+ for(const [hash,name] of [['#/goal','목표'],['#/grape-brag','포도알 자랑'],['#/trial-and-error','시행착오']]){
+  const ui=await setup({hash});try{
+   assert.equal(ui.doc.title,name);
+   assert.equal(ui.doc.querySelector('.header-menu-link[aria-current="page"]').textContent,name);
+   assert.equal(ui.doc.querySelector('main h1').textContent,name);
+  }finally{ui.close();}
+ }
 });
 test('approved user can open login, request password setup and sign in',async()=>{
  const ui=await setup({hash:'#/login',authenticated:false});try{

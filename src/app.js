@@ -82,7 +82,8 @@ function startRecallTimer(active,index){
  tick();if(session===active&&Date.now()-active.timerStartedAt<RECALL_LIMIT_MS)recallInterval=window.setInterval(tick,100);
 }
 // Highlight the header menu item for the current screen: 내 AI = home, 암기장 = #/study.
-function markHeaderMenu(){const hash=location.hash||'#/';document.querySelectorAll('.header-menu-link').forEach(link=>{const target=link.getAttribute('href');const on=target==='#/'?hash==='#/':hash===target;if(on)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});}
+// The browser tab title is always the current menu name; screens outside the menu use the site name.
+function markHeaderMenu(){const hash=location.hash||'#/';let title='JarvisT';document.querySelectorAll('.header-menu-link').forEach(link=>{const target=link.getAttribute('href');const on=target==='#/'?hash==='#/':hash===target;if(on){link.setAttribute('aria-current','page');title=link.textContent;}else link.removeAttribute('aria-current');});document.title=title;}
 function render(content,{wide=false}={}){clearRecallTimer();updateReplayForRoute(location.hash);markHeaderMenu();main.className=wide?'wide':'';main.innerHTML=content;document.querySelector('.site-footer').hidden=Boolean(session&&!session.done);focusTitle();}
 function categoryProgress(category){
  const categoryTerms=eligible(terms,category),known=categoryTerms.filter(term=>state.ratings[term.id]==='known').length;
