@@ -4,14 +4,14 @@ import {readFile} from 'node:fs/promises';
 import {Window} from 'happy-dom';
 import * as core from '../src/core.js';
 import {initHeader,setHeaderAccount} from '../src/header.js';
-import {loadingMarkup,skeletonCardsMarkup,watchSlowLoad} from '../src/loading.js';
+import {loadingMarkup,skeletonCardsMarkup,watchSlowLoad,withTimeout,SLOW_AFTER_MS,FAIL_AFTER_MS} from '../src/loading.js';
 import {mountGoalBoard} from '../src/grapes.js';
 const html=await readFile(new URL('../public/index.html',import.meta.url),'utf8');
 const source=await readFile(new URL('../src/app.js',import.meta.url),'utf8');
 const styles=await readFile(new URL('../src/style.css',import.meta.url),'utf8');
 const terms=core.normalizeCatalog(JSON.parse(await readFile(new URL('../public/terms.json',import.meta.url),'utf8')));
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-async function setup({cards=terms,state,hash='',motion=false,mobile=false,authenticated=true,cloudState,prioritized=false,manualClock=false,preloadStudy=true,catalogLoader}={}){
+async function setup({cards=terms,state,hash='',motion=false,mobile=false,authenticated=true,cloudState,prioritized=false,manualClock=false,preloadStudy=true,catalogLoader,stateLoader,failAfter}={}){
  const win=new Window({url:'http://localhost:5174/'+hash,settings:{disableCSSFileLoading:true,disableJavaScriptFileLoading:true}});
  const animations=[];
  win.matchMedia=query=>({matches:query.includes('max-width')?mobile:!motion});
@@ -31,7 +31,7 @@ async function setup({cards=terms,state,hash='',motion=false,mobile=false,authen
   ? (items,currentState,currentScope)=>core.nextBatch(items,currentState,currentScope,()=>0.999999)
   : (items,currentState,currentScope='전체')=>{const done=new Set(currentState.completed[currentScope]||[]);return core.eligible(items,currentScope).filter(card=>!done.has(card.id)).slice(0,10);};
  const calls={catalog:0,user:0,state:0};
- win.__tracked=[];win.__replayRoutes=[];win.__deps={...core,mountGoalBoard,loadingMarkup,skeletonCardsMarkup,watchSlowLoad,initHeader,setHeaderAccount,initAnalytics:()=>Promise.resolve(null),track:(name,properties)=>win.__tracked.push([name,properties]),updateReplayForRoute:hash=>win.__replayRoutes.push(hash),nextBatch:testNextBatch,e:core.escapeHtml,configured:true,loadCatalog:async()=>{calls.catalog++;return catalogLoader?catalogLoader():cards;},currentAdmin:async()=>admin,login:async()=>{admin=true;},logout:async()=>{admin=false;},currentUser:async()=>{calls.user++;return user;},userLogin:async email=>{user={uid:'approved-user',email,emailVerified:true};},requestPasswordSetup:async email=>{passwordSetupEmail=email;},userLogout:async()=>{user=null;},loadStudyState:async()=>{calls.state++;return savedCloudState;},saveStudyState:async value=>{savedCloudState=value;},requestAccountDeletion:async()=>{deletionRequested=true;},writeTerm:async value=>{saved=value;},deleteTerm:async()=>{},seedCatalog:async()=>{}};
+ win.__tracked=[];win.__replayRoutes=[];win.__deps={...core,mountGoalBoard,loadingMarkup,skeletonCardsMarkup,watchSlowLoad,withTimeout:request=>withTimeout(request,failAfter),initHeader,setHeaderAccount,initAnalytics:()=>Promise.resolve(null),track:(name,properties)=>win.__tracked.push([name,properties]),updateReplayForRoute:hash=>win.__replayRoutes.push(hash),nextBatch:testNextBatch,e:core.escapeHtml,configured:true,loadCatalog:async()=>{calls.catalog++;return catalogLoader?catalogLoader():cards;},currentAdmin:async()=>admin,login:async()=>{admin=true;},logout:async()=>{admin=false;},currentUser:async()=>{calls.user++;return user;},userLogin:async email=>{user={uid:'approved-user',email,emailVerified:true};},requestPasswordSetup:async email=>{passwordSetupEmail=email;},userLogout:async()=>{user=null;},loadStudyState:async()=>{calls.state++;return stateLoader?stateLoader():savedCloudState;},saveStudyState:async value=>{savedCloudState=value;},requestAccountDeletion:async()=>{deletionRequested=true;},writeTerm:async value=>{saved=value;},deleteTerm:async()=>{},seedCatalog:async()=>{}};
  const body=source.replace(/^import .*;\r?\n/gm,'');
  const bindings=Object.keys(win.__deps).join(',');
  win.eval(`{ ${manualClock?'const Date=class extends window.Date {static now(){return window.__testClock.now;}};':''} const {${bindings}} = window.__deps; ${body} window.__prepareStudy=async()=>{await ensureStudyData();if(!location.hash||location.hash==='#/')home();}; }`);
@@ -92,30 +92,41 @@ test('암기장 loads once, shows the category screen and restores saved progres
  }finally{ui.close();}
 });
 
-test('a slow 암기장 load says so after 8 seconds and offers a reload after 20',async()=>{
- const ui=await setup({preloadStudy:false,catalogLoader:()=>new Promise(()=>{})});try{
+test('a slow 암기장 load says so after 5 seconds and shows no retry button while still waiting',async()=>{
+ assert.equal(SLOW_AFTER_MS,5000);
+ const ui=await setup({preloadStudy:false,failAfter:1000,catalogLoader:()=>new Promise(()=>{})});try{
   const timers=new Map(),realTimeout=ui.win.setTimeout.bind(ui.win);
-  ui.win.setTimeout=(run,delay,...rest)=>delay>=8000?timers.set(delay,run):realTimeout(run,delay,...rest);
+  ui.win.setTimeout=(run,delay,...rest)=>delay>=SLOW_AFTER_MS?timers.set(delay,run):realTimeout(run,delay,...rest);
   ui.win.location.hash='#/study';await wait(20);
-  assert.equal(ui.doc.querySelector('[data-action="reload"]'),null);
-  timers.get(8000)();
+  assert.deepEqual([...timers.keys()],[5000]);
+  timers.get(5000)();
   assert.equal(ui.doc.querySelector('.study-load-status').textContent,'조금 오래 걸리고 있어요.');
-  timers.get(20000)();
-  assert.ok(ui.doc.querySelector('.study-entry [data-action="reload"]'));
+  assert.equal(ui.doc.querySelector('.study-entry [data-action="reload"]'),null);
   assert.equal(ui.doc.querySelectorAll('.skeleton-card').length,6);
  }finally{ui.close();}
 });
 
-test('a failed request on 암기장 can be retried',async()=>{
- let fail=true;
- const ui=await setup({hash:'#/study',preloadStudy:false,catalogLoader:()=>{if(fail)throw new Error('Offline');return terms;}});try{
+test('a request that never answers fails and offers a retry',async()=>{
+ assert.equal(FAIL_AFTER_MS,30000);
+ for(const stuck of [{catalogLoader:()=>new Promise(()=>{})},{stateLoader:()=>new Promise(()=>{})}]){
+  const ui=await setup({hash:'#/study',preloadStudy:false,failAfter:10,...stuck});try{
+   await wait(40);
+   assert.equal(ui.doc.querySelector('.study-load-status').textContent,'응답이 없어 불러오지 못했어요.');
+   assert.ok(ui.doc.querySelector('.study-entry [data-action="reload"]'));
+   assert.equal(ui.doc.querySelector('.skeleton-card'),null);
+  }finally{ui.close();}
+ }
+});
+
+test('a failed request on 암기장 offers a retry that reloads the page',async()=>{
+ const ui=await setup({hash:'#/study',preloadStudy:false,catalogLoader:()=>{throw new Error('Offline');}});try{
   await wait(5);
-  const retry=ui.doc.querySelector('.study-entry [data-action="retry"]');
+  const retry=ui.doc.querySelector('.study-entry [data-action="reload"]');
   assert.ok(retry);
   assert.equal(ui.doc.querySelector('.study-load-status').textContent,'Offline');
-  fail=false;retry.click();await wait(5);
-  assert.ok(ui.doc.querySelector('.wordbook .study-field-section'));
-  assert.equal(ui.calls.catalog,2);
+  let reloads=0;Object.defineProperty(ui.win.location,'reload',{configurable:true,value:()=>{reloads++;}});
+  retry.click();
+  assert.equal(reloads,1);
  }finally{ui.close();}
 });
 

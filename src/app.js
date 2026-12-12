@@ -1,6 +1,6 @@
 import {initHeader,setHeaderAccount} from './header.js';
 import {mountGoalBoard} from './grapes.js';
-import {loadingMarkup,skeletonCardsMarkup,watchSlowLoad} from './loading.js';
+import {loadingMarkup,skeletonCardsMarkup,watchSlowLoad,withTimeout} from './loading.js';
 import {initAnalytics,track,updateReplayForRoute} from './analytics.js';
 import {CATEGORIES,emptyState,eligible,unknownCards,nextBatch,rate,completeBatch,resetScope,bilingual,escapeHtml as e} from './core.js';
 import {loadCatalog,configured,currentAdmin,login,logout,currentUser,userLogin,requestPasswordSetup,userLogout,loadStudyState,saveStudyState,requestAccountDeletion,writeTerm,deleteTerm,seedCatalog} from './cloud.js';
@@ -10,14 +10,19 @@ let state=emptyState(),terms=[],scope='전체',session=null,busy=false,editing=n
 let catalogReady=false,studyReady=false,catalogPromise=null,studyPromise=null;
 function ensureCatalog(){
  if(catalogReady)return Promise.resolve();
- return catalogPromise??=(async()=>{terms=await loadCatalog();catalogReady=true;})().finally(()=>{catalogPromise=null;});
+ return catalogPromise??=(async()=>{terms=await withTimeout(loadCatalog());catalogReady=true;})().finally(()=>{catalogPromise=null;});
 }
 function ensureStudyData(){
  if(studyReady)return Promise.resolve();
  return studyPromise??=(async()=>{
-  await ensureCatalog();
-  const user=configured?await currentUser():null;activeUser=user;setHeaderUser(user,Boolean(user&&await currentAdmin()));
-  if(user){const saved=await loadStudyState();if(saved)state=saved;else await saveStudyState(state);}else state=emptyState();
+  // One deadline for all the reads. State changes only after it, so a late answer changes nothing.
+  const {user,isAdmin,saved}=await withTimeout((async()=>{
+   await ensureCatalog();
+   const user=configured?await currentUser():null;
+   return {user,isAdmin:Boolean(user&&await currentAdmin()),saved:user?await loadStudyState():null};
+  })());
+  activeUser=user;setHeaderUser(user,isAdmin);
+  if(user){if(saved)state=saved;else await withTimeout(saveStudyState(state));}else state=emptyState();
   studyReady=true;
  })().finally(()=>{studyPromise=null;});
 }
@@ -416,7 +421,6 @@ main.addEventListener('click',async ev=>{
   case 'next':{const s=session;if(s.mode==='normal')begin();else begin(s.mode==='page'?'page':'review',s.remaining);break;}
   case 'restart':state=resetScope(state,scope);persist();begin();break;
   case 'review-session':begin('review',session.queue.filter(t=>session.ratings[t.id]==='unknown'));break;
-  case 'retry':route();break;
   case 'reload':location.reload();break;
   case 'admin':await admin();break;
    case 'user-account':await userAccount();break;
@@ -458,7 +462,7 @@ async function openPageStudy(){
  render(`<section class="study-entry"><h1 class="sr-only" tabindex="-1">이 페이지 단어 학습</h1><div class="study-load-status" role="status"></div></section>`);
  const status=main.querySelector('.study-load-status');status.innerHTML=loadingMarkup('단어를 불러오는 중이에요.');
  try{await ensureStudyData();}
- catch(error){if(location.hash===requestedHash){status.textContent=error.message;main.querySelector('.study-entry').insertAdjacentHTML('beforeend',button('다시 시도','retry','primary'));}return;}
+ catch(error){if(location.hash===requestedHash){status.textContent=error.message;main.querySelector('.study-entry').insertAdjacentHTML('beforeend',button('다시 시도','reload','primary'));}return;}
  if(location.hash!==requestedHash)return;
  const byId=new Map(terms.map(term=>[term.id,term]));
  begin('page',ids.map(id=>byId.get(id)).filter(Boolean));
@@ -469,10 +473,10 @@ async function openStudy(){
  const requestedHash=location.hash;
  render(`<div class="home-sections wordbook study-entry"><h1 class="sr-only" tabindex="-1">암기장</h1><section class="study-field-section"><div class="start-panel"><div class="panel-heading">${STUDY_HEADING}</div><div class="study-load-status" role="status"><span class="sr-only">단어를 불러오는 중이에요.</span></div>${categoryGroupsMarkup(categories=>skeletonCardsMarkup(categories.length))}</div></section></div>`,{wide:true});
  const status=main.querySelector('.study-load-status');
- const offer=(action)=>status.insertAdjacentHTML('afterend',`<div class="start-actions">${button('다시 시도',action,'primary')}</div>`);
- const stopWatching=watchSlowLoad({status,onSlow:()=>{status.textContent='조금 오래 걸리고 있어요.';},onStuck:()=>offer('reload')});
+ const offerRetry=()=>status.insertAdjacentHTML('afterend',`<div class="start-actions">${button('다시 시도','reload','primary')}</div>`);
+ const stopWatching=watchSlowLoad({status,onSlow:()=>{status.textContent='조금 오래 걸리고 있어요.';}});
  try{await ensureStudyData();}
- catch(error){if(location.hash===requestedHash){status.textContent=error.message;main.querySelectorAll('.skeleton-grid,.study-entry .ai-group-title').forEach(node=>node.remove());main.querySelector('.study-entry .start-actions')?.remove();offer('retry');}return;}
+ catch(error){if(location.hash===requestedHash){status.textContent=error.message;main.querySelectorAll('.skeleton-grid,.study-entry .ai-group-title').forEach(node=>node.remove());offerRetry();}return;}
  finally{stopWatching();}
  if(location.hash!==requestedHash)return;
  render(`<div class="home-sections wordbook"><h1 class="sr-only" tabindex="-1">암기장</h1>${studyFieldSection(false)}</div>`,{wide:true});
@@ -490,7 +494,7 @@ async function openTerm(){
   const english=bilingual(term);
   render(`<section class="study-shell term-detail"><article class="flashcard back">${tags(term)}<div class="term-heading"><p class="eyebrow">단어 뜻</p><h1 tabindex="-1">${e(term.term)}</h1>${english?`<p class="english">${e(english)}</p>`:''}</div>${referenceMedia(term)}<div class="definition"><p class="preserve">${e(term.definition)}</p>${exampleBlock(term.explanation,'업무 관련 예시')}${exampleBlock(term.example,'상황 예시')}${relationBlock(term.synonyms,'비슷한 말')}${relationBlock(term.antonyms,'반대말')}${term.sources.length?`<details class="references"><summary>참고 자료</summary>${term.sources.map(src=>`<a href="${e(src.url)}" target="_blank" rel="noopener noreferrer">${e(src.title)}</a>`).join('')}</details>`:''}</div></article><div class="card-footer"><a href="#/study">다른 단어 학습하기</a></div></section>`);
  }catch{
-  if(location.hash===requestedHash)render(`<section class="empty-state"><h1 tabindex="-1">단어를 불러오지 못했어요.</h1><p>잠시 후 다시 시도해주세요.</p>${button('다시 시도','retry')}</section>`);
+  if(location.hash===requestedHash)render(`<section class="empty-state"><h1 tabindex="-1">단어를 불러오지 못했어요.</h1><p>잠시 후 다시 시도해주세요.</p>${button('다시 시도','reload')}</section>`);
  }
 }
 // Menu pages that have no content yet.
