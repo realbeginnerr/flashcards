@@ -130,7 +130,9 @@ function home(){
   ['PDF 디자인','M5 3h9l5 5v13H5zM14 3v5h5M8 12h8M8 16h8','포트폴리오, 사업소개서 제작 업무 포함'],
   ['프로젝트 관리 (PM)','M8 5H4v16h16V5h-4M8 3h8v4H8zM8 12h8M8 16h5','일정, 요구사항, 진행 관리 포함'],
   ['사업 전략 (CEO)','M3 20h18M6 16v-4M11 16V9M16 16V6M14 6h4v4','사업 목표, 시장 조사, 수익 모델 기획 포함'],
-  ['금융','M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M15 9h-4a1.5 1.5 0 0 0 0 3h2a1.5 1.5 0 0 1 0 3H9M12 7v10','자금 관리, 투자 검토 업무 포함']
+  ['금융','M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M15 9h-4a1.5 1.5 0 0 0 0 3h2a1.5 1.5 0 0 1 0 3H9M12 7v10','자금 관리, 투자 검토 업무 포함'],
+  ['식단 관리','M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 3c-2 1-3 4-3 8h3v10','식단 계획, 식사 기록 업무 포함'],
+  ['운동 관리','M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12','운동 계획, 운동 기록 업무 포함']
  ];
  const requestCard=`<li><a class="ai-task-card ai-task-link ai-request-card" href="https://www.instagram.com/uxui_needesignlab/" aria-label="다른 메모리칩이 필요하다면? (인스타그램)"><span class="ai-task-icon ai-task-logo ai-request-robot" aria-hidden="true">🤖</span><h4>다른 메모리칩이 필요하다면?</h4><span class="ai-request-description">필요한 메모리칩을 인스타그램 DM으로 알려주세요.</span><span class="ai-task-open">DM으로 요청하기</span></a></li>`;
  const platformLogos={'Threads 마케팅':'threads.svg','Instagram 마케팅':'instagram.svg','Youtube 마케팅':'youtube.svg','브런치스토리 마케팅':'brunchstory.png','링크드인 마케팅':'linkedin.svg','이메일 마케팅':'gmail.svg','PDF 디자인':'pdf.svg'};
@@ -142,7 +144,7 @@ function home(){
   [FIELD_GROUPS.design,['상세 페이지 디자인','웹/앱 UXUI 디자인','브랜드 디자인','PDF 디자인']],
   [FIELD_GROUPS.development,['웹/앱 개발 (F/E, B/E)']],
   [FIELD_GROUPS.marketing,['Threads 마케팅','Instagram 마케팅','Youtube 마케팅','브런치스토리 마케팅','링크드인 마케팅','이메일 마케팅']],
-  [FIELD_GROUPS.etc,[]]
+  [FIELD_GROUPS.etc,['식단 관리','운동 관리']]
  ];
  const taskCard=([title,icon,description])=>{const href=guidePages[title],logo=platformLogos[title];return `<li>${href?`<a class="ai-task-card ai-task-link" href="${href}">`:'<div class="ai-task-card is-disabled" aria-disabled="true">'}<span class="ai-task-icon${logo?' ai-task-logo':''}" aria-hidden="true">${logo?`<img src="./logos/${logo}" alt="" width="28" height="28">`:`<svg viewBox="0 0 24 24"><path d="${icon}"/></svg>`}</span><h4>${e(title)}</h4><span class="ai-task-description">${e(description)}</span>${href?'<span class="ai-task-open">읽어보기</span></a>':'</div>'}</li>`;};
  // The request card closes the last group.
