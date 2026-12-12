@@ -412,7 +412,7 @@ test('home omits browser storage note and footer links to Instagram proposals',a
   assert.ok(proposal);
   assert.equal(proposal.href,'https://www.instagram.com/t_s_recipe?vrfl=MWRzMTVmNW1iMjlqdA%3D%3D&utm_source=qr');
   assert.equal(proposal.target,'_blank');
-  assert.deepEqual([...ui.doc.querySelector('.site-footer').children].map(element=>element.textContent),['© JarvisT','단어제안/기타제휴']);
+  assert.deepEqual([...ui.doc.querySelector('.site-footer').children].map(element=>element.textContent),['© Jarvis의 포도알','단어제안/기타제휴']);
   assert.equal(ui.doc.querySelector('.site-footer a[href="#/admin"]'),null);
  }finally{ui.close();}
 });
