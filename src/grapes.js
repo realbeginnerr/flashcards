@@ -13,6 +13,7 @@ export const CHIPS=[
  chip('ios-release','iOS 앱 출시',['Apple 개발자 계정 만들기','스토어 소개 자료 준비하기','TestFlight로 시험하기','App Store 심사 제출하기']),
  chip('android-release','Android 앱 출시',['Google Play 개발자 계정 만들기','스토어 소개 자료 준비하기','비공개 테스트 진행하기','프로덕션 출시 신청하기']),
  chip('detail-page-designer','상세 페이지 디자인',['준비사항','상품 하나로 직접 만들면서 기록하기','워크플로우 만들라고 하기','디자인 기준 만들기','스킬, 하네스 만들기','상품 하나로 한 사이클 돌려보기','마무리, 개선하기'],true),
+ chip('pdf-portfolio','PDF 디자인',['포트폴리오에 넣을 작업물 고르기','작업별 문제·과정·결과 정리하기','PDF 레이아웃 디자인하기','검수하고 PDF로 내보내기']),
  chip('thread-marketer','Threads 마케팅',['준비사항','업무 하나를 직접 하면서 기록하기','워크플로우 만들라고 하기','업무 가이드, 기록 양식 만들기','스킬, 하네스 만들기','정해진 시간에 업무시작 설정','게시, 성과 측정, 개선하기'],true)
 ];
 
@@ -24,6 +25,7 @@ export const TEMPLATES=[
  {name:'웹사이트 완성하기',grapes:[...keys('business',1,2),...keys('planning',1,3),...keys('uxui-designer',1,7)]},
  {name:'출시한 웹사이트 개선하기',grapes:keys('uxui-designer',8,10)},
  {name:'상품 상세 페이지 만들기',grapes:keys('detail-page-designer',1,7)},
+ {name:'콘텐츠 디자인 포트폴리오 완성하기',grapes:[...keys('detail-page-designer',1,7),...keys('pdf-portfolio',1,4)]},
  {name:'Threads 운영 시작하기',grapes:keys('thread-marketer',1,7)}
 ];
 
