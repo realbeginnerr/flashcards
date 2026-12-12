@@ -31,12 +31,15 @@ test('every recommended goal uses real grapes and rows add up',()=>{
  for(let n=1;n<=40;n++)assert.equal(bunchRows(n).reduce((a,b)=>a+b,0),n);
 });
 
-test('a recommended goal makes a bunch; grapes without content stay closed',()=>{
+test('one press on a ready goal fills a bunch; grapes without content stay closed',()=>{
  const ui=board();
+ assert.equal(ui.root.querySelectorAll('.goal-option').length,TEMPLATES.length);
+ assert.equal(ui.root.querySelectorAll('input').length,0);
+ assert.equal(ui.root.querySelectorAll('.grape.is-empty').length,10);
  ui.click('[data-template="0"]');
- assert.equal(ui.root.querySelector('.goal-name input').value,'iOS 모바일 앱 출시하기');
- ui.root.querySelector('.goal-editor').dispatchEvent(new ui.win.Event('submit',{cancelable:true,bubbles:true}));
  const goal=ui.stored().goals[0];
+ assert.equal(goal.name,'iOS 모바일 앱 출시하기');
+ assert.equal(ui.root.querySelectorAll('.goal-option').length,0);
  assert.equal(goal.grapes.length,TEMPLATES[0].grapes.length);
  assert.ok(goal.grapes.includes('business:1'));
  const locked=ui.root.querySelectorAll('.grape.is-disabled');
@@ -53,6 +56,7 @@ test('custom goal picks single steps, shares stickers and keeps them when remove
  const ui=board({goals:[{id:'a',name:'<b>내 목표</b>',grapes:['detail-page-designer:2']}],done:['uxui-designer:4']});
  assert.equal(ui.root.querySelector('.grape-bunch h3').textContent,'<b>내 목표</b>');
  ui.click('[data-goal-action="new"]');
+ ui.click('[data-goal-action="custom"]');
  const name=ui.root.querySelector('.goal-name input');name.value='디자인만';name.dispatchEvent(new ui.win.Event('input',{bubbles:true}));
  const box=ui.root.querySelector('input[value="uxui-designer:4"]');box.checked=true;box.dispatchEvent(new ui.win.Event('change',{bubbles:true}));
  ui.root.querySelector('.goal-editor').dispatchEvent(new ui.win.Event('submit',{cancelable:true,bubbles:true}));

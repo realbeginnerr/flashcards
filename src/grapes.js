@@ -86,23 +86,34 @@ function bunchMarkup(data,goal){
  const status=next?`<p class="grape-next">다음: ${escape(next.chip.title)} Step ${next.step}. ${escape(next.title)}</p><div class="grape-actions"><a class="btn secondary" href="${next.href}">열어보기</a><button type="button" class="btn primary" data-goal-action="attach" data-key="${next.key}" data-goal="${goal.id}">다 했어요</button></div>`:`<p class="grape-next">${done.length===infos.length?'한 다발을 다 채웠어요!':'지금 열 수 있는 포도알은 다 붙였어요.'}</p>`;
  return `<li class="grape-bunch" data-bunch="${goal.id}"><div class="grape-bunch-head"><h3>${escape(goal.name)}</h3><span class="grape-count">${done.length} / ${infos.length}</span></div>${waiting?`<p class="grape-waiting">준비 중인 포도알 ${waiting}개</p>`:''}<div class="grape-cluster">${rows}</div>${status}<details class="grape-list"><summary>포도알 ${infos.length}개 보기</summary><ol>${list}</ol></details><div class="grape-manage"><button type="button" class="grape-text-button" data-goal-action="edit" data-goal="${goal.id}">포도알 고르기</button><button type="button" class="grape-text-button" data-goal-action="remove" data-goal="${goal.id}">다발 빼기</button></div></li>`;
 }
-function editorMarkup(draft,canCancel){
- const templates=TEMPLATES.map((template,i)=>`<button type="button" class="goal-template" data-goal-action="template" data-template="${i}" aria-pressed="${draft.template===i}">${escape(template.name)}</button>`).join('');
+const cancelButton='<button type="button" class="btn secondary" data-goal-action="cancel">취소</button>';
+// Ready-made goals: one press makes the bunch, nothing to type.
+function listMarkup(data,canCancel){
+ const taken=new Set(data.goals.map(goal=>goal.name));
+ const options=TEMPLATES.map((template,i)=>{
+  if(taken.has(template.name))return '';
+  const open=template.grapes.filter(key=>grapeInfo(key).href).length,waiting=template.grapes.length-open;
+  return `<li><button type="button" class="ai-task-card ai-task-link goal-option" data-goal-action="template" data-template="${i}"><span class="ai-task-title">${escape(template.name)}</span><span class="ai-task-description">포도알 ${template.grapes.length}개${waiting?` (준비 중 ${waiting}개)`:''}</span><span class="ai-task-open">이 목표로 시작</span></button></li>`;
+ }).join('');
+ const empty=canCancel?'':`<div class="grape-cluster" aria-hidden="true">${bunchRows(10).map(width=>`<span class="grape-row">${'<span class="grape is-empty"></span>'.repeat(width)}</span>`).join('')}</div>`;
+ return `<div class="goal-picker">${empty}<h3 class="ai-group-title">${canCancel?'목표 추가':'목표를 하나 골라주세요'}</h3><ul class="ai-task-grid">${options}</ul><div class="goal-picker-more"><button type="button" class="grape-text-button" data-goal-action="custom">원하는 목표가 없어요 · 직접 만들기</button>${canCancel?cancelButton:''}</div></div>`;
+}
+function editorMarkup(draft){
  const groups=CHIPS.map(item=>{
   const picked=keys(item.id,1,item.steps.length).filter(key=>draft.grapes.has(key)).length;
   return `<details class="grape-pick" data-chip="${item.id}"${picked?' open':''}><summary>${escape(item.title)}${item.page?'':'<span class="grape-tag">준비 중</span>'}<span class="grape-picked">${picked} / ${item.steps.length}</span></summary>${item.steps.map((title,i)=>`<label><input type="checkbox" value="${item.id}:${i+1}"${draft.grapes.has(`${item.id}:${i+1}`)?' checked':''}> Step ${i+1}. ${escape(title)}</label>`).join('')}</details>`;
  }).join('');
- return `<form class="goal-editor" novalidate><h3 class="ai-group-title">${draft.id?'목표 고치기':'새 목표 만들기'}</h3><p class="goal-step">1. 추천 목표를 고르거나 직접 적어요</p><div class="goal-templates">${templates}</div><label class="goal-name">내 최종 목표<input type="text" maxlength="60" value="${escape(draft.name)}" placeholder="예: 내 모바일 앱 출시하기"></label><p class="goal-step">2. 포도알(Step)을 골라요. 필요한 것만 남겨도 돼요.</p>${groups}<p class="goal-error" role="alert"></p><div class="grape-actions"><button type="submit" class="btn primary">${draft.id?'저장하기':'포도다발 만들기'} (<span class="goal-total">${draft.grapes.size}</span>알)</button>${canCancel?'<button type="button" class="btn secondary" data-goal-action="cancel">취소</button>':''}</div></form>`;
+ return `<form class="goal-editor" novalidate><h3 class="ai-group-title">${draft.id?'목표 고치기':'직접 만들기'}</h3><label class="goal-name">목표 이름 (비워도 돼요)<input type="text" maxlength="60" value="${escape(draft.name)}" placeholder="예: 내 모바일 앱 출시하기"></label><p class="goal-step">포도알(Step)을 골라요. 필요한 것만 남겨도 돼요.</p>${groups}<p class="goal-error" role="alert"></p><div class="grape-actions"><button type="submit" class="btn primary">${draft.id?'저장하기':'포도다발 만들기'} (<span class="goal-total">${draft.grapes.size}</span>알)</button>${cancelButton}</div></form>`;
 }
-const emptyDraft=()=>({id:null,name:'',template:null,grapes:new Set()});
+const emptyDraft=()=>({id:null,name:'',grapes:new Set()});
 
 // Draws the 목표 board inside root and keeps it up to date.
 export function mountGoalBoard(root,window){
  const storage=()=>{try{return window.localStorage;}catch{return null;}};
- let data=loadGrapes(storage()),draft=data.goals.length?null:emptyDraft();
+ let data=loadGrapes(storage()),draft=null,picking=!data.goals.length;
  const paint=()=>{
   const bunches=data.goals.map(goal=>bunchMarkup(data,goal)).join('');
-  root.innerHTML=`<div class="panel-heading"><h2 id="menu-page-title"><span aria-hidden="true">🍇 </span>지금 <strong>내 목표</strong>는 뭘까?</h2><p class="muted">Step 하나를 끝낼 때마다 포도알을 하나씩 붙여요. 기록은 지금 쓰는 브라우저에만 저장돼요.</p></div>${bunches?`<ul class="grape-bunches">${bunches}</ul>`:''}${draft?editorMarkup(draft,data.goals.length>0):'<button type="button" class="btn secondary goal-new" data-goal-action="new">+ 새 목표 만들기</button>'}`;
+  root.innerHTML=`<div class="panel-heading"><h2 id="menu-page-title"><span aria-hidden="true">🍇 </span>지금 <strong>내 목표</strong>는 뭘까?</h2><p class="muted">Step 하나를 끝낼 때마다 포도알을 하나씩 붙여요. 기록은 지금 쓰는 브라우저에만 저장돼요.</p></div>${bunches?`<ul class="grape-bunches">${bunches}</ul>`:''}${draft?editorMarkup(draft):picking?listMarkup(data,data.goals.length>0):'<button type="button" class="btn secondary goal-new" data-goal-action="new">+ 목표 추가</button>'}`;
  };
  const focus=selector=>root.querySelector(selector)?.focus({preventScroll:true});
  const keep=next=>{
@@ -114,21 +125,24 @@ export function mountGoalBoard(root,window){
   if(!control)return;
   const {goalAction:action,goal:id,key}=control.dataset;
   if(action==='template'){
-   const template=TEMPLATES[Number(control.dataset.template)];
-   draft={...draft,name:template.name,template:Number(control.dataset.template),grapes:new Set(template.grapes)};
-   paint();return focus(`[data-template="${control.dataset.template}"]`);
+   if(!keep(saveGoal(data,TEMPLATES[Number(control.dataset.template)])))return;
+   picking=false;paint();
+   const bunch=root.querySelector(`[data-bunch="${data.goals.at(-1).id}"]`);
+   bunch.scrollIntoView?.({block:'nearest'});
+   return (bunch.querySelector('[data-goal-action="attach"]')||bunch.querySelector('summary')).focus({preventScroll:true});
   }
-  if(action==='new'){draft=emptyDraft();paint();return focus('.goal-template');}
-  if(action==='cancel'){draft=null;paint();return focus('.goal-new');}
+  if(action==='new'){picking=true;paint();return focus('.goal-option');}
+  if(action==='custom'){draft=emptyDraft();paint();return focus('.goal-name input');}
+  if(action==='cancel'){draft=null;picking=!data.goals.length;paint();return focus(picking?'.goal-option':'.goal-new');}
   if(action==='edit'){
    const goal=data.goals.find(item=>item.id===id);
-   draft={id,name:goal.name,template:null,grapes:new Set(goal.grapes)};
+   draft={id,name:goal.name,grapes:new Set(goal.grapes)};
    paint();return focus('.goal-name input');
   }
   if(action==='remove'){
    const goal=data.goals.find(item=>item.id===id);
    if(!window.confirm(`‘${goal.name}’ 다발을 뺄까요? 붙인 포도알 기록은 남아요.`))return;
-   if(keep(removeGoal(data,id))){if(!data.goals.length)draft=emptyDraft();paint();}
+   if(keep(removeGoal(data,id))){if(!data.goals.length){draft=null;picking=true;}paint();}
    return;
   }
   const opened=control.closest('.grape-list');
@@ -154,9 +168,8 @@ export function mountGoalBoard(root,window){
  root.addEventListener('submit',ev=>{
   ev.preventDefault();
   const error=root.querySelector('.goal-error');
-  if(!draft.name.trim()){error.textContent='최종 목표를 적어주세요.';return focus('.goal-name input');}
   if(!draft.grapes.size){error.textContent='포도알을 하나 이상 골라주세요.';return;}
-  if(keep(saveGoal(data,{...draft,grapes:[...draft.grapes]}))){draft=null;paint();focus('.goal-new');}
+  if(keep(saveGoal(data,{...draft,name:draft.name.trim()||'내 목표',grapes:[...draft.grapes]}))){draft=null;picking=false;paint();focus('.goal-new');}
  });
  paint();
 }
