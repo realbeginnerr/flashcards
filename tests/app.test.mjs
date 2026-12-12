@@ -356,7 +356,7 @@ test('wordbook category cards reuse the home guide card markup, without radio bu
 });
 test('header shows only the logo name without a side tagline',async()=>{
  const ui=await setup();try{
-  assert.equal(ui.doc.querySelector('.brand').textContent.trim(),'JarvisT');
+  assert.equal(ui.doc.querySelector('.brand').textContent.trim(),'Jarvis의 포도알');
   assert.equal(ui.doc.querySelector('.brand-mark').getAttribute('src'),'./jarvis.svg');
   assert.equal(ui.doc.querySelector('.brand-tag'),null);
   // Logged in without a profile photo: the default placeholder picture, no text.
@@ -365,7 +365,7 @@ test('header shows only the logo name without a side tagline',async()=>{
   assert.equal(ui.doc.querySelector('.header-login').getAttribute('aria-label'),'내 계정');
   assert.equal(ui.doc.querySelector('.header-login').getAttribute('href'),'#/login');
   assert.equal(ui.doc.querySelector('.header-admin'),null);
-  assert.deepEqual([...ui.doc.querySelectorAll('.header-menu-link')].map(link=>[link.textContent,link.getAttribute('href')]).flat(),['목표','#/goal','내 AI','#/','암기장','#/study','포도알 자랑','#/grape-brag','시행착오','#/trial-and-error']);
+  assert.deepEqual([...ui.doc.querySelectorAll('.header-menu-link')].map(link=>[link.textContent,link.getAttribute('href')]).flat(),['목표','#/goal','내 AI','#/','암기장','#/study','시행착오','#/trial-and-error','포도알 자랑','#/grape-brag']);
   assert.equal(ui.doc.querySelector('.header-menu-link[aria-current="page"]').textContent,'내 AI');
   assert.equal(ui.doc.title,'내 AI');
  }finally{ui.close();}
