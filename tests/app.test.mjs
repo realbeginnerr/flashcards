@@ -364,7 +364,7 @@ test('header shows only the logo name without a side tagline',async()=>{
   assert.equal(ui.doc.querySelector('.header-login').getAttribute('aria-label'),'내 계정');
   assert.equal(ui.doc.querySelector('.header-login').getAttribute('href'),'#/login');
   assert.equal(ui.doc.querySelector('.header-admin'),null);
-  assert.deepEqual([...ui.doc.querySelectorAll('.header-menu-link')].map(link=>[link.textContent,link.getAttribute('href')]).flat(),['메모리칩','#/','단어장','#/study']);
+  assert.deepEqual([...ui.doc.querySelectorAll('.header-menu-link')].map(link=>[link.textContent,link.getAttribute('href')]).flat(),['메모리칩','#/','단어장','#/study','명예의 전당','#/hall-of-fame','시행착오','#/trial-and-error']);
   assert.equal(ui.doc.querySelector('.header-menu-link[aria-current="page"]').textContent,'메모리칩');
  }finally{ui.close();}
 });

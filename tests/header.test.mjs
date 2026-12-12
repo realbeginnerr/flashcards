@@ -80,14 +80,14 @@ test('home and detail pages share the same navigation markup, destinations and d
   assert.equal(a.loads(),0);assert.equal(b.loads(),0);
  }finally{a.win.close();b.win.close();}
 });
-test('navigation stays identical and on one row at mobile widths',()=>{
+test('navigation stays identical at mobile widths, with the menu on its own row',()=>{
  for(const width of [320,375,760]){
   const a=page(home,homeCSS,width),b=page(article,articleCSS,width);
   try{
    for(const ui of [a,b]){
     const computed=selector=>ui.win.getComputedStyle(ui.doc.querySelector(selector));
-    assert.equal(computed('.site-header').height,'60px');
-    assert.equal(computed('.site-header').flexWrap,'nowrap');
+    assert.equal(computed('.site-header').height,'104px');
+    assert.equal(computed('.site-header').flexWrap,'wrap');
     assert.equal(computed('.header-actions').flexWrap,'nowrap');
     assert.equal(computed('.header-search-toggle').display,'grid');
     assert.equal(computed('.header-search-sheet').visibility,'hidden');

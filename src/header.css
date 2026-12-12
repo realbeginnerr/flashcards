@@ -92,3 +92,5 @@ html.header-search-active{overflow:hidden}}
 .header-search-panel .definition-example{margin-top:var(--space-06)}
 .header-search-panel .definition-example h2{font-size:var(--type-body-size);line-height:20px;font-weight:var(--weight-bold);letter-spacing:normal;margin-bottom:var(--space-03)}
 .header-search-panel .definition-example p{font-size:var(--type-body-size);line-height:22px}
+/* Four menus do not fit beside the logo on phones, so the menu takes its own row there. */
+@media (max-width:760px){.site-header{flex-wrap:wrap;align-content:center;row-gap:0}.header-menu{order:3;flex-basis:100%;margin:0;justify-content:space-between}}

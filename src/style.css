@@ -149,7 +149,7 @@ button.ai-task-card{width:100%;text-align:left;color:var(--text-primary)}
 .panel-heading h2,.panel-heading>.muted{word-break:keep-all}
 .ai-group-title{margin:var(--space-11) 0 var(--space-06);font-size:var(--type-heading-03-size);line-height:var(--type-heading-03-line);font-weight:var(--weight-semibold);word-break:keep-all}
 .panel-heading+.ai-group-title,.study-load-status+.ai-group-title{margin-top:0}
-.study-field-section .panel-heading:has(#ai-guide-title,#start-title){text-align:left}
+.study-field-section .panel-heading:has(#ai-guide-title,#start-title,#menu-page-title){text-align:left}
 .panel-heading h2 strong{font-weight:var(--weight-bold)}
 /* Corner radius by role (tokens.css). */
 input:not([type=radio]):not([type=checkbox]),textarea,.check-grid label,.notice,#toast,.example,.delete-warning,.term-reference-media,.skip{border-radius:var(--radius-md)}
@@ -165,10 +165,10 @@ input:not([type=radio]):not([type=checkbox]),textarea,.check-grid label,.notice,
 .ai-task-card{padding:var(--card-padding)}
 .ai-task-grid{gap:var(--card-gap)}
 /* Home and 단어장 titles: the space below is about half of the space above, at every width. */
-main.wide:has(#ai-guide-title,#start-title){padding-top:var(--space-15)}
-.study-field-section .panel-heading:has(#ai-guide-title,#start-title){margin-bottom:var(--space-12)}
-@media(max-width:960px){main.wide:has(#ai-guide-title,#start-title){padding-top:var(--space-13)}.study-field-section .panel-heading:has(#ai-guide-title,#start-title){margin-bottom:var(--space-10)}}
-@media(max-width:760px){main.wide:has(#ai-guide-title,#start-title){padding-top:var(--space-12)}.study-field-section .panel-heading:has(#ai-guide-title,#start-title){margin-bottom:var(--space-09)}}
+main.wide:has(#ai-guide-title,#start-title,#menu-page-title){padding-top:var(--space-15)}
+.study-field-section .panel-heading:has(#ai-guide-title,#start-title,#menu-page-title){margin-bottom:var(--space-12)}
+@media(max-width:960px){main.wide:has(#ai-guide-title,#start-title,#menu-page-title){padding-top:var(--space-13)}.study-field-section .panel-heading:has(#ai-guide-title,#start-title,#menu-page-title){margin-bottom:var(--space-10)}}
+@media(max-width:760px){main.wide:has(#ai-guide-title,#start-title,#menu-page-title){padding-top:var(--space-12)}.study-field-section .panel-heading:has(#ai-guide-title,#start-title,#menu-page-title){margin-bottom:var(--space-09)}}
 h1,h2,h3{font-family:var(--font-heading)}
 /* Error messages keep readable text; the status color is the left bar. */
 .field-error:not(:empty),#form-error:not(:empty),#admin-error:not(:empty),.user-login #login-error:not(:empty){border-left:var(--border-width-lg) solid var(--support-error);padding-left:var(--space-04)}

@@ -489,7 +489,10 @@ async function openTerm(){
   if(location.hash===requestedHash)render(`<section class="empty-state"><h1 tabindex="-1">단어를 불러오지 못했어요.</h1><p>잠시 후 다시 시도해주세요.</p>${button('다시 시도','retry')}</section>`);
  }
 }
-function route(){if(location.hash.startsWith('#/term/'))return openTerm();if(location.hash.startsWith(PAGE_STUDY_PREFIX))return openPageStudy();if(location.hash==='#/study')return openStudy();if(location.hash.startsWith('#/admin'))return admin();if(location.hash.startsWith('#/login'))return userAccount();return home();}
+// Menu pages that have no content yet.
+const MENU_PAGES={'#/hall-of-fame':'명예의 전당','#/trial-and-error':'시행착오'};
+function menuPage(title){session=null;dirty=false;render(`<div class="home-sections"><h1 class="sr-only" tabindex="-1">${title}</h1><section class="study-field-section" aria-labelledby="menu-page-title"><div class="start-panel"><div class="panel-heading"><h2 id="menu-page-title">${title}</h2><p class="muted">준비 중이에요.</p></div></div></section></div>`,{wide:true});}
+function route(){if(MENU_PAGES[location.hash])return menuPage(MENU_PAGES[location.hash]);if(location.hash.startsWith('#/term/'))return openTerm();if(location.hash.startsWith(PAGE_STUDY_PREFIX))return openPageStudy();if(location.hash==='#/study')return openStudy();if(location.hash.startsWith('#/admin'))return admin();if(location.hash.startsWith('#/login'))return userAccount();return home();}
 window.addEventListener('hashchange',()=>{if(dirty&&!canLeave()){history.replaceState(null,'','#/admin');return;}dirty=false;route();});
 document.addEventListener('click',ev=>{
  const link=ev.target.closest('a[href]');
