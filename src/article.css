@@ -58,3 +58,11 @@ html{scroll-padding-top:140px}
 .article-body a.page-study-link{border-radius:var(--radius-button-lg)}
 .code-copy{border-radius:var(--radius-button-sm)}
 .article-body h1,.article-body h2,.article-body h3,.article-body h4{font-family:var(--font-heading)}
+
+/* Grape sticker button at the end of each Step. */
+.step-anchor{display:block;height:0}
+.grape-step{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-05);margin-top:var(--space-09)}
+.grape-step[hidden]{display:none}
+.grape-step-button{min-height:var(--control-height-lg);padding:var(--space-04) var(--space-06);border:var(--border-width-sm) solid var(--interactive);border-radius:var(--radius-button-lg);background:var(--background);color:var(--interactive);font:inherit;font-size:var(--type-body-size);font-weight:var(--weight-semibold);cursor:pointer}
+.grape-step-button[aria-pressed="true"]{background:var(--interactive);color:var(--text-on-color)}
+.grape-step>a{font-size:var(--type-body-size)}

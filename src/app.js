@@ -1,4 +1,5 @@
 import {initHeader,setHeaderAccount} from './header.js';
+import {mountGoalBoard} from './grapes.js';
 import {loadingMarkup,skeletonCardsMarkup,watchSlowLoad} from './loading.js';
 import {initAnalytics,track,updateReplayForRoute} from './analytics.js';
 import {CATEGORIES,emptyState,eligible,unknownCards,nextBatch,rate,completeBatch,resetScope,bilingual,escapeHtml as e} from './core.js';
@@ -491,9 +492,10 @@ async function openTerm(){
  }
 }
 // Menu pages that have no content yet.
-const MENU_PAGES={'#/goal':'목표','#/grape-brag':'포도알 자랑','#/trial-and-error':'시행착오'};
+const MENU_PAGES={'#/grape-brag':'포도알 자랑','#/trial-and-error':'시행착오'};
 function menuPage(title){session=null;dirty=false;render(`<div class="home-sections"><h1 class="sr-only" tabindex="-1">${title}</h1><section class="study-field-section" aria-labelledby="menu-page-title"><div class="start-panel"><div class="panel-heading"><h2 id="menu-page-title">${title}</h2><p class="muted">준비 중이에요.</p></div></div></section></div>`,{wide:true});}
-function route(){if(MENU_PAGES[location.hash])return menuPage(MENU_PAGES[location.hash]);if(location.hash.startsWith('#/term/'))return openTerm();if(location.hash.startsWith(PAGE_STUDY_PREFIX))return openPageStudy();if(location.hash==='#/study')return openStudy();if(location.hash.startsWith('#/admin'))return admin();if(location.hash.startsWith('#/login'))return userAccount();return home();}
+function goal(){session=null;dirty=false;render('<div class="home-sections goal"><h1 class="sr-only" tabindex="-1">목표</h1><section class="study-field-section" aria-labelledby="menu-page-title"><div class="start-panel"></div></section></div>',{wide:true});mountGoalBoard(main.querySelector('.goal .start-panel'),window);}
+function route(){if(location.hash==='#/goal')return goal();if(MENU_PAGES[location.hash])return menuPage(MENU_PAGES[location.hash]);if(location.hash.startsWith('#/term/'))return openTerm();if(location.hash.startsWith(PAGE_STUDY_PREFIX))return openPageStudy();if(location.hash==='#/study')return openStudy();if(location.hash.startsWith('#/admin'))return admin();if(location.hash.startsWith('#/login'))return userAccount();return home();}
 window.addEventListener('hashchange',()=>{if(dirty&&!canLeave()){history.replaceState(null,'','#/admin');return;}dirty=false;route();});
 document.addEventListener('click',ev=>{
  const link=ev.target.closest('a[href]');

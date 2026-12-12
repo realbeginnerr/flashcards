@@ -174,3 +174,42 @@ h1,h2,h3{font-family:var(--font-heading)}
 .field-error:not(:empty),#form-error:not(:empty),#admin-error:not(:empty),.user-login #login-error:not(:empty){border-left:var(--border-width-lg) solid var(--support-error);padding-left:var(--space-04)}
 /* The default focus ring is invisible on the brand-colored introduction. */
 .home-sections .home-intro :focus-visible{outline-color:var(--text-on-color)}
+
+/* Goal board: one bunch per goal, one grape per chosen Step. */
+.grape-bunches{list-style:none;margin:0 0 var(--space-09);padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--card-gap);align-items:start}
+.grape-bunch{min-width:0;padding:var(--card-padding);background:var(--background);border:var(--border-width-sm) solid var(--border-subtle);border-radius:var(--radius-xl)}
+.grape-bunch-head{display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-05)}
+.grape-bunch-head h3{margin:0;font-size:var(--type-heading-03-size);line-height:var(--type-heading-03-line);word-break:keep-all;overflow-wrap:anywhere}
+.grape-count{flex:none;color:var(--interactive);font-weight:var(--weight-bold);font-variant-numeric:tabular-nums}
+.grape-waiting{font-size:var(--type-label-size);color:var(--text-secondary)}
+.grape-cluster{display:flex;flex-direction:column;align-items:center;gap:var(--space-01);margin:var(--space-07) 0}
+.grape-row{display:flex;gap:var(--space-01)}
+.grape{display:grid;place-items:center;width:44px;height:44px;border-radius:var(--radius-full);border:var(--border-width-md) solid var(--border-control);background:var(--background);color:var(--text-secondary);font-size:var(--type-body-size)}
+.grape.is-done{background:var(--interactive);border-color:var(--interactive);color:var(--text-on-color);font-weight:var(--weight-bold)}
+.grape.is-disabled{opacity:.4;border-style:dashed;cursor:default}
+.grape-next{font-size:var(--type-body-size);word-break:keep-all;margin-bottom:var(--space-05)}
+.grape-actions{display:flex;flex-wrap:wrap;gap:var(--space-04)}
+.grape-actions>.btn{flex:1 1 140px;border-radius:var(--radius-button-lg)}
+.grape-list{margin-top:var(--space-06);font-size:var(--type-body-size)}
+.grape-list summary,.grape-pick summary{min-height:var(--control-height-md);display:flex;align-items:center;gap:var(--space-04);cursor:pointer}
+.grape-list ol{margin:0;padding-left:var(--space-07)}
+.grape-list li{padding:var(--space-02) 0}
+.grape-list li>a,.grape-list li>span{margin-right:var(--space-04)}
+.grape-list li.is-disabled{opacity:.5}
+.grape-text-button{min-height:var(--control-height-sm);padding:0 var(--space-02);background:transparent;color:var(--interactive);font-size:var(--type-body-size);text-decoration:underline;text-underline-offset:4px}
+.grape-manage{display:flex;justify-content:space-between;gap:var(--space-05);margin-top:var(--space-05)}
+.goal-new{width:100%;border-radius:var(--radius-button-lg)}
+.goal-editor .ai-group-title{margin-top:0}
+.goal-step{font-size:var(--type-body-size);font-weight:var(--weight-semibold);margin:var(--space-07) 0 var(--space-04)}
+.goal-templates{display:flex;flex-wrap:wrap;gap:var(--space-03)}
+.goal-template{min-height:var(--control-height-md);padding:var(--space-03) var(--space-05);border:var(--border-width-sm) solid var(--border-strong);border-radius:var(--radius-full);background:var(--background);color:var(--text-primary);font-size:var(--type-body-size)}
+.goal-template[aria-pressed="true"]{border-color:var(--interactive);background:var(--layer-brand);color:var(--interactive);font-weight:var(--weight-semibold)}
+.goal-name{display:flex;flex-direction:column;gap:var(--space-03);margin-top:var(--space-06);font-size:var(--type-body-size);font-weight:var(--weight-semibold)}
+.grape-pick{border-bottom:var(--border-width-sm) solid var(--border-subtle)}
+.grape-pick label{display:flex;align-items:center;gap:var(--space-04);min-height:var(--control-height-md);padding-left:var(--space-05);font-size:var(--type-body-size)}
+.grape-pick input{accent-color:var(--interactive);width:18px;height:18px;flex:none}
+.grape-tag{font-size:var(--type-label-size);color:var(--text-secondary)}
+.grape-picked{margin-left:auto;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+.goal-error{font-size:var(--type-body-size);color:var(--text-primary);margin:var(--space-04) 0}
+@media(max-width:760px){.grape-bunches{grid-template-columns:1fr}}
+@media(max-width:360px){.grape{width:38px;height:38px}.grape-bunch{padding:var(--space-05)}}

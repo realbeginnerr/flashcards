@@ -1,5 +1,6 @@
 import {readFile,writeFile} from 'node:fs/promises';
 import {linkArticleTerms} from './article-term-links.mjs';
+import {CHIPS} from '../src/grapes.js';
 
 // The user-supplied Markdown is the sole content source; never execute its examples.
 export const articleSource='AI_native_system_구축하기_실제사례_보완본 (1).md';
@@ -87,7 +88,17 @@ export async function renderGuidePage({body:pageBody,headings:pageHeadings,title
 <div class="blog-layout"><aside class="blog-toc"><nav aria-label="글 목차"><span class="toc-label">이 글의 순서</span><ol>${toc}</ol></nav></aside><main id="article"><nav class="article-kicker" aria-label="브레드크럼"><a href="./">홈</a><span aria-hidden="true">/</span><span aria-current="page">${escape(title)}</span></nav><article class="article-body">${body}</article><footer class="article-footer"><a href="./">← 다른 AI 직원 살펴보기</a><a href="#article">맨 위로 ↑</a></footer></main></div></body></html>`;
  const terms=JSON.parse(await readFile(new URL('../public/terms.json',import.meta.url),'utf8'));
  const linked=linkArticleTerms(html.replace('</body>',`${footer}</body>`),terms);
- return addPageStudyLinks(linked);
+ return addGrapeButtons(addPageStudyLinks(linked),title);
+}
+// Each Step gets an anchor (#step-N, used by the 목표 board) and a grape sticker button at its end.
+export function addGrapeButtons(html,title){
+ const found=CHIPS.find(chip=>chip.page&&chip.title===title);
+ if(!found)return html;
+ return html.split(/(?=<h2 )|(?=<\/article>)/).map(part=>{
+  const step=part.match(/^<h2 [^>]*>(?:<span aria-hidden="true">📌 <\/span>)?Step (\d+)\./)?.[1];
+  if(!step)return part;
+  return `<span class="step-anchor" id="step-${step}"></span>${part}<p class="grape-step" hidden><button type="button" class="grape-step-button" data-grape-key="${found.id}:${step}" aria-pressed="false">Step ${step}</button><a href="./#/goal">내 포도 보기</a></p>`;
+ }).join('');
 }
 // "이 페이지에 나오는 단어 학습하기": opens a flashcard session (new tab) with only the terms linked in this page, in reading order.
 // Added after term linking so the button text itself is never linked.
