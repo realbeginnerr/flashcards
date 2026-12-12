@@ -26,6 +26,7 @@ export const TEMPLATES=[
  {name:'출시한 웹사이트 개선하기',grapes:keys('uxui-designer',8,10)},
  {name:'상품 상세 페이지 만들기',grapes:keys('detail-page-designer',1,7)},
  {name:'콘텐츠 디자인 포트폴리오 완성하기',grapes:[...keys('detail-page-designer',1,7),...keys('pdf-portfolio',1,4)]},
+ {name:'UXUI 디자인 포트폴리오 완성하기',grapes:[...keys('uxui-designer',1,4),...keys('pdf-portfolio',1,4)]},
  {name:'Threads 운영 시작하기',grapes:keys('thread-marketer',1,7)}
 ];
 
