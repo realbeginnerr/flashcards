@@ -63,7 +63,7 @@ test('cold home never requests terminology, authentication or study records',asy
  }finally{ui.close();}
 });
 
-test('단어장 loads once, shows the category screen and restores saved progress',async()=>{
+test('암기장 loads once, shows the category screen and restores saved progress',async()=>{
  let resolve;
  const pending=new Promise(done=>{resolve=done;});
  const saved=core.rate(core.emptyState(),terms[0].id,'unknown');
@@ -75,10 +75,10 @@ test('단어장 loads once, shows the category screen and restores saved progres
   resolve(terms);await wait(5);
   const field=ui.doc.querySelector('.wordbook .study-field-section[aria-labelledby="start-title"]');
   assert.ok(field);assert.equal(field.hidden,false);
-  assert.equal(ui.doc.querySelector('main h1').textContent,'단어장');
+  assert.equal(ui.doc.querySelector('main h1').textContent,'암기장');
   assert.equal(field.querySelectorAll('[data-action="start"]').length,5);
   assert.match(field.querySelector('[data-action="review"] .count').textContent,/^1$/);
-  assert.equal(ui.doc.querySelector('.header-menu-link[aria-current="page"]').textContent,'단어장');
+  assert.equal(ui.doc.querySelector('.header-menu-link[aria-current="page"]').textContent,'암기장');
   ui.click('start');
   assert.ok(ui.doc.querySelector('.flashcard'));
   assert.equal(ui.calls.state,1);
@@ -90,7 +90,7 @@ test('단어장 loads once, shows the category screen and restores saved progres
  }finally{ui.close();}
 });
 
-test('a slow 단어장 load says so after 8 seconds and offers a reload after 20',async()=>{
+test('a slow 암기장 load says so after 8 seconds and offers a reload after 20',async()=>{
  const ui=await setup({preloadStudy:false,catalogLoader:()=>new Promise(()=>{})});try{
   const timers=new Map(),realTimeout=ui.win.setTimeout.bind(ui.win);
   ui.win.setTimeout=(run,delay,...rest)=>delay>=8000?timers.set(delay,run):realTimeout(run,delay,...rest);
@@ -104,7 +104,7 @@ test('a slow 단어장 load says so after 8 seconds and offers a reload after 20
  }finally{ui.close();}
 });
 
-test('a failed request on 단어장 can be retried',async()=>{
+test('a failed request on 암기장 can be retried',async()=>{
  let fail=true;
  const ui=await setup({hash:'#/study',preloadStudy:false,catalogLoader:()=>{if(fail)throw new Error('Offline');return terms;}});try{
   await wait(5);
@@ -364,8 +364,8 @@ test('header shows only the logo name without a side tagline',async()=>{
   assert.equal(ui.doc.querySelector('.header-login').getAttribute('aria-label'),'내 계정');
   assert.equal(ui.doc.querySelector('.header-login').getAttribute('href'),'#/login');
   assert.equal(ui.doc.querySelector('.header-admin'),null);
-  assert.deepEqual([...ui.doc.querySelectorAll('.header-menu-link')].map(link=>[link.textContent,link.getAttribute('href')]).flat(),['메모리칩','#/','단어장','#/study','명예의 전당','#/hall-of-fame','시행착오','#/trial-and-error']);
-  assert.equal(ui.doc.querySelector('.header-menu-link[aria-current="page"]').textContent,'메모리칩');
+  assert.deepEqual([...ui.doc.querySelectorAll('.header-menu-link')].map(link=>[link.textContent,link.getAttribute('href')]).flat(),['목표','#/goal','내 AI','#/','암기장','#/study','포도알 자랑','#/grape-brag','시행착오','#/trial-and-error']);
+  assert.equal(ui.doc.querySelector('.header-menu-link[aria-current="page"]').textContent,'내 AI');
  }finally{ui.close();}
 });
 test('approved user can open login, request password setup and sign in',async()=>{
@@ -645,11 +645,11 @@ test('review button has left-aligned copy, count, and a trailing arrow',async()=
 });
 
 
-test('home has no separate study button because 단어장 is in the navigation',async()=>{
+test('home has no separate study button because 암기장 is in the navigation',async()=>{
  const ui=await setup();try{
   assert.equal(ui.doc.querySelector('.home-study-entry'),null);
   assert.equal(ui.doc.querySelector('main a[href="#/study"]'),null);
-  assert.equal(ui.doc.querySelector('.header-menu-link[href="#/study"]').textContent,'단어장');
+  assert.equal(ui.doc.querySelector('.header-menu-link[href="#/study"]').textContent,'암기장');
  }finally{ui.close();}
 });
 

@@ -129,7 +129,7 @@ input:not([type=radio]):not([type=checkbox]),textarea{font-size:var(--type-body-
 .ai-task-card h4,.ai-task-card .ai-task-title{margin:0;font-size:var(--type-heading-02-size);line-height:var(--type-heading-02-line);font-weight:var(--weight-semibold);color:var(--text-primary);word-break:keep-all;overflow-wrap:anywhere}
 .ai-task-grid>li{min-width:0}
 .ai-task-card{height:100%}
-/* 단어장 category cards are buttons with the same look as the guide card links. */
+/* 암기장 category cards are buttons with the same look as the guide card links. */
 button.ai-task-card{width:100%;text-align:left;color:var(--text-primary)}
 .ai-task-link{transition:border-color var(--duration-fast),box-shadow var(--duration-fast)}
 .ai-task-link:hover{border-color:var(--interactive);box-shadow:var(--shadow-md)}
@@ -164,7 +164,7 @@ input:not([type=radio]):not([type=checkbox]),textarea,.check-grid label,.notice,
 /* Home guide cards. */
 .ai-task-card{padding:var(--card-padding)}
 .ai-task-grid{gap:var(--card-gap)}
-/* Home and 단어장 titles: the space below is about half of the space above, at every width. */
+/* Home and 암기장 titles: the space below is about half of the space above, at every width. */
 main.wide:has(#ai-guide-title,#start-title,#menu-page-title){padding-top:var(--space-15)}
 .study-field-section .panel-heading:has(#ai-guide-title,#start-title,#menu-page-title){margin-bottom:var(--space-12)}
 @media(max-width:960px){main.wide:has(#ai-guide-title,#start-title,#menu-page-title){padding-top:var(--space-13)}.study-field-section .panel-heading:has(#ai-guide-title,#start-title,#menu-page-title){margin-bottom:var(--space-10)}}
