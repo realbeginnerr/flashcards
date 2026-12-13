@@ -92,7 +92,7 @@ function categoryProgress(category){
 }
 // Same icon box as the guide cards on the home screen.
 // Field group names shared by the home cards and 암기장.
-const FIELD_GROUPS={business:'비즈니스, 금융 분야',planning:'기획, 관리 분야',design:'디자인, 브랜딩 분야',development:'개발, 기술 분야',marketing:'마케팅 분야',etc:'기타 분야'};
+const FIELD_GROUPS={business:'비즈니스 분야',planning:'기획, 관리 분야',design:'디자인, 브랜딩 분야',development:'개발, 기술 분야',marketing:'마케팅 분야',etc:'기타 분야'};
 const CATEGORY_ICONS={'AI 툴':'M12 3l3 6 6 3-6 3-3 6-3-6-6-3 6-3z','개발':'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16','UX/UI 디자인':'M3 4h18v16H3zM3 9h18M9 9v11','피그마':'M5 3l14 7-6 2-2 6z','마케팅':'M3 10v4h4l9 5V5l-9 5H3M19 9v6','디자인 시스템':'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM16.5 13l3.5 3.5-3.5 3.5-3.5-3.5z'};
 // 암기장 cards share the home guide card markup; pressing a card starts that category right away.
 function categoryCard(category){
@@ -130,7 +130,6 @@ function home(){
   ['PDF 디자인','M5 3h9l5 5v13H5zM14 3v5h5M8 12h8M8 16h8','포트폴리오, 사업소개서 제작 업무 포함'],
   ['프로젝트 관리 (PM)','M8 5H4v16h16V5h-4M8 3h8v4H8zM8 12h8M8 16h5','일정, 요구사항, 진행 관리 포함'],
   ['사업 전략 (CEO)','M3 20h18M6 16v-4M11 16V9M16 16V6M14 6h4v4','사업 목표, 시장 조사, 수익 모델 기획 포함'],
-  ['금융','M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M15 9h-4a1.5 1.5 0 0 0 0 3h2a1.5 1.5 0 0 1 0 3H9M12 7v10','자금 관리, 투자 검토 업무 포함'],
   ['식단 관리','M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 3c-2 1-3 4-3 8h3v10','식단 계획, 식사 기록 업무 포함'],
   ['운동 관리','M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12','운동 계획, 운동 기록 업무 포함']
  ];
@@ -139,7 +138,7 @@ function home(){
  const guidePages={'Threads 마케팅':'./thread-marketer.html','상세 페이지 디자인':'./detail-page-designer.html','웹/앱 UXUI 디자인':'./uxui-designer.html'};
  // In each group, cards that already have a step page come first; the rest keep the list order above.
  const taskGroups=[
-  [FIELD_GROUPS.business,['사업 전략 (CEO)','금융']],
+  [FIELD_GROUPS.business,['사업 전략 (CEO)']],
   [FIELD_GROUPS.planning,['상세 페이지 기획','웹/앱 기획','프로젝트 관리 (PM)']],
   [FIELD_GROUPS.design,['상세 페이지 디자인','웹/앱 UXUI 디자인','브랜드 디자인','PDF 디자인']],
   [FIELD_GROUPS.development,['웹/앱 개발 (F/E, B/E)']],
