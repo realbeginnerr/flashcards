@@ -102,7 +102,7 @@ function categoryCard(category){
  return `<li><button type="button" class="ai-task-card ai-task-link" data-action="start" data-category="${e(category)}"><span class="ai-task-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${CATEGORY_ICONS[category]}"/></svg></span><span class="ai-task-title">${e(HOME_CATEGORY_LABELS[category])}</span><span class="ai-task-description category-count">${categoryProgress(category)}<span>개</span></span><span class="ai-task-open">${finished?'처음부터 다시 학습':'학습하기'}</span></button></li>`;
 }
 // The category screen. Shown on #/study as the 암기장 main screen; home keeps a hidden copy.
-const STUDY_HEADING='<h2 id="start-title"><span aria-hidden="true">👩🏻 </span>지금 <strong>내 뇌</strong>에 필요한 지식은 뭘까?</h2><p class="muted">내 AI를 잘 쓰기 위해서 내가 알고 있어야 하는 단어, 개념들</p>';
+const STUDY_HEADING='<h2 id="start-title"><span aria-hidden="true">👩🏻 </span>지금 <strong>내게</strong> 필요한 지식은 뭘까?</h2><p class="muted">내 AI를 잘 쓰기 위해서 내가 알고 있어야 하는 단어, 개념들</p>';
 // 암기장 uses the same group names and order as the home cards. Groups without a category are not shown.
 const CATEGORY_GROUPS=[[FIELD_GROUPS.design,['UX/UI 디자인','피그마','디자인 시스템']],[FIELD_GROUPS.development,['AI 툴','개발']],[FIELD_GROUPS.marketing,['마케팅']]];
 const categoryGroupsMarkup=(gridMarkup)=>CATEGORY_GROUPS.map(([name,categories])=>`<h3 class="ai-group-title">${name}</h3>${gridMarkup(categories,name)}`).join('');
