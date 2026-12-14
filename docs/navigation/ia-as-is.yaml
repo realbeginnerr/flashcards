@@ -1,0 +1,56 @@
+schema_version: 1
+title: Jarvis의 포도알 / 현재 배포 구조 (As-Is)
+version: '1.0'
+snapshot_date: '2026-12-14'
+perspective: as-is
+scope: 배포 중인 origin/main(801f0c4) 코드 분석. 로그인·관리자 화면은 실제로 열어 보지 않음.
+navigation:
+  primary: [goal, home, study, trial, brag]
+  utility: [search, login]
+cross_links:
+  - { from: goal, to: guide-uxui, purpose: 포도알을 눌러 해당 Step 열기 }
+  - { from: goal, to: guide-detail, purpose: 포도알을 눌러 해당 Step 열기 }
+  - { from: goal, to: guide-threads, purpose: 포도알을 눌러 해당 Step 열기 }
+  - { from: guide-threads, to: term, purpose: 글 속 단어 링크 (새 창) }
+  - { from: guide-threads, to: page-study, purpose: 이 페이지에 나오는 단어 학습하기 }
+  - { from: guide-detail, to: page-study, purpose: 이 페이지에 나오는 단어 학습하기 }
+  - { from: guide-uxui, to: page-study, purpose: 이 페이지에 나오는 단어 학습하기 }
+  - { from: search, to: term, purpose: 검색 결과 (새 창) }
+  - { from: login, to: admin, purpose: 관리자 계정이면 단어 관리로 이동 }
+nodes:
+  - { id: site, name: Jarvis의 포도알, parent: null, order: 1, type: category, status: implemented }
+
+  - { id: home, name: 내 AI (첫 화면), parent: site, order: 2, type: page, path: '#/', access: public, status: implemented, description: 업무별 가이드 카드. 로고를 눌러도 여기로 옴 }
+  - { id: home-cards, name: 업무 카드 6개 분야, parent: home, order: 1, type: section, status: implemented, description: 열리는 가이드 카드는 3개. 나머지 카드는 비활성 }
+  - { id: home-request, name: 다른 메모리칩 요청 (인스타그램 DM), parent: home, order: 2, type: section, status: implemented, description: 외부 링크 }
+  - { id: guide-threads, name: Threads 마케팅 가이드 (Step 1~7), parent: home, order: 3, type: page, path: /thread-marketer.html, access: public, status: implemented }
+  - { id: guide-detail, name: 상세 페이지 디자인 가이드 (Step 1~7), parent: home, order: 4, type: page, path: /detail-page-designer.html, access: public, status: implemented }
+  - { id: guide-uxui, name: 웹·앱 UXUI 디자인 가이드 (Step 1~10), parent: home, order: 5, type: page, path: /uxui-designer.html, access: public, status: implemented }
+
+  - { id: goal, name: 목표, parent: site, order: 1, type: page, path: '#/goal', access: public, status: implemented, description: 목표별 포도다발. 기록은 지금 쓰는 브라우저에만 저장 }
+  - { id: goal-pick, name: 목표 고르기 (만들어 둔 6개), parent: goal, order: 1, type: section, status: implemented }
+  - { id: goal-custom, name: 직접 만들기·목표 고치기, parent: goal, order: 2, type: section, status: implemented }
+  - { id: goal-bunch, name: 내 포도다발 (포도알 보기·붙이기), parent: goal, order: 3, type: section, status: implemented }
+
+  - { id: study, name: 암기장, parent: site, order: 3, type: page, path: '#/study', access: public, status: implemented, description: 분야를 고르거나 틀린 단어를 복습 }
+  - { id: study-category, name: 분야 선택 (단어 있는 5개·준비 중 1개), parent: study, order: 1, type: section, status: implemented }
+  - { id: study-card, name: '단어 카드 학습 (앞·뒤, 알아요·몰라요)', parent: study, order: 2, type: section, status: implemented, description: 주소 없이 화면만 바뀜 }
+  - { id: study-result, name: 학습 결과, parent: study, order: 3, type: section, status: implemented, description: 틀린 단어 복습·다음 10장·처음부터 }
+  - { id: page-study, name: 가이드 속 단어 학습, parent: study, order: 4, type: page, path: '#/study/terms/:ids', access: public, status: implemented, description: 가이드 페이지에서만 들어옴 }
+
+  - { id: trial, name: 시행착오 (준비 중), parent: site, order: 4, type: page, path: '#/trial-and-error', access: public, status: implemented, description: 제목과 준비 중 문구만 있음 }
+  - { id: brag, name: 포도알 자랑 (준비 중), parent: site, order: 5, type: page, path: '#/grape-brag', access: public, status: implemented, description: 제목과 준비 중 문구만 있음 }
+
+  - { id: search, name: 단어 검색 (상단 돋보기), parent: site, order: 6, type: drawer, access: public, status: implemented, description: 모든 화면 상단에서 열림 }
+  - { id: term, name: 단어 뜻 상세, parent: site, order: 7, type: page, path: '#/term/:id', access: public, status: implemented, description: 검색 결과·가이드 링크에서 진입 }
+
+  - { id: login, name: 로그인·내 계정, parent: site, order: 8, type: page, path: '#/login', access: public, status: implemented, description: 로그아웃 상태면 로그인 화면, 로그인 상태면 내 계정 }
+  - { id: login-form, name: 로그인 (이메일·Google), parent: login, order: 1, type: section, access: public, status: implemented, description: 관리자가 등록한 이메일만. 비밀번호 설정 메일 포함 }
+  - { id: account, name: 내 계정 (학습 기록·비밀번호 변경), parent: login, order: 2, type: section, access: member, status: implemented }
+  - { id: account-delete, name: 계정 삭제 요청, parent: login, order: 3, type: section, access: member, status: implemented, description: 확인 화면과 요청 완료 화면 }
+
+  - { id: admin, name: 단어 관리 (운영자), parent: site, order: 9, type: page, path: '#/admin', access: admin, status: implemented, description: 메뉴에 없음. 관리자가 로그인하면 이동 }
+  - { id: admin-list, name: 단어 목록·검색, parent: admin, order: 1, type: section, access: admin, status: implemented }
+  - { id: admin-editor, name: 단어 추가·수정·삭제, parent: admin, order: 2, type: section, access: admin, status: implemented }
+
+  - { id: footer-contact, name: 하단 단어제안·제휴 (인스타그램), parent: site, order: 10, type: section, access: public, status: implemented, description: 외부 링크 }
