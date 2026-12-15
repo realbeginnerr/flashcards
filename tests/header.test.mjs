@@ -74,7 +74,7 @@ test('home and detail pages share the same navigation markup, destinations and d
    const left=a.win.getComputedStyle(a.doc.querySelector(selector)),right=b.win.getComputedStyle(b.doc.querySelector(selector));
    for(const property of ['height','position','top','background-color','color','font-family','font-size','padding-left','padding-right','flex-wrap'])assert.equal(left.getPropertyValue(property),right.getPropertyValue(property),`${selector}: ${property}`);
   }
-  assert.equal(a.win.getComputedStyle(nav(a)).height,'80px');
+  assert.equal(a.win.getComputedStyle(nav(a)).height,'48px');
   assert.equal(a.win.getComputedStyle(nav(a)).position,'sticky');
   assert.deepEqual([...nav(a).querySelectorAll('a')].map(link=>link.href),[...nav(b).querySelectorAll('a')].map(link=>link.href));
   assert.equal(a.loads(),0);assert.equal(b.loads(),0);
@@ -86,7 +86,7 @@ test('navigation stays identical at mobile widths, with the menu on its own row'
   try{
    for(const ui of [a,b]){
     const computed=selector=>ui.win.getComputedStyle(ui.doc.querySelector(selector));
-    assert.equal(computed('.site-header').height,'104px');
+    assert.equal(computed('.site-header').height,'96px');
     assert.equal(computed('.site-header').flexWrap,'wrap');
     assert.equal(computed('.header-actions').flexWrap,'nowrap');
     assert.equal(computed('.header-search-toggle').display,'grid');

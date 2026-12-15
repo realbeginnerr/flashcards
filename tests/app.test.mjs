@@ -11,7 +11,7 @@ const source=await readFile(new URL('../src/app.js',import.meta.url),'utf8');
 const styles=await readFile(new URL('../src/style.css',import.meta.url),'utf8');
 const terms=core.normalizeCatalog(JSON.parse(await readFile(new URL('../public/terms.json',import.meta.url),'utf8')));
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-async function setup({cards=terms,state,hash='',motion=false,mobile=false,authenticated=true,cloudState,prioritized=false,manualClock=false,preloadStudy=true,catalogLoader}={}){
+async function setup({cards=terms,state,hash='#/',motion=false,mobile=false,authenticated=true,cloudState,prioritized=false,manualClock=false,preloadStudy=true,catalogLoader}={}){
  const win=new Window({url:'http://localhost:5174/'+hash,settings:{disableCSSFileLoading:true,disableJavaScriptFileLoading:true}});
  const animations=[];
  win.matchMedia=query=>({matches:query.includes('max-width')?mobile:!motion});
@@ -31,7 +31,7 @@ async function setup({cards=terms,state,hash='',motion=false,mobile=false,authen
   ? (items,currentState,currentScope)=>core.nextBatch(items,currentState,currentScope,()=>0.999999)
   : (items,currentState,currentScope='전체')=>{const done=new Set(currentState.completed[currentScope]||[]);return core.eligible(items,currentScope).filter(card=>!done.has(card.id)).slice(0,10);};
  const calls={catalog:0,user:0,state:0};
- win.__tracked=[];win.__replayRoutes=[];win.__deps={...core,mountGoalBoard,loadingMarkup,skeletonCardsMarkup,watchSlowLoad,initHeader,setHeaderAccount,initAnalytics:()=>Promise.resolve(null),track:(name,properties)=>win.__tracked.push([name,properties]),updateReplayForRoute:hash=>win.__replayRoutes.push(hash),nextBatch:testNextBatch,e:core.escapeHtml,configured:true,loadCatalog:async()=>{calls.catalog++;return catalogLoader?catalogLoader():cards;},currentAdmin:async()=>admin,login:async()=>{admin=true;},logout:async()=>{admin=false;},currentUser:async()=>{calls.user++;return user;},userLogin:async email=>{user={uid:'approved-user',email,emailVerified:true};},requestPasswordSetup:async email=>{passwordSetupEmail=email;},userLogout:async()=>{user=null;},loadStudyState:async()=>{calls.state++;return savedCloudState;},saveStudyState:async value=>{savedCloudState=value;},requestAccountDeletion:async()=>{deletionRequested=true;},writeTerm:async value=>{saved=value;},deleteTerm:async()=>{},seedCatalog:async()=>{}};
+ win.__replayRoutes=[];win.__deps={...core,mountGoalBoard,loadingMarkup,skeletonCardsMarkup,watchSlowLoad,initHeader,setHeaderAccount,initAnalytics:()=>Promise.resolve(null),updateReplayForRoute:hash=>win.__replayRoutes.push(hash),nextBatch:testNextBatch,e:core.escapeHtml,configured:true,loadCatalog:async()=>{calls.catalog++;return catalogLoader?catalogLoader():cards;},currentAdmin:async()=>admin,login:async()=>{admin=true;},logout:async()=>{admin=false;},currentUser:async()=>{calls.user++;return user;},userLogin:async email=>{user={uid:'approved-user',email,emailVerified:true};},requestPasswordSetup:async email=>{passwordSetupEmail=email;},userLogout:async()=>{user=null;},loadStudyState:async()=>{calls.state++;return savedCloudState;},saveStudyState:async value=>{savedCloudState=value;},requestAccountDeletion:async()=>{deletionRequested=true;},writeTerm:async value=>{saved=value;},deleteTerm:async()=>{},seedCatalog:async()=>{}};
  const body=source.replace(/^import .*;\r?\n/gm,'');
  const bindings=Object.keys(win.__deps).join(',');
  win.eval(`{ ${manualClock?'const Date=class extends window.Date {static now(){return window.__testClock.now;}};':''} const {${bindings}} = window.__deps; ${body} window.__prepareStudy=async()=>{await ensureStudyData();if(!location.hash||location.hash==='#/')home();}; }`);
@@ -64,7 +64,7 @@ test('cold home never requests terminology, authentication or study records',asy
  }finally{ui.close();}
 });
 
-test('암기장 loads once, shows the category screen and restores saved progress',async()=>{
+test('단어장 loads once, shows the category screen and restores saved progress',async()=>{
  let resolve;
  const pending=new Promise(done=>{resolve=done;});
  const saved=core.rate(core.emptyState(),terms[0].id,'unknown');
@@ -76,11 +76,11 @@ test('암기장 loads once, shows the category screen and restores saved progres
   resolve(terms);await wait(5);
   const field=ui.doc.querySelector('.wordbook .study-field-section[aria-labelledby="start-title"]');
   assert.ok(field);assert.equal(field.hidden,false);
-  assert.equal(ui.doc.querySelector('main h1').textContent,'암기장');
+  assert.equal(ui.doc.querySelector('main h1').textContent,'단어장');
   assert.equal(field.querySelectorAll('[data-action="start"]').length,5);
   assert.match(field.querySelector('[data-action="review"] .count').textContent,/^1$/);
-  assert.equal(ui.doc.querySelector('.header-menu-link[aria-current="page"]').textContent,'암기장');
-  assert.equal(ui.doc.title,'암기장');
+  assert.equal(ui.doc.querySelector('.header-menu-link[aria-current="page"]').textContent,'단어장');
+  assert.equal(ui.doc.title,'단어장');
   ui.click('start');
   assert.ok(ui.doc.querySelector('.flashcard'));
   assert.equal(ui.calls.state,1);
@@ -92,7 +92,7 @@ test('암기장 loads once, shows the category screen and restores saved progres
  }finally{ui.close();}
 });
 
-test('a slow 암기장 load says so after 8 seconds and offers a reload after 20',async()=>{
+test('a slow 단어장 load says so after 8 seconds and offers a reload after 20',async()=>{
  const ui=await setup({preloadStudy:false,catalogLoader:()=>new Promise(()=>{})});try{
   const timers=new Map(),realTimeout=ui.win.setTimeout.bind(ui.win);
   ui.win.setTimeout=(run,delay,...rest)=>delay>=8000?timers.set(delay,run):realTimeout(run,delay,...rest);
@@ -106,7 +106,7 @@ test('a slow 암기장 load says so after 8 seconds and offers a reload after 20
  }finally{ui.close();}
 });
 
-test('a failed request on 암기장 can be retried',async()=>{
+test('a failed request on 단어장 can be retried',async()=>{
  let fail=true;
  const ui=await setup({hash:'#/study',preloadStudy:false,catalogLoader:()=>{if(fail)throw new Error('Offline');return terms;}});try{
   await wait(5);
@@ -137,7 +137,7 @@ test('search lazily requests only the catalog and leaving during study loading n
   other.doc.querySelector('.brand').click();
   finish(terms);await wait(5);
   assert.equal(other.doc.querySelector('.flashcard'),null);
-  assert.ok(other.doc.querySelector('.ai-task-link'));
+  assert.ok(other.doc.querySelector('.grape-bunch'));
  }finally{other.close();}
 });
 
@@ -366,13 +366,13 @@ test('header shows only the logo name without a side tagline',async()=>{
   assert.equal(ui.doc.querySelector('.header-login').getAttribute('aria-label'),'내 계정');
   assert.equal(ui.doc.querySelector('.header-login').getAttribute('href'),'#/login');
   assert.equal(ui.doc.querySelector('.header-admin'),null);
-  assert.deepEqual([...ui.doc.querySelectorAll('.header-menu-link')].map(link=>[link.textContent,link.getAttribute('href')]).flat(),['목표','#/goal','내 AI','#/','암기장','#/study','시행착오','#/trial-and-error','포도알 자랑','#/grape-brag']);
-  assert.equal(ui.doc.querySelector('.header-menu-link[aria-current="page"]').textContent,'내 AI');
-  assert.equal(ui.doc.title,'내 AI');
+  assert.deepEqual([...ui.doc.querySelectorAll('.header-menu-link')].map(link=>[link.textContent,link.getAttribute('href')]).flat(),['목표','#/goal','가이드','#/','단어장','#/study']);
+  assert.equal(ui.doc.querySelector('.header-menu-link[aria-current="page"]').textContent,'가이드');
+  assert.equal(ui.doc.title,'가이드');
  }finally{ui.close();}
 });
 test('the browser tab title is the same as the menu name',async()=>{
- for(const [hash,name] of [['#/goal','목표'],['#/grape-brag','포도알 자랑'],['#/trial-and-error','시행착오']]){
+ for(const [hash,name] of [['#/goal','목표'],['#/study','단어장']]){
   const ui=await setup({hash});try{
    assert.equal(ui.doc.title,name);
    assert.equal(ui.doc.querySelector('.header-menu-link[aria-current="page"]').textContent,name);
@@ -619,17 +619,24 @@ test('logo returns home after completing ten cards even when URL is already home
   assert.equal(ui.cloudState().completed['전체'].length,10);
  }finally{ui.close();}
 });
-test('logo navigates home even when default link navigation is intercepted',async()=>{
- for(const selector of ['.brand'])for(const hash of ['', '#/']){
-  const ui=await setup({hash});try{
-   ui.click('start');ui.click('flip');
-   const link=ui.doc.querySelector(selector);
-   link.addEventListener('click',event=>event.preventDefault());
-    link.querySelector('.brand-mark').click();await wait(35);
-   assert.ok(ui.doc.querySelector('.start-panel'),`${selector} with ${hash||'empty hash'}`);
-   assert.equal(ui.doc.querySelector('.flashcard'),null);
-  }finally{ui.close();}
- }
+test('an address without a route opens 목표, the first screen',async()=>{
+ const ui=await setup({hash:''});try{
+  assert.equal(ui.win.location.hash,'#/goal');
+  assert.equal(ui.doc.title,'목표');
+  assert.ok(ui.doc.querySelector('.grape-bunch'));
+ }finally{ui.close();}
+});
+
+test('logo navigates to the first screen even when default link navigation is intercepted',async()=>{
+ const ui=await setup();try{
+  ui.click('start');ui.click('flip');
+  const link=ui.doc.querySelector('.brand');
+  link.addEventListener('click',event=>event.preventDefault());
+  link.querySelector('.brand-mark').click();await wait(35);
+  assert.equal(ui.win.location.hash,'#/goal');
+  assert.ok(ui.doc.querySelector('.grape-bunch'));
+  assert.equal(ui.doc.querySelector('.flashcard'),null);
+ }finally{ui.close();}
 });
 test('header navigation works with absolute same-site URLs',async()=>{
  const ui=await setup({hash:'#/'});try{
@@ -657,11 +664,11 @@ test('review button has left-aligned copy, count, and a trailing arrow',async()=
 });
 
 
-test('home has no separate study button because 암기장 is in the navigation',async()=>{
+test('home has no separate study button because 단어장 is in the navigation',async()=>{
  const ui=await setup();try{
   assert.equal(ui.doc.querySelector('.home-study-entry'),null);
   assert.equal(ui.doc.querySelector('main a[href="#/study"]'),null);
-  assert.equal(ui.doc.querySelector('.header-menu-link[href="#/study"]').textContent,'암기장');
+  assert.equal(ui.doc.querySelector('.header-menu-link[href="#/study"]').textContent,'단어장');
  }finally{ui.close();}
 });
 
@@ -669,7 +676,7 @@ test('AI guide lists eleven guides followed by an active Instagram request card'
  const ui=await setup();try{
   const section=ui.doc.querySelector('.study-field-section');
   assert.deepEqual([...section.querySelectorAll('.ai-group-title')].map(node=>node.textContent),['비즈니스 분야','기획, 관리 분야','디자인, 브랜딩 분야','개발, 기술 분야','마케팅 분야','기타 분야']);
-  const expected=['사업 전략 (CEO)','상세 페이지 기획','웹/앱 기획','프로젝트 관리 (PM)','상세 페이지 디자인','웹/앱 UXUI 디자인','브랜드 디자인','PDF 디자인','이미지 제작','영상 제작','웹/앱 개발 (F/E, B/E)','Threads 마케팅','Instagram 마케팅','Youtube 마케팅','브런치스토리 마케팅','링크드인 마케팅','이메일 마케팅','식단 관리','운동 관리','다른 메모리칩이 필요하다면?'];
+  const expected=['사업 전략 (CEO)','상세 페이지 기획','웹/앱 기획','프로젝트 관리 (PM)','상세 페이지 디자인','웹/앱 UXUI 디자인','브랜드 디자인','PDF 디자인','이미지 제작','영상 제작','웹/앱 개발 (F/E, B/E)','Threads 마케팅','Instagram 마케팅','Youtube 마케팅','브런치스토리 마케팅','링크드인 마케팅','이메일 마케팅','식단 관리','운동 관리','다른 가이드가 필요하다면?'];
   assert.deepEqual([...section.querySelectorAll('.ai-task-grid li h4')].map(node=>node.textContent),expected);
   const links=[...section.querySelectorAll('.ai-task-grid .ai-task-link:not(.ai-request-card)')];
   assert.deepEqual(links.map(node=>node.getAttribute('href')),['./detail-page-designer.html','./uxui-designer.html','./thread-marketer.html']);
@@ -765,10 +772,9 @@ test('step page study link opens only that page’s terms, in the given order',a
  }finally{ui.close();}
 });
 
-test('home sends exactly one Viewed Home Page event and admin/login screens tell replay to stop',async()=>{
+test('admin and login screens tell replay to stop',async()=>{
  const ui=await setup({preloadStudy:false});
  try{
-  assert.equal(JSON.stringify(ui.win.__tracked),JSON.stringify([['Viewed Home Page',{prompt_version:'BA400.4'}]]));
   ui.win.location.hash='#/login';
   await new Promise(resolve=>setTimeout(resolve,20));
   assert.equal(ui.win.__replayRoutes.at(-1),'#/login');

@@ -1,0 +1,58 @@
+flowchart TD
+  %% Generated from YAML; hierarchy only, not a user flow.
+  classDef depth0 fill:#E2E8F0,stroke:#475569,color:#0F172A;
+  classDef depth1 fill:#DBEAFE,stroke:#475569,color:#0F172A;
+  classDef depth2 fill:#DCFCE7,stroke:#475569,color:#0F172A;
+  ia_site["Jarvis의 포도알 | site | category | implemented"]:::depth0
+  ia_goal["목표 (첫 화면) | goal | page | implemented | #/goal"]:::depth1
+  ia_goal_bunch["내 1순위 목표 (포도송이 카드) | goal-bunch | section | implemented"]:::depth2
+  ia_goal_grapes["포도알 자세히 보기 | goal-grapes | modal | implemented"]:::depth2
+  ia_goal_custom["직접 만들기·포도알 고르기 | goal-custom | modal | implemented"]:::depth2
+  ia_goal_team["우리 팀원들의 포도 | goal-team | section | planned"]:::depth2
+  ia_home["가이드 | home | page | implemented | #/"]:::depth1
+  ia_home_cards["업무 카드 분야 | home-cards | section | implemented"]:::depth2
+  ia_home_request["다른 가이드 요청 (인스타그램 DM) | home-request | section | implemented"]:::depth2
+  ia_guide_threads["Threads 마케팅 가이드 | guide-threads | page | implemented | /thread-marketer.html"]:::depth2
+  ia_guide_detail["상세 페이지 디자인 가이드 | guide-detail | page | implemented | /detail-page-designer.html"]:::depth2
+  ia_guide_uxui["웹·앱 UXUI 디자인 가이드 | guide-uxui | page | implemented | /uxui-designer.html"]:::depth2
+  ia_study["단어장 | study | page | implemented | #/study"]:::depth1
+  ia_study_category["분야 선택 | study-category | section | implemented"]:::depth2
+  ia_study_card["단어 카드 학습 | study-card | section | implemented"]:::depth2
+  ia_study_result["학습 결과 | study-result | section | implemented"]:::depth2
+  ia_page_study["가이드 속 단어 학습 | page-study | page | implemented | #/study/terms/:ids"]:::depth2
+  ia_search["단어 검색 (상단 돋보기) | search | drawer | implemented"]:::depth1
+  ia_term["단어 뜻 상세 | term | page | implemented | #/term/:id"]:::depth1
+  ia_login["로그인·내 계정 | login | page | implemented | #/login"]:::depth1
+  ia_login_form["로그인 | login-form | section | implemented"]:::depth2
+  ia_account["내 계정 | account | section | implemented"]:::depth2
+  ia_account_delete["계정 삭제 요청 | account-delete | section | implemented"]:::depth2
+  ia_admin["단어 관리 (운영자) | admin | page | implemented | #/admin"]:::depth1
+  ia_admin_list["단어 목록·검색 | admin-list | section | implemented"]:::depth2
+  ia_admin_editor["단어 추가·수정·삭제 | admin-editor | section | implemented"]:::depth2
+  ia_footer_contact["하단 단어제안·제휴 (인스타그램) | footer-contact | section | implemented"]:::depth1
+  ia_site --- ia_goal
+  ia_goal --- ia_goal_bunch
+  ia_goal --- ia_goal_grapes
+  ia_goal --- ia_goal_custom
+  ia_goal --- ia_goal_team
+  ia_site --- ia_home
+  ia_home --- ia_home_cards
+  ia_home --- ia_home_request
+  ia_home --- ia_guide_threads
+  ia_home --- ia_guide_detail
+  ia_home --- ia_guide_uxui
+  ia_site --- ia_study
+  ia_study --- ia_study_category
+  ia_study --- ia_study_card
+  ia_study --- ia_study_result
+  ia_study --- ia_page_study
+  ia_site --- ia_search
+  ia_site --- ia_term
+  ia_site --- ia_login
+  ia_login --- ia_login_form
+  ia_login --- ia_account
+  ia_login --- ia_account_delete
+  ia_site --- ia_admin
+  ia_admin --- ia_admin_list
+  ia_admin --- ia_admin_editor
+  ia_site --- ia_footer_contact

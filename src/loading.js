@@ -2,7 +2,7 @@
 // skeletonCardsMarkup: a card or list screen is loading. loadingMarkup: any other wait.
 // Skeleton cards have the same box as the guide cards, so the screen does not jump when data arrives.
 export function skeletonCardsMarkup(count){
- const card='<li><div class="ai-task-card skeleton-card"><span class="skeleton skeleton-icon"></span><span class="skeleton skeleton-title"></span><span class="skeleton skeleton-line"></span></div></li>';
+ const card='<li><div class="card ai-task-card skeleton-card"><span class="skeleton skeleton-icon"></span><span class="skeleton skeleton-title"></span><span class="skeleton skeleton-line"></span></div></li>';
  return `<ul class="ai-task-grid skeleton-grid" aria-hidden="true">${card.repeat(count)}</ul>`;
 }
 // Elapsed time, not a predicted time, decides when to say more. Returns a function that stops watching.

@@ -21,6 +21,10 @@
 /* project exceptions: glossary links stay blue to differ from other links; key sentences use a yellow highlighter */
 --link-term:#1a5fd0;--link-term-hover:#0f4aa8;--highlight:#fbe7a1;
 
+/* ---------- color: component tokens (one component only; do not reuse elsewhere) ---------- */
+/* grape bunch area: a pale purple that goes with the grapes */
+--grape-cluster-background:#f9f6ff;
+
 /* ---------- shape ---------- */
 /* corners: sm tags and inline code, md inputs and boxes, xl cards and panels, full pills */
 --radius-none:0px;--radius-xs:2px;--radius-sm:4px;--radius-md:8px;--radius-lg:12px;--radius-xl:16px;--radius-full:999px;
@@ -29,23 +33,26 @@
 
 /* ---------- controls ---------- */
 /* buttons: height and corner grow together */
---control-height-sm:36px;--control-height-md:44px;--control-height-lg:50px;
+--control-height-sm:32px;--control-height-md:40px;--control-height-lg:48px;--control-height-xl:64px;
 --radius-button-sm:4px;--radius-button-md:6px;--radius-button-lg:8px;
 --icon-sm:16px;--icon-md:20px;--icon-lg:24px;
 
 /* ---------- typography ---------- */
 /* To change the body font, edit --font-body only. */
---font-body:'IBM Plex Sans',Pretendard,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+--font-body:Pretendard,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
 --font-heading:var(--font-body);
---font-code:'IBM Plex Mono',ui-monospace,SFMono-Regular,Consolas,monospace;
---weight-light:300;--weight-regular:400;--weight-medium:500;--weight-semibold:600;--weight-bold:700;
+--font-code:ui-monospace,SFMono-Regular,Consolas,monospace;
+--weight-light:300;--weight-regular:400;--weight-semibold:600;
 /* line height for running text and titles */
 --leading-none:1;--leading-tight:1.35;--leading-snug:1.5;--leading-normal:1.7;--leading-relaxed:1.9;
---type-label-size:12px;--type-label-line:16px;--type-label-track:.32px;
---type-body-compact-size:14px;--type-body-compact-line:18px;--type-body-compact-track:.16px;
---type-body-size:14px;--type-body-line:20px;--type-body-track:.16px;
+/* Text is 16px or larger. --type-small is only for the agreed exceptions: code blocks, tables on a phone, the narrow goal picker. */
+--type-small-size:14px;--type-small-line:20px;
+--type-tag-size:12px;--type-tag-line:16px;--type-tag-track:.32px;
+--type-label-size:16px;--type-label-line:24px;--type-label-track:.32px;
+--type-body-compact-size:16px;--type-body-compact-line:22px;--type-body-compact-track:.16px;
+--type-body-size:16px;--type-body-line:24px;--type-body-track:.16px;
 --type-body-expressive-size:16px;--type-body-expressive-line:24px;--type-body-expressive-track:0px;
---type-heading-compact-size:14px;--type-heading-compact-line:18px;--type-heading-compact-track:.16px;
+--type-heading-compact-size:16px;--type-heading-compact-line:22px;--type-heading-compact-track:.16px;
 --type-heading-02-size:18px;--type-heading-02-line:24px;--type-heading-02-track:0px;
 --type-heading-03-size:20px;--type-heading-03-line:28px;--type-heading-03-track:0px;
 --type-heading-04-size:28px;--type-heading-04-line:36px;--type-heading-04-track:0px;
@@ -53,11 +60,11 @@
 --type-heading-06-size:42px;--type-heading-06-line:50px;--type-heading-06-track:0px;
 
 /* ---------- spacing and layout ---------- */
---space-01:2px;--space-02:4px;--space-03:8px;--space-04:12px;--space-05:16px;--space-06:20px;--space-07:24px;--space-08:28px;--space-09:32px;--space-10:40px;--space-11:48px;--space-12:64px;--space-13:80px;--space-14:96px;--space-15:120px;
+--space-01:2px;--space-02:4px;--space-03:8px;--space-04:12px;--space-05:16px;--space-06:24px;--space-07:32px;--space-08:40px;--space-09:48px;--space-10:64px;--space-11:80px;--space-12:96px;--space-13:160px;
 /* Media query breakpoints cannot be variables and stay in the stylesheets. */
 --width-content:1200px;--width-reading:760px;--width-narrow:640px;
---header-height:80px;--header-height-mobile:104px;
---card-padding:var(--space-07);--card-gap:var(--space-06);
+--header-height:48px;--header-height-mobile:96px;
+--card-padding:var(--space-06);--card-gap:var(--space-06);
 --chapter-space:156px;--chapter-space-mobile:114px;
 
 /* ---------- elevation, focus, motion, layers ---------- */
@@ -65,7 +72,7 @@
 --shadow-md:0 6px 24px color-mix(in srgb,var(--interactive) 6%,transparent);
 --shadow-lg:0 12px 40px color-mix(in srgb,var(--text-primary) 12%,transparent);
 --focus-ring:3px solid var(--focus);
---duration-fast:.15s;--duration-base:.18s;--duration-slow:.28s;
+--duration-fast:.15s;--duration-base:.15s;--duration-slow:.24s;
 --ease-standard:cubic-bezier(.2,.8,.2,1);
 --spinner-size:32px;--duration-spin:.8s;--duration-loading-delay:.2s;--duration-skeleton:.9s;
 --z-popover:20;--z-reading-bar:29;--z-header:30;--z-sheet:40;--z-toast:50

@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {initAnalytics,updateReplayForRoute,track,isPrivateRoute,resetAnalyticsForTest} from '../src/analytics.js';
+import {initAnalytics,updateReplayForRoute,isPrivateRoute,resetAnalyticsForTest} from '../src/analytics.js';
 
 function fakeSdk(){
  const calls=[];
  const replay={stop:()=>calls.push('stop'),start:()=>calls.push('start')};
- return {calls,sdk:{initAll:async(...args)=>{calls.push(['initAll',...args]);},sessionReplay:()=>replay,track:(...args)=>calls.push(['track',...args])}};
+ return {calls,sdk:{initAll:async(...args)=>{calls.push(['initAll',...args]);},sessionReplay:()=>replay}};
 }
 const windowAt=hash=>({document:{},location:{hash}});
 
@@ -19,9 +19,6 @@ test('initializes Amplitude once with the exact unified options',async()=>{
  assert.equal(loads,1);
  assert.deepEqual(calls[0],['initAll','d19602a487de4a067a2bd398c09763c4',{analytics:{autocapture:true},sessionReplay:{sampleRate:1}}]);
  assert.equal(calls[1],'start');
- track('Viewed Home Page',{prompt_version:'BA400.4'});
- await first;await Promise.resolve();
- assert.deepEqual(calls.at(-1),['track','Viewed Home Page',{prompt_version:'BA400.4'}]);
 });
 
 test('session replay stops on admin and login screens and resumes elsewhere',async()=>{
@@ -43,6 +40,5 @@ test('a blocked CDN disables analytics without throwing',async()=>{
  const warn=console.warn;console.warn=()=>{};
  try{
   assert.equal(await initAnalytics({window:windowAt('#/'),load:async()=>{throw new Error('blocked');}}),null);
-  track('Viewed Home Page',{});
  }finally{console.warn=warn;resetAnalyticsForTest();}
 });

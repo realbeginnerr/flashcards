@@ -40,9 +40,6 @@ export function updateReplayForRoute(hash){
  ready?.then(amplitude=>{if(amplitude)syncReplayToRoute(hash,amplitude);});
 }
 
-export function track(name,properties){
- (ready??initAnalytics()).then(amplitude=>amplitude?.track(name,properties));
-}
 
 // Test hook: forget the loaded SDK.
 export function resetAnalyticsForTest(){ready=null;}

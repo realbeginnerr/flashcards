@@ -1,0 +1,54 @@
+schema_version: 1
+title: Jarvis의 포도알 / 개선안 (To-Be)
+version: '1.0'
+snapshot_date: '2026-12-14'
+perspective: to-be
+scope: 2026-12-14(월) 대표님이 정한 메뉴 3개 구조. 작업본(goal-portfolio)에 반영했고 배포 전이다. 팀 기능은 예시 화면만 있다.
+navigation:
+  primary: [goal, home, study]
+  utility: [search, login]
+cross_links:
+  - { from: goal, to: guide-uxui, purpose: 포도알을 눌러 해당 Step 열기 }
+  - { from: goal, to: guide-detail, purpose: 포도알을 눌러 해당 Step 열기 }
+  - { from: goal, to: guide-threads, purpose: 포도알을 눌러 해당 Step 열기 }
+  - { from: guide-threads, to: term, purpose: 글 속 단어 링크 (새 창) }
+  - { from: guide-threads, to: page-study, purpose: 이 페이지에 나오는 단어 학습하기 }
+  - { from: guide-detail, to: page-study, purpose: 이 페이지에 나오는 단어 학습하기 }
+  - { from: guide-uxui, to: page-study, purpose: 이 페이지에 나오는 단어 학습하기 }
+  - { from: search, to: term, purpose: 검색 결과 (새 창) }
+  - { from: login, to: admin, purpose: 관리자 계정이면 단어 관리로 이동 }
+nodes:
+  - { id: site, name: Jarvis의 포도알, parent: null, order: 1, type: category, status: implemented }
+
+  - { id: goal, name: 목표 (첫 화면), parent: site, order: 1, type: page, path: '#/goal', access: public, status: implemented }
+  - { id: goal-bunch, name: 내 1순위 목표 (포도송이 카드), parent: goal, order: 1, type: section, status: implemented }
+  - { id: goal-grapes, name: 포도알 자세히 보기, parent: goal, order: 2, type: modal, status: implemented }
+  - { id: goal-custom, name: 직접 만들기·포도알 고르기, parent: goal, order: 3, type: modal, status: implemented }
+  - { id: goal-team, name: 우리 팀원들의 포도, parent: goal, order: 4, type: section, status: planned, description: 실제 팀은 회원 계정이 생긴 뒤 }
+
+  - { id: home, name: 가이드, parent: site, order: 2, type: page, path: '#/', access: public, status: implemented }
+  - { id: home-cards, name: 업무 카드 분야, parent: home, order: 1, type: section, status: implemented }
+  - { id: home-request, name: 다른 가이드 요청 (인스타그램 DM), parent: home, order: 2, type: section, status: implemented }
+  - { id: guide-threads, name: Threads 마케팅 가이드, parent: home, order: 3, type: page, path: /thread-marketer.html, access: public, status: implemented }
+  - { id: guide-detail, name: 상세 페이지 디자인 가이드, parent: home, order: 4, type: page, path: /detail-page-designer.html, access: public, status: implemented }
+  - { id: guide-uxui, name: 웹·앱 UXUI 디자인 가이드, parent: home, order: 5, type: page, path: /uxui-designer.html, access: public, status: implemented }
+
+  - { id: study, name: 단어장, parent: site, order: 3, type: page, path: '#/study', access: public, status: implemented }
+  - { id: study-category, name: 분야 선택, parent: study, order: 1, type: section, status: implemented }
+  - { id: study-card, name: 단어 카드 학습, parent: study, order: 2, type: section, status: implemented }
+  - { id: study-result, name: 학습 결과, parent: study, order: 3, type: section, status: implemented }
+  - { id: page-study, name: 가이드 속 단어 학습, parent: study, order: 4, type: page, path: '#/study/terms/:ids', access: public, status: implemented }
+
+  - { id: search, name: 단어 검색 (상단 돋보기), parent: site, order: 4, type: drawer, access: public, status: implemented }
+  - { id: term, name: 단어 뜻 상세, parent: site, order: 5, type: page, path: '#/term/:id', access: public, status: implemented }
+
+  - { id: login, name: 로그인·내 계정, parent: site, order: 6, type: page, path: '#/login', access: public, status: implemented, description: 기능을 잊지 않도록 버튼 유지 }
+  - { id: login-form, name: 로그인, parent: login, order: 1, type: section, access: public, status: implemented }
+  - { id: account, name: 내 계정, parent: login, order: 2, type: section, access: member, status: implemented }
+  - { id: account-delete, name: 계정 삭제 요청, parent: login, order: 3, type: section, access: member, status: implemented }
+
+  - { id: admin, name: 단어 관리 (운영자), parent: site, order: 7, type: page, path: '#/admin', access: admin, status: implemented }
+  - { id: admin-list, name: 단어 목록·검색, parent: admin, order: 1, type: section, access: admin, status: implemented }
+  - { id: admin-editor, name: 단어 추가·수정·삭제, parent: admin, order: 2, type: section, access: admin, status: implemented }
+
+  - { id: footer-contact, name: 하단 단어제안·제휴 (인스타그램), parent: site, order: 8, type: section, access: public, status: implemented }

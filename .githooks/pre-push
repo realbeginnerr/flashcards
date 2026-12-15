@@ -1,0 +1,3 @@
+#!/bin/sh
+# Carbon check, only right before a push.
+exec node scripts/check-carbon.mjs

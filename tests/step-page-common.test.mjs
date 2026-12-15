@@ -68,7 +68,7 @@ test('every step page has one page-term study link at the end of the article, li
    assert.equal(links.length,1);
    const subtitle=article.querySelector('h1').nextElementSibling;
    assert.equal(subtitle.className,'article-subtitle');
-   assert.equal(subtitle.textContent,article.querySelector('h1').textContent+' 메모리칩 세팅하는 방법');
+   assert.equal(subtitle.textContent,article.querySelector('h1').textContent+' 가이드 세팅하는 방법');
    assert.equal(subtitle.querySelector('a'),null);
    assert.equal(subtitle.nextElementSibling.querySelector('.page-study-link'),null);
    assert.equal(article.lastElementChild.querySelector('.page-study-link'),links[0]);

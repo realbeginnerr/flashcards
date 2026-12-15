@@ -1,5 +1,6 @@
 // Grape stickers: a goal the user names = one bunch, one chosen Step = one grape.
 // Until member accounts exist the record lives only in this browser (localStorage).
+import {mountTeamSection,teamsFor} from './team.js';
 export const GRAPE_KEY='jarvis-grapes';
 
 const chip=(id,title,steps,page=false)=>({id,title,steps,page});
@@ -44,7 +45,8 @@ export function loadGrapes(storage){
  try{
   const saved=JSON.parse(storage.getItem(GRAPE_KEY)||'null');
   if(!saved)return data;
-  data.goals=saved.goals.map(goal=>({id:String(goal.id),name:String(goal.name),grapes:tidy(goal.grapes)})).filter(goal=>goal.name&&goal.grapes.length);
+  // team: the one class a card belongs to. private: not shown to that class.
+  data.goals=saved.goals.map(goal=>({id:String(goal.id),name:String(goal.name),grapes:tidy(goal.grapes),...(goal.team?{team:String(goal.team)}:{}),...(goal.private?{private:true}:{})})).filter(goal=>goal.name&&goal.grapes.length);
   data.done=tidy(saved.done);
  }catch{}
  return data;
@@ -57,12 +59,18 @@ export function saveGrapes(storage,data){
 export function setDone(data,key,on){
  return {...data,done:tidy(on?[...data.done,key]:data.done.filter(value=>value!==key))};
 }
-export function saveGoal(data,{id,name,grapes}){
+export function saveGoal(data,{id,name,grapes,team}){
  const goal={id:id||`goal-${data.goals.length+1}-${Date.now()}`,name:name.trim(),grapes:tidy(grapes)};
  if(!goal.name||!goal.grapes.length)return data;
- return {...data,goals:data.goals.some(item=>item.id===goal.id)?data.goals.map(item=>item.id===goal.id?goal:item):[...data.goals,goal]};
+ // Changing a card's goal keeps its class and whether it is private.
+ const before=data.goals.find(item=>item.id===goal.id);
+ if(before?.team||team)goal.team=before?.team||team;
+ if(before?.private)goal.private=true;
+ return{...data,goals:data.goals.some(item=>item.id===goal.id)?data.goals.map(item=>item.id===goal.id?goal:item):[...data.goals,goal]};
 }
 export const removeGoal=(data,id)=>({...data,goals:data.goals.filter(goal=>goal.id!==id)});
+// MVP: one card per class. An older record with more keeps them stored and shows the first.
+export const teamGoal=(data,team)=>data.goals.find(goal=>goal.team===team);
 // The next grape to work on: the first one that has content and no sticker yet.
 export const nextGrape=(data,goal)=>goal.grapes.map(grapeInfo).find(info=>info.href&&!data.done.includes(info.key))||null;
 
@@ -75,68 +83,139 @@ export function bunchRows(count){
 }
 
 const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function bunchMarkup(data,goal){
- const infos=goal.grapes.map(grapeInfo),done=infos.filter(info=>data.done.includes(info.key)),next=nextGrape(data,goal),waiting=infos.filter(info=>!info.href).length;
+// Cards are shown per class: its name leads the card.
+const teamMarkup=team=>`<div class="grape-mark">${team?`<p class="grape-team">${escape(team.name)}</p>`:''}</div>`;
+// Whether the class may see the card. Public is the default; the empty card keeps the room.
+const shareMarkup=(goal,teams)=>{
+ if(!teams.length)return '';
+ if(!goal)return '<div class="grape-share"></div>';
+ return `<div class="grape-share"><label><input type="checkbox" role="switch" aria-label="팀에 공개" data-public="${goal.id}"${goal.private?'':' checked'}><span>${goal.private?'팀에 비공개':'팀에 공개'}</span></label></div>`;
+};
+// A teammate's bunch is for looking only: no links, filled grapes show the progress.
+const teamCluster=(done,total,stuck)=>{let index=0;return `<div class="grape-cluster" aria-hidden="true">${bunchRows(total).map(width=>`<span class="grape-row">${Array.from({length:width},()=>{const on=stuck?stuck[index]:index<done;return `<span class="grape${on?' is-done':''}">${++index}</span>`;}).join('')}</span>`).join('')}</div>`;};
+function bunchMarkup(data,goal,teams,removable){
+ const infos=goal.grapes.map(grapeInfo),done=infos.filter(info=>data.done.includes(info.key)),next=nextGrape(data,goal);
  let index=0;
  const rows=bunchRows(infos.length).map(width=>`<span class="grape-row">${Array.from({length:width},()=>{
-  const info=infos[index++],on=data.done.includes(info.key),label=`${index}. ${info.chip.title} Step ${info.step} ${info.title}, ${info.href?(on?'포도알 붙임':'아직'):'준비 중'}`;
-  return info.href?`<a class="grape${on?' is-done':''}" href="${info.href}" title="${escape(label)}" aria-label="${escape(label)}">${index}</a>`:`<span class="grape is-disabled" role="img" title="${escape(label)}" aria-label="${escape(label)}">${index}</span>`;
+  const info=infos[index++],on=data.done.includes(info.key),now=info.key===next?.key,label=`${index}. ${info.chip.title} Step ${info.step} ${info.title}, ${info.href?(on?'포도알 붙임':now?'지금 할 차례':'아직'):'준비 중'}`;
+  return info.href?`<a class="grape${on?' is-done':now?' is-next':''}"href="${info.href}" title="${escape(label)}" aria-label="${escape(label)}">${index}</a>`:`<span class="grape is-disabled" role="img" title="${escape(label)}" aria-label="${escape(label)}">${index}</span>`;
  }).join('')}</span>`).join('');
- const list=infos.map(info=>{
-  const on=data.done.includes(info.key),text=`${info.chip.title} · Step ${info.step}. ${info.title}`;
-  return info.href?`<li><a href="${info.href}">${escape(text)}</a><button type="button" class="grape-text-button" data-goal-action="${on?'detach':'attach'}" data-key="${info.key}" data-goal="${goal.id}">${on?'떼기':'다 했어요'}</button></li>`:`<li class="is-disabled" aria-disabled="true"><span>${escape(text)}</span><span>준비 중</span></li>`;
+ // Nothing to press on finishing: the card says so by itself once every grape is stuck.
+ const complete=done.length===infos.length;
+ const status=next?`다음: ${escape(next.chip.title)} Step ${next.step}. ${escape(next.title)}`:complete?'🎉 다 완료했어요! 포도알을 모두 채웠어요.':'지금 열 수 있는 포도알은 다 붙였어요.';
+ // The button keeps its room when there is nothing to open, so every card ends the same way.
+ const actions=next?`<a class="btn primary" href="${next.href}">${goal.grapes.indexOf(next.key)+1}번 포도알 시작하기</a>`:'';
+ return `<li class="card grape-bunch${complete?' is-complete':''}" data-bunch="${goal.id}">${teamMarkup(teams.find(item=>item.id===goal.team))}<div class="grape-bunch-head"><h3 class="grape-title">${escape(goal.name)}</h3>${goalDropdown(data,goal)}</div><div class="grape-cluster">${rows}</div><div class="grape-summary"><p class="grape-count">${done.length} / ${infos.length}</p>${complete?'<span class="grape-badge">완료</span>':''}<button type="button" class="grape-detail" data-goal-action="detail" data-goal="${goal.id}" aria-haspopup="dialog">포도알 ${infos.length}개 자세히 보기</button></div><p class="grape-next"${complete?' role="status"':''}>${status}</p><div class="grape-foot">${shareMarkup(goal,teams)}<div class="grape-actions">${actions}</div><div class="grape-manage"><button type="button" class="grape-text-button" data-goal-action="edit" data-goal="${goal.id}">포도알 고르기</button>${removable?`<button type="button" class="grape-text-button" data-goal-action="remove" data-goal="${goal.id}">포도 삭제</button>`:''}</div></div></li>`;
+}
+// Edit icon (Carbon edit): it sits beside the words ‘목표 변경’, never alone.
+const editIcon='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 26h28v2H2zM25.4 9c.8-.8.8-2 0-2.8l-3.6-3.6c-.8-.8-2-.8-2.8 0l-15 15V24h6.4l15-15zm-5-5L24 7.6l-3 3L17.4 7l3-3zM6 22v-3.6l10-10 3.6 3.6-10 10H6z"/></svg>';
+// Every grape of one goal, with where each stands.
+function detailMarkup(data,goal){
+ const next=nextGrape(data,goal);
+ const items=goal.grapes.map(grapeInfo).map((info,i)=>{
+  const text=escape(`${info.chip.title} · Step ${info.step}. ${info.title}`),state=!info.href?'준비 중':data.done.includes(info.key)?'완료 ✓':info.key===next?.key?'지금 할 차례':'아직';
+  return `<li${info.href?'':' class="is-disabled"'}><span class="grape-number">${i+1}</span>${info.href?`<a href="${info.href}">${text}</a>`:`<span>${text}</span>`}<span class="grape-state">${state}</span></li>`;
  }).join('');
- const status=next?`<p class="grape-next">다음: ${escape(next.chip.title)} Step ${next.step}. ${escape(next.title)}</p><div class="grape-actions"><a class="btn secondary" href="${next.href}">열어보기</a><button type="button" class="btn primary" data-goal-action="attach" data-key="${next.key}" data-goal="${goal.id}">다 했어요</button></div>`:`<p class="grape-next">${done.length===infos.length?'한 다발을 다 채웠어요!':'지금 열 수 있는 포도알은 다 붙였어요.'}</p>`;
- return `<li class="grape-bunch" data-bunch="${goal.id}"><div class="grape-bunch-head"><h3>${escape(goal.name)}</h3><span class="grape-count">${done.length} / ${infos.length}</span></div>${waiting?`<p class="grape-waiting">준비 중인 포도알 ${waiting}개</p>`:''}<div class="grape-cluster">${rows}</div>${status}<details class="grape-list"><summary>포도알 ${infos.length}개 보기</summary><ol>${list}</ol></details><div class="grape-manage"><button type="button" class="grape-text-button" data-goal-action="edit" data-goal="${goal.id}">포도알 고르기</button><button type="button" class="grape-text-button" data-goal-action="remove" data-goal="${goal.id}">다발 빼기</button></div></li>`;
+ return `<div class="goal-dialog-head"><h3 id="goal-dialog-title">${escape(goal.name)}</h3><button type="button" class="goal-close" data-goal-action="cancel" aria-label="닫기" title="닫기"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M24 9.4 22.6 8 16 14.6 9.4 8 8 9.4l6.6 6.6L8 22.6 9.4 24l6.6-6.6 6.6 6.6 1.4-1.4-6.6-6.6z"/></svg></button></div><ol class="grape-list">${items}</ol>`;
 }
 const cancelButton='<button type="button" class="btn secondary" data-goal-action="cancel">취소</button>';
-// Ready-made goals: one press makes the bunch, nothing to type.
-function listMarkup(data,canCancel){
- const taken=new Set(data.goals.map(goal=>goal.name));
- const options=TEMPLATES.map((template,i)=>{
-  if(taken.has(template.name))return '';
-  const open=template.grapes.filter(key=>grapeInfo(key).href).length,waiting=template.grapes.length-open;
-  return `<li><button type="button" class="ai-task-card ai-task-link goal-option" data-goal-action="template" data-template="${i}"><span class="ai-task-title">${escape(template.name)}</span><span class="ai-task-description">포도알 ${template.grapes.length}개${waiting?` (준비 중 ${waiting}개)`:''}</span><span class="ai-task-open">이 목표로 시작</span></button></li>`;
- }).join('');
- const empty=canCancel?'':`<div class="grape-cluster" aria-hidden="true">${bunchRows(10).map(width=>`<span class="grape-row">${'<span class="grape is-empty"></span>'.repeat(width)}</span>`).join('')}</div>`;
- return `<div class="goal-picker">${empty}<h3 class="ai-group-title">${canCancel?'목표 추가':'목표를 하나 골라주세요'}</h3><ul class="ai-task-grid">${options}</ul><div class="goal-picker-more"><button type="button" class="grape-text-button" data-goal-action="custom">원하는 목표가 없어요 · 직접 만들기</button>${canCancel?cancelButton:''}</div></div>`;
+// Changing a goal is an occasional task, so the title is text and this button opens the ready-made goals.
+// goal is null on a new card.
+function goalDropdown(data,goal,team){
+ const taken=new Set(data.goals.filter(item=>item!==goal).map(item=>item.name));
+ const known=goal&&TEMPLATES.some(template=>template.name===goal.name);
+ const option=(value,label,{selected=false,disabled=false}={})=>`<li role="option" tabindex="-1" data-value="${value}" aria-selected="${selected}"${disabled?' aria-disabled="true"':''}><span>${escape(label)}</span>${disabled?'<span class="dropdown-note">이미 선택했음</span>':''}</li>`;
+ const options=(goal&&!known?option('keep',goal.name,{selected:true}):'')+TEMPLATES.map((template,i)=>option(i,template.name,{selected:goal?.name===template.name,disabled:taken.has(template.name)})).join('');
+ const trigger=goal?`class="dropdown-trigger btn secondary small goal-change" aria-label="목표 변경: ${escape(goal.name)}">${editIcon}<span>목표 변경</span>`:'class="dropdown-trigger btn secondary small"><span>목표 고르기</span>';
+ return `<div class="dropdown" data-goal-select="${goal?goal.id:''}" data-team="${team?.id||''}"><button type="button" aria-haspopup="listbox" aria-expanded="false" ${trigger}</button><ul class="dropdown-menu" role="listbox" aria-label="목표 선택" hidden>${options}</ul></div>`;
 }
+const emptyCluster=(()=>{let index=0;return `<div class="grape-cluster" aria-hidden="true">${bunchRows(10).map(width=>`<span class="grape-row">${Array.from({length:width},()=>`<span class="grape is-empty">${++index}</span>`).join('')}</span>`).join('')}</div>`;})();
+// A class without a card shows one empty bunch; there is no other way to add a card.
+// It keeps the same parts as a filled card, left blank, so both line up.
+const addMarkup=(data,teams,team)=>`<li class="card grape-bunch grape-add" data-bunch="new">${teamMarkup(team)}<div class="grape-bunch-head">${goalDropdown(data,null,team)}<button type="button" class="grape-ghost" data-goal-action="custom" data-team="${team.id}">직접 만들기</button></div>${emptyCluster}<div class="grape-summary"></div><p class="grape-next"></p><div class="grape-foot">${shareMarkup(null,teams)}<div class="grape-actions"></div><div class="grape-manage"></div></div></li>`;
+// A first visit starts with this goal already chosen.
+export const DEFAULT_GOAL=TEMPLATES.find(template=>template.name.startsWith('Android'));
+const withDefault=data=>data.goals.length?data:saveGoal(data,{id:'goal-default',...DEFAULT_GOAL});
 function editorMarkup(draft){
  const groups=CHIPS.map(item=>{
   const picked=keys(item.id,1,item.steps.length).filter(key=>draft.grapes.has(key)).length;
   return `<details class="grape-pick" data-chip="${item.id}"${picked?' open':''}><summary>${escape(item.title)}${item.page?'':'<span class="grape-tag">준비 중</span>'}<span class="grape-picked">${picked} / ${item.steps.length}</span></summary>${item.steps.map((title,i)=>`<label><input type="checkbox" value="${item.id}:${i+1}"${draft.grapes.has(`${item.id}:${i+1}`)?' checked':''}> Step ${i+1}. ${escape(title)}</label>`).join('')}</details>`;
  }).join('');
- return `<form class="goal-editor" novalidate><h3 class="ai-group-title">${draft.id?'목표 고치기':'직접 만들기'}</h3><label class="goal-name">목표 이름 (비워도 돼요)<input type="text" maxlength="60" value="${escape(draft.name)}" placeholder="예: 내 모바일 앱 출시하기"></label><p class="goal-step">포도알(Step)을 골라요. 필요한 것만 남겨도 돼요.</p>${groups}<p class="goal-error" role="alert"></p><div class="grape-actions"><button type="submit" class="btn primary">${draft.id?'저장하기':'포도다발 만들기'} (<span class="goal-total">${draft.grapes.size}</span>알)</button>${cancelButton}</div></form>`;
+ return `<form class="goal-editor" novalidate><h3 class="ai-group-title" id="goal-dialog-title">${draft.id?'목표 고치기':'직접 만들기'}</h3><label class="goal-name">목표 이름 (비워도 돼요)<input type="text" maxlength="60" value="${escape(draft.name)}" placeholder="예: 내 모바일 앱 출시하기"></label><p class="goal-step">포도알(Step)을 골라요. 필요한 것만 남겨도 돼요.</p>${groups}<div class="goal-editor-foot"><p class="goal-error" role="alert"></p><div class="grape-actions"><button type="submit" class="btn primary"><span>${draft.id?'저장하기':'만들기'}(<span class="goal-total">${draft.grapes.size}</span>알)</span></button>${cancelButton}</div></div></form>`;
 }
 const emptyDraft=()=>({id:null,name:'',grapes:new Set()});
 
 // Draws the 목표 board inside root and keeps it up to date.
-export function mountGoalBoard(root,window){
+export function mountGoalBoard(root,window,{teamRoot,teams=teamsFor(window.location?.hostname)}={}){
  const storage=()=>{try{return window.localStorage;}catch{return null;}};
- let data=loadGrapes(storage()),draft=null,picking=!data.goals.length;
- const paint=()=>{
-  const bunches=data.goals.map(goal=>bunchMarkup(data,goal)).join('');
-  root.innerHTML=`<div class="panel-heading"><h2 id="menu-page-title"><span aria-hidden="true">🍇 </span>지금 <strong>내 목표</strong>는 뭘까?</h2><p class="muted">Step 하나를 끝낼 때마다 포도알을 하나씩 붙여요. 기록은 지금 쓰는 브라우저에만 저장돼요.</p></div>${bunches?`<ul class="grape-bunches">${bunches}</ul>`:''}${draft?editorMarkup(draft):picking?listMarkup(data,data.goals.length>0):'<button type="button" class="btn secondary goal-new" data-goal-action="new">+ 목표 추가</button>'}`;
+ // draft: the goal being built; detail: the goal whose grapes are listed. Either one opens a popup.
+ let data=withDefault(loadGrapes(storage())),draft=null,detail=null;
+ // A card joins a class by itself, the class the visitor was invited into (teams come oldest first):
+ // the newest class that has none of their cards yet, otherwise the newest one.
+ const joined=teams.filter(team=>team.status==='member');
+ const place=next=>{
+  if(!joined.length)return next;
+  const taken=new Set(next.goals.map(goal=>goal.team));
+  return {...next,goals:next.goals.map(goal=>{
+   if(joined.some(team=>team.id===goal.team))return goal;
+   const team=(joined.findLast(item=>!taken.has(item.id))||joined.at(-1)).id;
+   taken.add(team);return {...goal,team};
+  })};
  };
+ data=place(data);
+ const rows=Math.max(...TEMPLATES.map(template=>bunchRows(template.grapes.length).length));
+ const paintTeam=teamRoot?mountTeamSection(teamRoot,{teams,cluster:teamCluster,rows}):()=>{};
+ const paint=()=>{
+  // One card per class; without a class, one card in all.
+  const shown=joined.length?joined.map(team=>teamGoal(data,team.id)).filter(Boolean):data.goals.slice(0,1);
+  const bunches=shown.map(goal=>bunchMarkup(data,goal,joined,shown.length>1)).join('')+joined.filter(team=>!teamGoal(data,team.id)).map(team=>addMarkup(data,joined,team)).join('');
+  const teamLink=joined.length?`<p class="goal-team-link"><a href="#/goal/team">${escape((joined.find(team=>team.id===shown[0]?.team)||joined[0]).name)} 팀원 보기</a></p>`:'';
+  root.innerHTML=`<div class="panel-heading"><h2 id="menu-page-title"><span aria-hidden="true">🍇 </span>지금 <strong>내 1순위 목표</strong></h2><p class="muted">하위 목표 하나를 끝낼 때마다 포도알 스티커를 하나씩 붙여드릴게요.</p></div><ul class="grape-bunches" style="--grape-rows:${Math.max(...[10,...data.goals.map(goal=>goal.grapes.length)].map(count=>bunchRows(count).length),...TEMPLATES.map(template=>bunchRows(template.grapes.length).length))}">${bunches}</ul>${teamLink}${draft||detail?`<dialog class="goal-dialog" aria-labelledby="goal-dialog-title">${draft?editorMarkup(draft):detailMarkup(data,data.goals.find(goal=>goal.id===detail))}</dialog>`:''}`;
+  const dialog=root.querySelector('.goal-dialog');
+  if(dialog){
+   dialog.showModal?.();
+   // Escape closes it the same way the button does.
+   dialog.addEventListener('cancel',ev=>{ev.preventDefault();close();});
+   // A press on the dimmed background lands on the dialog itself.
+   dialog.addEventListener('click',ev=>{if(ev.target===dialog&&detail)close();});
+  }
+  paintTeam(team=>{
+   const goal=teamGoal(data,team);
+   if(!goal||goal.private)return goal?'private':'none';
+   const stuck=goal.grapes.map(key=>data.done.includes(key));
+   return {name:goal.name,done:stuck.filter(Boolean).length,total:stuck.length,stuck};
+  });
+ };
+ const close=()=>{
+  const back=detail?`[data-goal-action="detail"][data-goal="${detail}"]`:draft?.id?`[data-goal-action="edit"][data-goal="${draft.id}"]`:'[data-goal-action="custom"]';
+  draft=detail=null;paint();focus(back);
+ };
+ // Coming back from a step page with the browser's back button must show the new grapes.
+ window.addEventListener('pageshow',ev=>{if(ev.persisted&&root.isConnected){data=place(withDefault(loadGrapes(storage())));paint();}});
+ root.addEventListener('change',ev=>{
+  const box=ev.target.closest('[data-public]');
+  if(!box)return;
+  const id=box.dataset.public,goals=data.goals.map(goal=>{
+   if(goal.id!==id)return goal;
+   const {private:_,...rest}=goal;
+   return box.checked?rest:{...rest,private:true};
+  });
+  if(keep({...data,goals}))paint();else box.checked=!box.checked;
+  focus(`[data-public="${id}"]`);
+ });
  const focus=selector=>root.querySelector(selector)?.focus({preventScroll:true});
  const keep=next=>{
-  if(!saveGrapes(storage(),next)){window.alert('이 브라우저에 저장할 수 없어요.');return false;}
-  data=next;return true;
+  const placed=place(next);
+  if(!saveGrapes(storage(),placed)){window.alert('이 브라우저에 저장할 수 없어요.');return false;}
+  data=placed;return true;
  };
  root.addEventListener('click',ev=>{
   const control=ev.target.closest('[data-goal-action]');
   if(!control)return;
-  const {goalAction:action,goal:id,key}=control.dataset;
-  if(action==='template'){
-   if(!keep(saveGoal(data,TEMPLATES[Number(control.dataset.template)])))return;
-   picking=false;paint();
-   const bunch=root.querySelector(`[data-bunch="${data.goals.at(-1).id}"]`);
-   bunch.scrollIntoView?.({block:'nearest'});
-   return (bunch.querySelector('[data-goal-action="attach"]')||bunch.querySelector('summary')).focus({preventScroll:true});
-  }
-  if(action==='new'){picking=true;paint();return focus('.goal-option');}
-  if(action==='custom'){draft=emptyDraft();paint();return focus('.goal-name input');}
-  if(action==='cancel'){draft=null;picking=!data.goals.length;paint();return focus(picking?'.goal-option':'.goal-new');}
+  const {goalAction:action,goal:id}=control.dataset;
+  if(action==='cancel')return close();
+  if(action==='custom'){draft={...emptyDraft(),team:control.dataset.team};paint();return focus('.goal-name input');}
+  if(action==='detail'){detail=id;paint();return;}
   if(action==='edit'){
    const goal=data.goals.find(item=>item.id===id);
    draft={id,name:goal.name,grapes:new Set(goal.grapes)};
@@ -144,21 +223,66 @@ export function mountGoalBoard(root,window){
   }
   if(action==='remove'){
    const goal=data.goals.find(item=>item.id===id);
-   if(!window.confirm(`‘${goal.name}’ 다발을 뺄까요? 붙인 포도알 기록은 남아요.`))return;
-   if(keep(removeGoal(data,id))){if(!data.goals.length){draft=null;picking=true;}paint();}
-   return;
-  }
-  const opened=control.closest('.grape-list');
-  if(keep(setDone(data,key,action==='attach'))){
-   paint();
-   const bunch=root.querySelector(`[data-bunch="${id}"]`);
-   if(opened){bunch.querySelector('.grape-list').open=true;focus(`[data-bunch="${id}"] .grape-list [data-key="${key}"]`);}
-   else (bunch.querySelector('[data-goal-action="attach"]')||bunch.querySelector('summary')).focus({preventScroll:true});
+   if(!window.confirm(`‘${goal.name}’ 포도를 삭제할까요? 붙인 포도알 기록은 남아요.`))return;
+   if(keep(removeGoal(data,id))){draft=null;paint();focus('[data-goal-select=""] .dropdown-trigger');}
   }
  });
  root.addEventListener('input',ev=>{
   if(!draft)return;
   if(ev.target.matches('.goal-name input'))draft.name=ev.target.value;
+ });
+ // Picking a goal fills that card with it; the stickers already earned stay.
+ const pickGoal=(id,value,team)=>{
+  const template=TEMPLATES[Number(value)],goal=data.goals.find(item=>item.id===id);
+  if(!template)return;
+  // Grapes chosen by hand are lost on a switch, so ask first. A ready goal can be picked again.
+  const edited=goal&&!TEMPLATES.some(item=>item.name===goal.name&&item.grapes.length===goal.grapes.length&&item.grapes.every(key=>goal.grapes.includes(key)));
+  if(edited&&!window.confirm(`‘${goal.name}’ 다발을 다른 목표로 바꿀까요? 붙인 포도알 기록은 남아요.`))return paint();
+  if(!keep(saveGoal(data,{id:goal?.id,team,...template})))return paint();
+  draft=null;paint();
+  focus(`[data-goal-select="${goal?goal.id:data.goals.at(-1).id}"] .dropdown-trigger`);
+ };
+ const field=dropdown=>dropdown.querySelector('.dropdown-trigger');
+ const choices=dropdown=>[...dropdown.querySelectorAll('[role="option"]:not([aria-disabled])')];
+ const openMenu=(dropdown,open)=>{
+  dropdown.querySelector('.dropdown-menu').hidden=!open;
+  field(dropdown).setAttribute('aria-expanded',String(open));
+  if(open)(dropdown.querySelector('[aria-selected="true"]')||choices(dropdown)[0]).focus({preventScroll:true});
+ };
+ const choose=(dropdown,option)=>{
+  if(option.getAttribute('aria-disabled'))return;
+  openMenu(dropdown,false);
+  if(option.getAttribute('aria-selected')==='true')return field(dropdown).focus({preventScroll:true});
+  pickGoal(dropdown.dataset.goalSelect,option.dataset.value,dropdown.dataset.team);
+ };
+ root.addEventListener('click',ev=>{
+  const dropdown=ev.target.closest('.dropdown');
+  if(!dropdown)return;
+  const option=ev.target.closest('[role="option"]');
+  if(option)return choose(dropdown,option);
+  if(ev.target.closest('.dropdown-trigger'))openMenu(dropdown,dropdown.querySelector('.dropdown-menu').hidden);
+ });
+ root.addEventListener('keydown',ev=>{
+  const dropdown=ev.target.closest('.dropdown');
+  if(!dropdown)return;
+  const open=!dropdown.querySelector('.dropdown-menu').hidden;
+  if(!open){
+   if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ev.preventDefault();openMenu(dropdown,true);}
+   return;
+  }
+  if(ev.key==='Escape'){ev.preventDefault();openMenu(dropdown,false);return field(dropdown).focus({preventScroll:true});}
+  const option=ev.target.closest('[role="option"]');
+  if((ev.key==='Enter'||ev.key===' ')&&option){ev.preventDefault();return choose(dropdown,option);}
+  const list=choices(dropdown),at=list.indexOf(option);
+  const next={ArrowDown:Math.min(at+1,list.length-1),ArrowUp:Math.max(at-1,0),Home:0,End:list.length-1}[ev.key];
+  if(next===undefined)return;
+  ev.preventDefault();list[next].focus();
+ });
+ // Leaving the dropdown closes it. Keeping the focus on mousedown stops the field from closing and reopening.
+ root.addEventListener('mousedown',ev=>{if(ev.target.closest('.dropdown-trigger'))ev.preventDefault();});
+ root.addEventListener('focusout',ev=>{
+  const dropdown=ev.target.closest('.dropdown');
+  if(dropdown&&dropdown.isConnected&&!dropdown.contains(ev.relatedTarget)&&!dropdown.querySelector('.dropdown-menu').hidden)openMenu(dropdown,false);
  });
  root.addEventListener('change',ev=>{
   const box=ev.target;
@@ -172,7 +296,8 @@ export function mountGoalBoard(root,window){
   ev.preventDefault();
   const error=root.querySelector('.goal-error');
   if(!draft.grapes.size){error.textContent='포도알을 하나 이상 골라주세요.';return;}
-  if(keep(saveGoal(data,{...draft,name:draft.name.trim()||'내 목표',grapes:[...draft.grapes]}))){draft=null;picking=false;paint();focus('.goal-new');}
+  const {id}=draft;
+  if(keep(saveGoal(data,{...draft,name:draft.name.trim()||'내 목표',grapes:[...draft.grapes]}))){draft=null;paint();focus(`[data-goal-select="${id||data.goals.at(-1).id}"] .dropdown-trigger`);}
  });
  paint();
 }

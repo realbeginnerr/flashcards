@@ -22,7 +22,7 @@ nodes:
 
   - { id: home, name: 내 AI (첫 화면), parent: site, order: 2, type: page, path: '#/', access: public, status: implemented, description: 업무별 가이드 카드. 로고를 눌러도 여기로 옴 }
   - { id: home-cards, name: 업무 카드 6개 분야, parent: home, order: 1, type: section, status: implemented, description: 열리는 가이드 카드는 3개. 나머지 카드는 비활성 }
-  - { id: home-request, name: 다른 메모리칩 요청 (인스타그램 DM), parent: home, order: 2, type: section, status: implemented, description: 외부 링크 }
+  - { id: home-request, name: 다른 가이드 요청 (인스타그램 DM), parent: home, order: 2, type: section, status: implemented, description: 외부 링크 }
   - { id: guide-threads, name: Threads 마케팅 가이드 (Step 1~7), parent: home, order: 3, type: page, path: /thread-marketer.html, access: public, status: implemented }
   - { id: guide-detail, name: 상세 페이지 디자인 가이드 (Step 1~7), parent: home, order: 4, type: page, path: /detail-page-designer.html, access: public, status: implemented }
   - { id: guide-uxui, name: 웹·앱 UXUI 디자인 가이드 (Step 1~10), parent: home, order: 5, type: page, path: /uxui-designer.html, access: public, status: implemented }
