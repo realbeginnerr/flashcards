@@ -185,31 +185,22 @@ h1,h2,h3{font-family:var(--font-heading);font-weight:var(--weight-regular)}h4,b,
 .grape-bunches .grape{flex:0 1 var(--grape-size);min-width:0;height:auto;aspect-ratio:1}
 @media(min-width:761px) and (max-width:960px){.grape-bunches{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:961px) and (max-width:1100px){.grape-bunches>.grape-bunch{padding:var(--space-05)}}
-/* Every card is as tall as the tallest one and its buttons sit at the same place at the bottom. */
-.grape-bunches>.grape-bunch{display:flex;flex-direction:column}
-.grape-foot{margin-top:auto;padding-top:var(--space-05)}
-.grape-foot>.grape-actions{display:grid;grid-template-columns:1fr 1fr;min-height:var(--control-height-lg)}
-.grape-foot>.grape-actions>:only-child{grid-column:1/-1}
-.grape-foot>.grape-manage{min-height:var(--control-height-sm)}
-.grape-bunches>.grape-add{border-style:dashed}
 /* Fixed heights above and below the grapes, so the bunch area starts and ends at the same place in every card. */
 .grape-bunches{--grape-size:44px}
 .grape-bunches .grape-cluster{min-height:calc(var(--grape-rows,5) * var(--grape-size) + (var(--grape-rows,5) - 1) * var(--space-01) + 2 * var(--space-07))}
 /* The title takes the card's whole width and ‘목표 변경’ sits under it. Cards in a row share their
    row tracks, so the grapes still start at one height when a title needs two lines. */
-.grape-bunches>.grape-bunch{display:grid;grid-row:span 6;grid-template-rows:subgrid;row-gap:0}
+.grape-bunches>.grape-bunch{display:grid;grid-row:span 5;grid-template-rows:subgrid;row-gap:0}
+/* A line under the bunch opens its step: the circle and the text act as one link. */
+.grape-step-link{display:flex;align-items:flex-start;gap:var(--space-04);min-width:0;color:var(--text-primary);text-decoration:none}
+.grape-step-link:hover .grape-step-text{color:var(--interactive);text-decoration:underline}
+.grape-step-link:focus-visible{outline:var(--border-width-md) solid var(--focus);outline-offset:2px}
 .grape-bunches .grape-bunch-head{position:relative;flex-direction:column;justify-content:flex-start;align-items:flex-start;gap:var(--space-03);min-width:0}
-.grape-bunches .grape-bunch-head>.dropdown{position:static;flex:none}
-/* Empty card: the two small buttons stack, so neither wraps and the head stays as tall as a goal card's. */
-.grape-bunches>.grape-add .grape-bunch-head>.grape-ghost{min-height:var(--control-height-sm)}
-.btn.small:not(:has(svg)){padding-right:var(--space-10)}
-/* Count at the bottom left of the bunch, the popup opener on the right: the same place in every card. */
+/* Under the bunch: the done badge, and the popup opener on the right. The count sits inside the bunch. */
 .grape-summary{display:flex;flex-wrap:wrap;align-items:center;column-gap:var(--space-04);min-height:var(--control-height-md);margin-bottom:var(--space-03)}
-.grape-bunches .grape-summary>.grape-count{margin:0}
 .grape-summary>.grape-badge{margin-left:0}
-.grape-detail{display:inline-flex;align-items:center;gap:var(--space-02);min-height:var(--control-height-md);margin-left:auto;margin-right:calc(-1 * var(--space-05));padding:0 var(--space-05);border-radius:var(--radius-md);background:transparent;color:var(--interactive);font-size:var(--type-body-size)}
+.grape-detail{display:inline-flex;align-items:center;gap:var(--space-04);min-height:var(--control-height-md);margin-left:calc(-1 * var(--space-05));padding:0 var(--space-05);border-radius:var(--radius-md);background:transparent;color:var(--interactive);font-size:var(--type-body-size)}
 .grape-detail:hover{background:var(--layer-01)}
-.grape-bunches>.is-complete{border-color:var(--interactive)}
 .goal-dialog{width:min(560px,calc(100% - 32px));max-height:calc(100svh - 64px);overflow-y:auto;padding:var(--space-05);border:0;border-radius:var(--radius-xl);background:var(--background);color:var(--text-primary);box-shadow:var(--shadow-lg)}
 /* Carbon modal: 48px close button with an X in the top corner. */
 .goal-close{display:grid;place-items:center;flex:none;width:48px;height:48px;margin:calc(-1 * var(--space-05)) calc(-1 * var(--space-05)) 0 auto;padding:0;background:transparent;color:var(--text-primary)}
@@ -219,30 +210,14 @@ h1,h2,h3{font-family:var(--font-heading);font-weight:var(--weight-regular)}h4,b,
 .goal-dialog::backdrop{background:color-mix(in srgb,var(--text-primary) 50%,transparent)}
 .goal-dialog-head{display:flex;justify-content:space-between;align-items:center;gap:var(--space-05);margin-bottom:var(--space-05)}
 .goal-dialog-head h3{margin:0;font-size:var(--type-heading-03-size);line-height:var(--type-heading-03-line);word-break:keep-all}
-/* Goal list opened by ‘목표 변경’ or ‘목표 고르기’: menu of 44px rows. */
-.dropdown{position:relative;flex:1;min-width:0}
-/* A button with no box of its own, for the lesser actions on a card and a popup. */
-.grape-ghost{display:inline-flex;flex:none;align-items:center;justify-content:center;gap:var(--space-03);min-height:var(--control-height-md);padding:0 var(--space-05);background:transparent;color:var(--interactive);font-size:var(--type-body-size);border-radius:var(--radius-md);white-space:nowrap}
-.grape-ghost:hover,.grape-ghost[aria-expanded="true"]{background:var(--layer-01)}
-/* Small button (Carbon’s small size): for a lesser action inside a card. */
-.btn.small{min-height:var(--control-height-sm);gap:var(--space-03);padding:var(--space-02) var(--space-05);border-radius:var(--radius-button-md)}
-.btn.small svg{width:var(--icon-sm);height:var(--icon-sm);flex:none;fill:currentColor}
-.dropdown-menu{position:absolute;top:100%;left:0;right:0;z-index:var(--z-popover);max-height:min(496px,60vh);overflow-y:auto;margin:0;padding:0;list-style:none;background:var(--background);border-radius:0 0 var(--radius-md) var(--radius-md);box-shadow:var(--shadow-lg)}
-.dropdown-menu[hidden]{display:none}
-.dropdown-menu [role="option"]{min-height:var(--control-height-md);display:flex;align-items:center;justify-content:space-between;gap:var(--space-04);padding:var(--space-03) var(--space-05);font-size:var(--type-body-size);line-height:var(--type-body-line);color:var(--text-secondary-strong);border-top:var(--border-width-sm) solid var(--border-subtle);word-break:keep-all;cursor:pointer}
-.dropdown-menu [role="option"]:first-child{border-top:0}
-.dropdown-menu [role="option"]:hover,.dropdown-menu [role="option"]:focus{background:var(--layer-01)}
-.dropdown-menu [aria-selected="true"],.dropdown-menu [aria-selected="true"]:hover{background:var(--layer-brand);color:var(--text-primary);font-weight:var(--weight-semibold)}
-.dropdown-menu [aria-selected="true"]::after{content:"✓";color:var(--interactive)}
-.dropdown-menu [aria-disabled="true"],.dropdown-menu [aria-disabled="true"]:hover{background:var(--background);color:var(--text-disabled);cursor:not-allowed}
-.dropdown-note{flex:none;font-size:var(--type-label-size)}
-.dropdown-trigger:focus-visible,.grape-ghost:focus-visible,.dropdown-menu [role="option"]:focus-visible{outline:var(--border-width-md) solid var(--focus);outline-offset:-2px}
 .grape-bunch-head{display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-05)}
 .grape-bunch-head h3{margin:0;font-size:var(--type-heading-03-size);line-height:var(--type-heading-03-line);word-break:keep-all;overflow-wrap:anywhere}
-.grape-count{color:var(--interactive);font-weight:var(--weight-semibold);font-variant-numeric:tabular-nums}
+/* The count: only the number of stuck grapes is bold, the rest is regular. It sits in the bunch's bottom left corner. */
+.grape-count{margin:0;color:var(--interactive);font-weight:var(--weight-regular);font-variant-numeric:tabular-nums}
+.grape-count strong{font-weight:var(--weight-semibold)}
+.grape-cluster>.grape-count{position:absolute;left:var(--space-04);bottom:var(--space-04);line-height:var(--type-body-line)}
 .grape-bunches .grape-cluster{margin-bottom:var(--space-04)}
-.grape-bunches .grape-count{height:var(--type-body-line);line-height:var(--type-body-line);margin-bottom:var(--space-04)}
-.grape-cluster{display:flex;flex-direction:column;align-items:center;gap:var(--space-01);margin:var(--space-06) 0;padding:var(--space-07) var(--space-03);border-radius:var(--radius-lg);background:var(--grape-cluster-background)}
+.grape-cluster{position:relative;display:flex;flex-direction:column;align-items:center;gap:var(--space-01);margin:var(--space-06) 0;padding:var(--space-07) var(--space-03);border-radius:var(--radius-lg);background:var(--grape-cluster-background)}
 .grape-row{display:flex;gap:var(--space-01)}
 .grape{display:grid;place-items:center;width:44px;height:44px;border-radius:var(--radius-full);border:var(--border-width-md) solid var(--border-control);background:var(--background);color:var(--text-secondary);font-size:var(--type-body-size)}
 .grape.is-done{background:var(--interactive);border-color:var(--interactive);color:var(--text-on-color);font-weight:var(--weight-semibold)}
@@ -254,9 +229,19 @@ a.grape:visited:not(.is-done){color:var(--text-secondary)}
 /* A grape that opens a step page wears the brand line, so it reads apart from the ones only looked at. */
 a.grape:not(.is-done):not(.is-next),a.grape:not(.is-done):not(.is-next):visited{border-color:var(--interactive);color:var(--interactive)}
 a.grape:hover{box-shadow:0 0 0 var(--border-width-md) var(--layer-brand)}
+/* A teammate's grapes are not links but look the same as mine. */
+.team-card .grape:not(.is-done):not(.is-next):not(.is-disabled){border-color:var(--interactive);color:var(--interactive)}
 /* The step to do now: half-strength brand purple, so the visitor sees where to start. White number (user's choice). */
 .grape.is-next,a.grape.is-next:visited{background:color-mix(in srgb,var(--interactive) 50%,var(--background));border-color:color-mix(in srgb,var(--interactive) 50%,var(--background));color:var(--text-on-color);font-weight:var(--weight-semibold)}
-.grape-next{font-size:var(--type-body-size);word-break:keep-all;margin:0}
+.grape-next{display:grid;gap:var(--space-04);font-size:var(--type-body-size);word-break:keep-all;margin:0}
+/* The grape in progress and the next one: a small circle in that grape's own color, then what it is. */
+.grape-step-line{display:flex;align-items:flex-start;gap:var(--space-04);margin:0}
+.grape-bunches .grape.grape-mini{flex:none;width:20px;height:20px;margin-top:calc((var(--type-body-line) - 20px) / 2);border-width:var(--border-width-sm);font-size:var(--type-tag-size);line-height:1}
+.grape-mini:not(.is-done):not(.is-next):not(.is-disabled){border-color:var(--interactive);color:var(--interactive)}
+.grape-step-text{min-width:0;overflow-wrap:anywhere}
+/* The circle in front of ‘더보기’ takes the same 20px as the ones above, empty when no grape is left. */
+.grape-mini-slot{display:inline-flex;flex:none;width:20px;height:20px}
+.grape-mini-slot .grape.grape-mini{margin-top:0}
 .grape-actions{display:flex;flex-wrap:wrap;gap:var(--space-04)}
 .grape-actions>.btn{flex:1 1 140px;border-radius:var(--radius-button-lg)}
 .grape-pick summary{min-height:var(--control-height-md);display:flex;align-items:center;gap:var(--space-04);cursor:pointer}
@@ -268,10 +253,6 @@ a.grape:hover{box-shadow:0 0 0 var(--border-width-md) var(--layer-brand)}
 .grape-number{flex:none;width:24px;color:var(--text-secondary);font-variant-numeric:tabular-nums}
 .grape-state{flex:none;margin-left:auto;color:var(--text-secondary)}
 .grape-list li.is-disabled{opacity:.5}
-/* Carbon ghost button, small. */
-.grape-text-button{min-height:var(--control-height-sm);padding:0 var(--space-05);border-radius:var(--radius-button-md);background:transparent;color:var(--interactive);font-size:var(--type-body-size)}
-.grape-text-button:hover{background:var(--layer-01)}
-.grape-manage{display:flex;justify-content:space-between;gap:var(--space-05);margin:var(--space-05) calc(-1 * var(--space-05)) 0}
 .goal-editor .ai-group-title{margin-top:0}
 .goal-step{font-size:var(--type-body-size);font-weight:var(--weight-semibold);margin:var(--space-06) 0 var(--space-04)}
 .goal-name{display:flex;flex-direction:column;gap:var(--space-03);margin-top:var(--space-06);font-size:var(--type-body-size);font-weight:var(--weight-regular)}
@@ -284,11 +265,10 @@ a.grape:hover{box-shadow:0 0 0 var(--border-width-md) var(--layer-brand)}
 .grape-picked{margin-left:auto;color:var(--text-secondary);font-variant-numeric:tabular-nums}
 .goal-error{font-size:var(--type-body-size);color:var(--text-primary);margin:var(--space-04) 0}
 @media(max-width:760px){.grape-bunches{grid-template-columns:1fr}}
-@media(max-width:360px){.grape-bunches{--grape-size:38px}.grape{width:38px;height:38px}.grape-bunch{padding:var(--space-05)}}.team-section h2{margin:0 0 var(--space-04);font-size:var(--type-heading-03-size);line-height:var(--type-heading-03-line);word-break:keep-all}
-/* The top line of a card: the class it belongs to. Without a class it takes no room. */
-.grape-mark{display:flex;align-items:center;margin-bottom:var(--space-04)}
+@media(max-width:360px){.grape-bunches{--grape-size:38px}.grape{width:38px;height:38px}.grape-bunch{padding:var(--space-05)}}
+/* The top line of every card: whose it is. Without a class it takes no room. */
+.grape-mark{display:flex;align-items:center;gap:var(--space-04);margin-bottom:var(--space-04)}
 .grape-mark:empty{display:none}
-.grape-mark .grape-team{margin:0;color:var(--text-secondary);font-size:var(--type-body-size)}
 .grape-badge{flex:none;margin-left:auto;padding:var(--space-02) var(--space-03);border-radius:var(--radius-full);background:var(--interactive);color:var(--text-on-color);font-size:var(--type-tag-size);line-height:var(--type-tag-line);letter-spacing:var(--type-tag-track);font-weight:var(--weight-regular)}
 /* Save and cancel stay at the bottom of the popup while the long list of steps scrolls. */
 .goal-editor-foot{position:sticky;bottom:calc(-1 * var(--space-05));margin:var(--space-05) calc(-1 * var(--space-05)) calc(-1 * var(--space-05));background:var(--background);border-top:var(--border-width-sm) solid var(--border-subtle)}
@@ -297,38 +277,37 @@ a.grape:hover{box-shadow:0 0 0 var(--border-width-md) var(--layer-brand)}
 /* Carbon modal footer: two buttons, half each, 64px, flush with the edges. */
 .goal-editor-foot>.grape-actions{display:grid;grid-template-columns:1fr 1fr;gap:0}
 .goal-editor-foot>.grape-actions>.btn{min-height:var(--control-height-xl);padding-inline:var(--space-05);border-radius:0}
-.grape-share{display:flex;flex-wrap:wrap;align-items:center;column-gap:var(--space-05);min-height:var(--control-height-md);margin-bottom:var(--space-04);font-size:var(--type-body-size)}
-.grape-team{font-weight:var(--weight-semibold);word-break:keep-all}
-.grape-share label{display:flex;align-items:center;gap:var(--space-03);min-height:var(--control-height-md);cursor:pointer}
-/* On/off switch in the Carbon Toggle pattern: the knob slides right when public. */
-.grape-share input{appearance:none;position:relative;flex:none;width:48px;height:24px;margin:0;border-radius:var(--radius-full);background:var(--border-control);cursor:pointer}
-.grape-share input::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:var(--radius-full);background:var(--background);transition:transform var(--duration-fast)}
-.grape-share input:checked{background:var(--interactive)}
-.grape-share input:checked::after{transform:translateX(24px)}
-.grape-share label>span{min-width:6.5em}
-/* 내 목표 | 우리 팀: separate content, so Carbon Tabs (a line under the chosen one). */
-.goal-tabs{display:flex;margin-bottom:var(--space-07);border-bottom:var(--border-width-sm) solid var(--border-subtle)}
-.goal-tabs a{display:flex;align-items:center;min-height:var(--control-height-md);padding:0 var(--space-05);border-bottom:var(--border-width-md) solid transparent;color:var(--text-secondary);font-size:var(--type-body-size)}
-.goal-tabs a[aria-current="page"]{border-bottom-color:var(--interactive);color:var(--text-primary);font-weight:var(--weight-semibold)}
+/* ‘더보기’ menu at the top right of my card: a 32px icon button that opens a short list of 40px rows. */
+.card-menu{position:relative;margin-left:auto;flex:none}
+.card-menu-trigger{display:grid;place-items:center;width:var(--control-height-sm);height:var(--control-height-sm);margin:calc(-1 * var(--space-02)) calc(-1 * var(--space-03)) calc(-1 * var(--space-02)) 0;padding:0;border-radius:var(--radius-md);background:transparent;color:var(--text-primary)}
+.card-menu-trigger:hover,.card-menu-trigger[aria-expanded="true"]{background:var(--layer-01)}
+.card-menu-trigger svg{width:var(--icon-sm);height:var(--icon-sm);fill:currentColor}
+.card-menu-trigger:focus-visible,.card-menu-list button:focus-visible,.goal-choices button:focus-visible{outline:var(--border-width-md) solid var(--focus);outline-offset:-2px}
+.card-menu-list{position:absolute;top:100%;right:0;z-index:var(--z-popover);min-width:160px;margin:var(--space-02) 0 0;padding:var(--space-02) 0;list-style:none;background:var(--background);border-radius:var(--radius-md);box-shadow:var(--shadow-lg)}
+.card-menu-list[hidden]{display:none}
+.card-menu-list button,.goal-choices button{display:flex;align-items:center;justify-content:space-between;gap:var(--space-05);width:100%;min-height:var(--control-height-md);padding:0 var(--space-05);background:transparent;color:var(--text-secondary-strong);font-size:var(--type-body-size);line-height:var(--type-body-line);text-align:left;word-break:keep-all;white-space:nowrap}
+.card-menu-list button:hover,.goal-choices button:hover{background:var(--layer-01);color:var(--text-primary)}
+.card-menu-check{flex:none;width:var(--icon-sm);height:var(--icon-sm);fill:var(--interactive)}
+/* Goal list of ‘목표 변경’: rows of 40px, the current one marked. */
+.goal-choices{margin:0;padding:0;list-style:none}
+.goal-choices button{white-space:normal;border-top:var(--border-width-sm) solid var(--border-subtle)}
+.goal-choices li:first-child button{border-top:0}
+.goal-choices [aria-current="true"]{background:var(--layer-brand);color:var(--text-primary);font-weight:var(--weight-semibold)}
 .home-sections.goal{gap:0}
-.home-sections.goal>section[hidden]{display:none}
-.goal-team-link{margin:var(--space-07) 0 0;font-size:var(--type-body-size)}
-.goal-team-link a,.team-message a{color:var(--link);text-decoration:underline;text-underline-offset:4px}
-/* One class at a time under the tab: the same content, so a Carbon content switcher (low contrast, 40px). */
-.team-tabs{display:inline-grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);max-width:100%;margin-bottom:var(--space-06);border:var(--border-width-sm) solid var(--border-strong);border-radius:var(--radius-sm);background:var(--layer-02);overflow:hidden}
-.team-tabs button{min-height:var(--control-height-md);padding:0 var(--space-05);background:transparent;color:var(--text-secondary);font-size:var(--type-body-size);white-space:nowrap}
+/* Another class: the same content, so a Carbon content switcher (low contrast, 40px). */
+.team-tabs{display:flex;width:fit-content;max-width:100%;margin-bottom:var(--space-06);border:var(--border-width-sm) solid var(--border-strong);border-radius:var(--radius-sm);background:var(--layer-02);overflow-x:auto}
+.team-tabs button{flex:none;min-height:var(--control-height-md);padding:0 var(--space-05);background:transparent;color:var(--text-secondary);font-size:var(--type-body-size);white-space:nowrap}
 .team-tabs button+button{border-left:var(--border-width-sm) solid var(--border-strong)}
-.team-tabs button[aria-selected="true"]{background:var(--background);color:var(--text-primary);font-weight:var(--weight-semibold)}
+.team-tabs button[aria-pressed="true"]{background:var(--background);color:var(--text-primary);font-weight:var(--weight-semibold)}
 .team-tabs button:focus-visible{outline:var(--border-width-md) solid var(--focus);outline-offset:-2px}
 .team-message{font-size:var(--type-body-size);color:var(--text-secondary);word-break:keep-all}
 .team-sample{margin-bottom:var(--space-04);font-size:var(--type-label-size);color:var(--text-secondary)}
-/* A teammate's card leads with the goal; who it is comes second, in small type. */
-/* The head keeps room for a two-line goal, so every bunch starts at the same height. */
-.team-head{min-height:calc(var(--type-heading-03-line) * 2 + var(--space-03) + 24px)}
-.team-goal{margin:0;font-size:var(--type-heading-03-size);line-height:var(--type-heading-03-line);font-weight:var(--weight-regular);word-break:keep-all;overflow-wrap:anywhere}
-.team-member{display:flex;align-items:center;gap:var(--space-03);margin-top:var(--space-03);font-size:var(--type-body-size);line-height:var(--type-body-line);color:var(--text-secondary);overflow-wrap:anywhere}
+/* Whose card it is: the leader's crown, then the avatar and the name. */
+.team-member{display:flex;align-items:center;gap:var(--space-03);font-size:var(--type-body-size);line-height:var(--type-body-line);color:var(--text-secondary);overflow-wrap:anywhere}
 .team-avatar{display:grid;place-items:center;flex:none;width:20px;height:20px;border-radius:var(--radius-full);background:var(--layer-brand);color:var(--interactive);font-size:12px;line-height:1;font-weight:var(--weight-semibold)}
-.team-card>.grape-count{margin:auto 0 0}
+.team-crown{flex:none;width:20px;height:20px;fill:var(--interactive)}
+/* My card is the one with the purple border (2px, drawn inside so the cards keep their size). */
+.grape-bunches>.is-mine{border-color:var(--interactive);box-shadow:inset 0 0 0 var(--border-width-sm) var(--interactive)}
 /* Left alignment (PRD 10): headings, states and narrow screens start at the body's left edge. */
 :where(main:not(.wide))>*{max-width:var(--width-reading)}
 .study-field-section .panel-heading,.term-heading,.front .term-heading,.back .term-heading,.study-caption,.rating-dock>p,.storage-note,.study-load-status,.loading,.complete-panel,.empty-state,.admin-login{text-align:left}

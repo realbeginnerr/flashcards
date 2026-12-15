@@ -493,12 +493,12 @@ async function openTerm(){
   if(location.hash===requestedHash)render(`<section class="empty-state"><h1 tabindex="-1">단어를 불러오지 못했어요.</h1><p>잠시 후 다시 시도해주세요.</p>${button('다시 시도','retry')}</section>`);
  }
 }
-// Two views of 목표, each with its own address: my cards and my classmates'.
-function goal(){session=null;dirty=false;const team=location.hash==='#/goal/team',tab=(href,label,on)=>`<a href="${href}"${on?' aria-current="page"':''}>${label}</a>`;render(`<div class="home-sections goal"><h1 class="sr-only" tabindex="-1">목표</h1><nav class="goal-tabs" aria-label="목표 화면">${tab('#/goal','내 목표',!team)}${tab('#/goal/team','우리 팀',team)}</nav><section class="study-field-section" aria-labelledby="menu-page-title"${team?' hidden':''}><div class="start-panel"></div></section><section class="team-section" aria-labelledby="team-title"${team?'':' hidden'}></section></div>`,{wide:true});mountGoalBoard(main.querySelector('.goal .start-panel'),window,{teamRoot:main.querySelector('.goal .team-section')});}
+// One screen per class: my card first, my classmates' cards under it.
+function goal(){session=null;dirty=false;render(`<div class="home-sections goal"><h1 class="sr-only" tabindex="-1">목표</h1><section class="study-field-section" aria-labelledby="menu-page-title"><div class="start-panel"></div></section></div>`,{wide:true});mountGoalBoard(main.querySelector('.goal .start-panel'),window);}
 function route(){
  // 목표 is the first screen: an address without a route opens it. 가이드 stays at #/.
  if(!location.hash)history.replaceState(null,'','#/goal');
- if(location.hash==='#/goal'||location.hash==='#/goal/team')return goal();if(location.hash.startsWith('#/term/'))return openTerm();if(location.hash.startsWith(PAGE_STUDY_PREFIX))return openPageStudy();if(location.hash==='#/study')return openStudy();if(location.hash.startsWith('#/admin'))return admin();if(location.hash.startsWith('#/login'))return userAccount();return home();}
+ if(location.hash==='#/goal')return goal();if(location.hash.startsWith('#/term/'))return openTerm();if(location.hash.startsWith(PAGE_STUDY_PREFIX))return openPageStudy();if(location.hash==='#/study')return openStudy();if(location.hash.startsWith('#/admin'))return admin();if(location.hash.startsWith('#/login'))return userAccount();return home();}
 window.addEventListener('hashchange',()=>{if(dirty&&!canLeave()){history.replaceState(null,'','#/admin');return;}dirty=false;route();});
 document.addEventListener('click',ev=>{
  const link=ev.target.closest('a[href]');

@@ -46,7 +46,7 @@ const css=files('src').filter(path=>path.endsWith('.css')).map(read).join('\n');
 if(!/(^|[}\n])h1,h2,h3(,h4)?\{[^}]*font-weight:/.test(css))report('제목(h1~h3) 공통 굵기가 정해져 있지 않아 브라우저 기본 700이 됨');
 
 // Every kind of control in the markup has a row in the checklist. A new one stops the push.
-const known=['button','a','input:checkbox','input:text','input:search','input:email','input:number','input:password','input:url','textarea','details','dialog','table','progress','nav','role:alert','role:img','role:listbox','role:option','role:progressbar','role:search','role:status','role:switch','role:tab','role:tablist','role:tabpanel'];
+const known=['button','a','input:checkbox','input:text','input:search','input:email','input:number','input:password','input:url','textarea','details','dialog','table','progress','nav','role:alert','role:group','role:img','role:listbox','role:menu','role:menuitem','role:menuitemcheckbox','role:none','role:option','role:progressbar','role:search','role:status','role:switch','role:tab','role:tablist','role:tabpanel'];
 const markup=[...files('src').filter(path=>path.endsWith('.js')),'public/index.html'].map(path=>readFileSync(join(root,path),'utf8')).join('\n');
 const used=new Set();
 for(const [,tag,rest] of markup.matchAll(/<(button|a|input|textarea|select|details|dialog|table|progress|nav)\b([^>]*)/g))used.add(tag==='input'?`input:${/type="([a-z]+)"/.exec(rest)?.[1]||'text'}`:tag);
