@@ -54,10 +54,6 @@
 #home-term-search:focus{outline:none}
 #home-search-form button{display:grid;place-items:center;flex:none;width:var(--control-height-sm);height:var(--control-height-sm);border-radius:50%;background:transparent;color:var(--interactive)}
 #home-search-form svg{width:var(--icon-md);height:var(--icon-md);fill:none;stroke:currentColor;stroke-width:1.8}
-.header-search-panel{position:absolute;right:0;top:calc(100% + 12px);z-index:var(--z-popover);width:min(560px,calc(100vw - 40px));max-height:70vh;overflow:auto;padding:var(--space-06);background:var(--background);border:var(--border-width-sm) solid var(--border-subtle);border-radius:var(--radius-xl);box-shadow:var(--shadow-lg)}
-.header-search-panel[hidden]{display:none}
-#home-search-status{color:var(--text-secondary);font-size:var(--type-body-size);line-height:var(--leading-normal)}
-#home-search-results{display:grid;gap:var(--space-04);margin-top:var(--space-04)}
 .home-search-result{display:flex;align-items:baseline;gap:var(--space-04);min-height:var(--control-height-md);border:var(--border-width-sm) solid var(--border-subtle);background:var(--background);border-radius:var(--radius-xl);padding:var(--space-05) var(--space-06);transition:border-color var(--duration-fast)}.home-search-result:hover{border-color:var(--interactive)}.search-term{overflow-wrap:anywhere;font-weight:var(--weight-semibold)}.search-open{margin-left:auto;color:var(--interactive)}
 
 .search-english{font-weight:var(--weight-regular);color:var(--text-secondary);overflow-wrap:anywhere}
@@ -79,7 +75,6 @@
 .header-search-back svg{width:var(--icon-lg);height:var(--icon-lg);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #home-search-form{min-height:var(--control-height-md)}
 #home-term-search{font-size:var(--type-body-expressive-size)}
-.header-search-panel{position:static;grid-column:1/-1;align-self:stretch;width:auto;max-height:none;overflow:auto;margin:var(--space-04) -16px 0 -8px;padding:var(--space-06) var(--space-05) var(--space-07);border:0;border-top:var(--border-width-sm) solid var(--border-subtle);border-radius:0;box-shadow:none}
 html.header-search-active{overflow:hidden}}
 @media (min-width:761px){.header-search-back{display:none}}
 @media (max-width:760px) and (prefers-reduced-motion:reduce){.header-search-sheet,.header-search.is-open .header-search-sheet{transition:none}}
@@ -87,13 +82,8 @@ html.header-search-active{overflow:hidden}}
 .brand{font-size:var(--type-heading-03-size);gap:var(--space-03)}
 .brand-mark{width:26px;height:26px}
 .header-actions{gap:var(--space-03);font-size:var(--type-label-size)}}
-.header-search-panel p,.header-search-panel h2{margin:0}
-.header-search-panel .preserve{white-space:pre-wrap}
-.header-search-panel .definition-example{margin-top:var(--space-06)}
-.header-search-panel .definition-example h2{font-size:var(--type-body-size);line-height:20px;font-weight:var(--weight-semibold);letter-spacing:normal;margin-bottom:var(--space-03)}
-.header-search-panel .definition-example p{font-size:var(--type-body-size);line-height:22px}
-/* Four menus do not fit beside the logo on phones, so the menu takes its own row there. */
-@media (max-width:760px){.site-header{flex-wrap:wrap;align-content:center;row-gap:0}.header-menu{order:3;flex-basis:100%;margin:0;justify-content:space-between}}
+/* Phones have one row: the logo is hidden, the menu starts at the left edge, search and login sit at the right. */
+@media (max-width:760px){.site-header .brand{display:none}.header-menu{margin:0 auto 0 0;gap:var(--space-05)}}
 /* One left edge on every page: navigation, body and footer start at the same line. */
 :root{--page-pad:40px}
 @media (max-width:960px){:root{--page-pad:var(--space-06)}}

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Window} from 'happy-dom';
 import {CHIPS,TEMPLATES,GRAPE_KEY,grapeInfo,loadGrapes,bunchRows,mountGoalBoard,initGrapeSteps} from '../src/grapes.js';
+import {initAnalytics,resetAnalyticsForTest} from '../src/analytics.js';
 import {renderThreadPage} from '../scripts/thread-article.mjs';
 import {renderDetailDesignerPage} from '../scripts/detail-designer-article.mjs';
 import {renderUxuiDesignerPage} from '../scripts/uxui-designer-article.mjs';
@@ -56,7 +57,7 @@ test('the card menu opens at the top right, moves with arrow keys and closes wit
  ui.win.close();
 });
 
-test('in a class the menu holds 목표 변경, 팀에 공개 and 팀 탈퇴; 팀 탈퇴 is not open yet',()=>{
+test('in a class the menu holds 목표 변경, 팀에 공개 and 팀 탈퇴; 팀 탈퇴 only asks and can be cancelled',()=>{
  const ui=board(undefined,TEAMS);
  const list=ui.root.querySelector('.card-menu-list');
  assert.deepEqual([...list.querySelectorAll('[role^="menuitem"]')].map(el=>el.textContent),['목표 변경','하위 목표 변경','팀에 공개','팀 탈퇴']);
@@ -64,10 +65,35 @@ test('in a class the menu holds 목표 변경, 팀에 공개 and 팀 탈퇴; 팀
  act(ui,'goal-default-a','leave');
  const dialog=ui.root.querySelector('.goal-dialog');
  assert.match(dialog.textContent,/팀 탈퇴/);
- assert.match(dialog.textContent,/준비 중/);
- assert.equal(ui.stored().goals.length,0);
+ assert.match(dialog.textContent,/팀장이 승인하면/);
  ui.click('.goal-dialog [data-goal-action="cancel"]');
  assert.equal(ui.root.querySelectorAll('.goal-dialog').length,0);
+ assert.equal(ui.root.querySelector('.is-mine .grape-badge'),null);
+ // Asking keeps the card; it only shows that the leader has not answered yet.
+ act(ui,'goal-default-a','leave');
+ ui.click('[data-goal-action="ask-leave"]');
+ assert.equal(ui.root.querySelectorAll('.goal-dialog').length,0);
+ assert.equal(ui.root.querySelector('.is-mine .grape-badge').textContent,'탈퇴 승인 대기');
+ assert.ok(!ui.root.querySelector('[data-menu-action="leave"]'));
+ act(ui,'goal-default-a','keep');
+ assert.equal(ui.root.querySelector('.is-mine .grape-badge'),null);
+ assert.ok(ui.root.querySelector('[data-menu-action="leave"]'));
+ ui.win.close();
+});
+
+test('the leader answers a teammate’s request: rejecting keeps the card, approving removes it',()=>{
+ const teams=[{id:'a',name:'A반',status:'member',mineLeader:true,members:['새싹','곰'].map(nickname=>({nickname,leaving:true,card:{name:'웹사이트 완성하기',done:1,total:12}}))}];
+ const ui=board(undefined,teams);
+ const cards=()=>[...ui.root.querySelectorAll('.team-card .team-member')].map(el=>el.textContent);
+ ui.click('[data-member-key="a:0"]');
+ assert.match(ui.root.querySelector('.goal-dialog').textContent,/되살릴 수 없어요/);
+ ui.click('[data-goal-action="reject"]');
+ assert.equal(cards().length,2);
+ assert.equal(ui.root.querySelector('[data-member-key="a:0"]'),null);
+ ui.click('[data-member-key="a:1"]');
+ ui.click('[data-goal-action="approve"]');
+ assert.equal(cards().length,1);
+ assert.match(cards()[0],/새싹/);
  ui.win.close();
 });
 
@@ -349,4 +375,25 @@ test('broken saved data does not break the board and a step button attaches a gr
  button.click();
  assert.deepEqual(loadGrapes(win.localStorage).done,[]);
  win.close();
+});
+
+test('grape and goal events carry no typed name, and a typed name is hidden from recordings',async()=>{
+ const sent=[];
+ resetAnalyticsForTest();
+ await initAnalytics({window:{document:{},location:{hash:'#/'}},load:async()=>({initAll:async()=>{},track:(...args)=>sent.push(args)})});
+ const win=new Window({url:'http://localhost:4174/'});
+ win.localStorage.setItem(GRAPE_KEY,JSON.stringify({goals:[{id:'g',name:'홍길동 이직',grapes:['thread-marketer:1','thread-marketer:2']}],done:['thread-marketer:1']}));
+ win.document.body.innerHTML='<button data-grape-key="thread-marketer:2"></button>';
+ initGrapeSteps({document:win.document,window:win});
+ const button=win.document.querySelector('button');
+ button.click();button.click();await Promise.resolve();
+ assert.deepEqual(sent.map(([name])=>name),['grape_added','goal_completed','grape_removed']);
+ assert.deepEqual(sent[1][1],{goal_type:'직접 만든 목표',grape_count:2});
+ assert.equal(sent[0][1].sticker_count,2);
+ assert.ok(!JSON.stringify(sent).includes('홍길동'));
+ const root=win.document.createElement('div');win.document.body.append(root);
+ mountGoalBoard(root,win,{teams:[]});
+ assert.ok(root.querySelector('.grape-title').classList.contains('amp-mask'));
+ assert.ok(root.querySelector('.grape-title').hasAttribute('data-amp-mask'));
+ resetAnalyticsForTest();win.close();
 });

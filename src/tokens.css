@@ -63,7 +63,7 @@
 --space-01:2px;--space-02:4px;--space-03:8px;--space-04:12px;--space-05:16px;--space-06:24px;--space-07:32px;--space-08:40px;--space-09:48px;--space-10:64px;--space-11:80px;--space-12:96px;--space-13:160px;
 /* Media query breakpoints cannot be variables and stay in the stylesheets. */
 --width-content:1200px;--width-reading:760px;--width-narrow:640px;
---header-height:48px;--header-height-mobile:96px;
+--header-height:60px;--header-height-mobile:60px;
 --card-padding:var(--space-06);--card-gap:var(--space-06);
 --chapter-space:156px;--chapter-space-mobile:114px;
 

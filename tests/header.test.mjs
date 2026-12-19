@@ -45,9 +45,9 @@ function page(html,css,width=1280){
  win.happyDOM.setWindowSize({width,height:900});
  win.document.write(html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g,'').replace(/<link\b[^>]*>/g,''));
  const style=win.document.createElement('style');style.textContent=tokensCSS+'\n'+css+'\n'+headerCSS.replace(/^@import[^;]*;/gm,'')+'\n'+footerCSS;win.document.head.append(style);
- let loads=0,terms=null;
- initHeader({document:win.document,window:win,e,bilingual,getTerms:()=>terms,loadTerms:async()=>{loads++;return terms=normalizeCatalog(JSON.parse(raw));}});
- return {win,doc:win.document,loads:()=>loads};
+ const opened=[];
+ initHeader({document:win.document,window:win,navigate:hash=>opened.push(hash)});
+ return {win,doc:win.document,opened};
 }
 test('home and article share one footer outside the article at desktop and mobile widths',()=>{
  for(const width of [1280,375]){
@@ -74,20 +74,20 @@ test('home and detail pages share the same navigation markup, destinations and d
    const left=a.win.getComputedStyle(a.doc.querySelector(selector)),right=b.win.getComputedStyle(b.doc.querySelector(selector));
    for(const property of ['height','position','top','background-color','color','font-family','font-size','padding-left','padding-right','flex-wrap'])assert.equal(left.getPropertyValue(property),right.getPropertyValue(property),`${selector}: ${property}`);
   }
-  assert.equal(a.win.getComputedStyle(nav(a)).height,'48px');
+  assert.equal(a.win.getComputedStyle(nav(a)).height,'60px');
   assert.equal(a.win.getComputedStyle(nav(a)).position,'sticky');
   assert.deepEqual([...nav(a).querySelectorAll('a')].map(link=>link.href),[...nav(b).querySelectorAll('a')].map(link=>link.href));
-  assert.equal(a.loads(),0);assert.equal(b.loads(),0);
  }finally{a.win.close();b.win.close();}
 });
-test('navigation stays identical at mobile widths, with the menu on its own row',()=>{
+test('navigation stays identical at mobile widths, one row with the logo hidden',()=>{
  for(const width of [320,375,760]){
   const a=page(home,homeCSS,width),b=page(article,articleCSS,width);
   try{
    for(const ui of [a,b]){
     const computed=selector=>ui.win.getComputedStyle(ui.doc.querySelector(selector));
-    assert.equal(computed('.site-header').height,'96px');
-    assert.equal(computed('.site-header').flexWrap,'wrap');
+    assert.equal(computed('.site-header').height,'60px');
+    assert.equal(computed('.site-header').flexWrap,'nowrap');
+    assert.equal(computed('.brand').display,'none');
     assert.equal(computed('.header-actions').flexWrap,'nowrap');
     assert.equal(computed('.header-search-toggle').display,'grid');
     assert.equal(computed('.header-search-sheet').visibility,'hidden');
@@ -106,22 +106,20 @@ test('navigation stays identical at mobile widths, with the menu on its own row'
  }
 });
 
-test('detail navigation supports mobile search and lazy lookup without replacing the article',async()=>{
+test('detail navigation supports mobile search, which opens the results screen only on submit',async()=>{
  const ui=page(article,articleCSS);
  try{
   ui.win.matchMedia=()=>({matches:true});
   const toggle=ui.doc.querySelector('.header-search-toggle');toggle.click();
   assert.equal(toggle.getAttribute('aria-expanded'),'true');
   assert.equal(ui.doc.activeElement.id,'home-term-search');
-  assert.equal(ui.loads(),0);
   const input=ui.doc.activeElement;input.value=normalizeCatalog(JSON.parse(raw))[0].term;
   input.dispatchEvent(new ui.win.Event('input',{bubbles:true}));
-  await new Promise(resolve=>setTimeout(resolve,0));
-  assert.equal(ui.loads(),1);assert.ok(ui.doc.querySelector('.home-search-result'));
+  assert.deepEqual(ui.opened,[]);
   assert.equal(ui.doc.querySelector('article h1').textContent,'Threads 마케팅');
-  input.dispatchEvent(new ui.win.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+  ui.doc.querySelector('#home-search-form').dispatchEvent(new ui.win.Event('submit',{bubbles:true,cancelable:true}));
+  assert.deepEqual(ui.opened,[`#/search?q=${encodeURIComponent(input.value)}&from=guide`]);
   assert.equal(toggle.getAttribute('aria-expanded'),'false');
-  assert.equal(ui.doc.querySelector('#header-search-panel').hidden,true);
  }finally{ui.win.close();}
 });
 

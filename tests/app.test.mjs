@@ -6,6 +6,7 @@ import * as core from '../src/core.js';
 import {initHeader,setHeaderAccount} from '../src/header.js';
 import {loadingMarkup,skeletonCardsMarkup,watchSlowLoad} from '../src/loading.js';
 import {mountGoalBoard} from '../src/grapes.js';
+import {mountSearch,parseSearch} from '../src/search.js';
 const html=await readFile(new URL('../public/index.html',import.meta.url),'utf8');
 const source=await readFile(new URL('../src/app.js',import.meta.url),'utf8');
 const styles=await readFile(new URL('../src/style.css',import.meta.url),'utf8');
@@ -31,7 +32,7 @@ async function setup({cards=terms,state,hash='#/',motion=false,mobile=false,auth
   ? (items,currentState,currentScope)=>core.nextBatch(items,currentState,currentScope,()=>0.999999)
   : (items,currentState,currentScope='전체')=>{const done=new Set(currentState.completed[currentScope]||[]);return core.eligible(items,currentScope).filter(card=>!done.has(card.id)).slice(0,10);};
  const calls={catalog:0,user:0,state:0};
- win.__replayRoutes=[];win.__deps={...core,mountGoalBoard,loadingMarkup,skeletonCardsMarkup,watchSlowLoad,initHeader,setHeaderAccount,initAnalytics:()=>Promise.resolve(null),updateReplayForRoute:hash=>win.__replayRoutes.push(hash),nextBatch:testNextBatch,e:core.escapeHtml,configured:true,loadCatalog:async()=>{calls.catalog++;return catalogLoader?catalogLoader():cards;},currentAdmin:async()=>admin,login:async()=>{admin=true;},logout:async()=>{admin=false;},currentUser:async()=>{calls.user++;return user;},userLogin:async email=>{user={uid:'approved-user',email,emailVerified:true};},requestPasswordSetup:async email=>{passwordSetupEmail=email;},userLogout:async()=>{user=null;},loadStudyState:async()=>{calls.state++;return savedCloudState;},saveStudyState:async value=>{savedCloudState=value;},requestAccountDeletion:async()=>{deletionRequested=true;},writeTerm:async value=>{saved=value;},deleteTerm:async()=>{},seedCatalog:async()=>{}};
+ win.__replayRoutes=[];win.__events=[];win.__deps={track:(name,properties)=>win.__events.push([name,{...properties}]),...core,mountSearch,parseSearch,mountGoalBoard,loadingMarkup,skeletonCardsMarkup,watchSlowLoad,initHeader,setHeaderAccount,initAnalytics:()=>Promise.resolve(null),updateReplayForRoute:hash=>win.__replayRoutes.push(hash),nextBatch:testNextBatch,e:core.escapeHtml,configured:true,loadCatalog:async()=>{calls.catalog++;return catalogLoader?catalogLoader():cards;},currentAdmin:async()=>admin,login:async()=>{admin=true;},logout:async()=>{admin=false;},currentUser:async()=>{calls.user++;return user;},userLogin:async email=>{user={uid:'approved-user',email,emailVerified:true};},requestPasswordSetup:async email=>{passwordSetupEmail=email;},userLogout:async()=>{user=null;},loadStudyState:async()=>{calls.state++;return savedCloudState;},saveStudyState:async value=>{savedCloudState=value;},requestAccountDeletion:async()=>{deletionRequested=true;},writeTerm:async value=>{saved=value;},deleteTerm:async()=>{},seedCatalog:async()=>{}};
  const body=source.replace(/^import .*;\r?\n/gm,'');
  const bindings=Object.keys(win.__deps).join(',');
  win.eval(`{ ${manualClock?'const Date=class extends window.Date {static now(){return window.__testClock.now;}};':''} const {${bindings}} = window.__deps; ${body} window.__prepareStudy=async()=>{await ensureStudyData();if(!location.hash||location.hash==='#/')home();}; }`);
@@ -126,9 +127,11 @@ test('search lazily requests only the catalog and leaving during study loading n
   const input=ui.doc.querySelector('#home-term-search');
   input.focus();assert.equal(ui.calls.catalog,0);
   input.value=terms[0].term;input.dispatchEvent(new ui.win.Event('input',{bubbles:true}));
+  assert.equal(ui.calls.catalog,0);
+  search(ui,terms[0].term);await wait(5);
   assert.deepEqual(ui.calls,{catalog:1,user:0,state:0});
   resolve(terms);await wait(5);
-  assert.ok(ui.doc.querySelector('.home-search-result'));
+  assert.ok(ui.doc.querySelector('[data-group="study"] .home-search-result'));
   assert.equal(ui.calls.user,0);
  }finally{ui.close();}
  let finish;
@@ -715,7 +718,7 @@ test('pressing a category card starts that category right away',async()=>{
 test('mobile search icon opens the field and closes with Escape or outside click without eager loading',async()=>{
  const ui=await setup({mobile:true,preloadStudy:false});try{
   const toggle=ui.doc.querySelector('.header-search-toggle'),wrapper=toggle.parentElement;
-  assert.equal(toggle.getAttribute('aria-label'),'단어 검색 열기');
+  assert.equal(toggle.getAttribute('aria-label'),'검색 열기');
   assert.equal(toggle.getAttribute('aria-expanded'),'false');
   toggle.click();
   assert.ok(wrapper.classList.contains('is-open'));
@@ -730,33 +733,52 @@ test('mobile search icon opens the field and closes with Escape or outside click
  }finally{ui.close();}
 });
 
-test('home search filters saved terms, reveals definitions and clears results safely',async()=>{
+const search=(ui,query)=>{
+ ui.doc.querySelector('#home-term-search').value=query;
+ ui.doc.querySelector('#home-search-form').dispatchEvent(new ui.win.Event('submit',{bubbles:true,cancelable:true}));
+};
+
+test('search opens a screen of its own with one group each, the current page first',async()=>{
  const ui=await setup({authenticated:false});try{
-  assert.equal(ui.doc.querySelector('.home-sections').firstElementChild.getAttribute('aria-labelledby'),'ai-guide-title');
   assert.equal(ui.doc.querySelector('.header-login').previousElementSibling.className,'header-search');
-  assert.equal(ui.doc.querySelector('#home-search-title'),null);
-  const input=ui.doc.querySelector('#home-term-search');
-  input.value=terms[0].term;input.dispatchEvent(new ui.win.Event('input',{bubbles:true}));
-  assert.equal(ui.doc.querySelector('#header-search-panel').hidden,false);
-  input.dispatchEvent(new ui.win.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
-  assert.equal(ui.doc.querySelector('#header-search-panel').hidden,true);
-  ui.doc.querySelector('#home-search-form').dispatchEvent(new ui.win.Event('submit',{bubbles:true,cancelable:true}));
-  assert.equal(ui.doc.querySelector('#header-search-panel').hidden,false);
-  const result=ui.doc.querySelector('.home-search-result');
-  assert.ok(result.textContent.includes(terms[0].term));
-  assert.ok(!ui.doc.querySelector('#home-search-results').textContent.includes(terms[0].definition));
+  assert.equal(ui.doc.querySelector('#home-term-search').placeholder,'팀원, 가이드, 단어 검색');
+  const groups=()=>[...ui.doc.querySelectorAll('.search-group')].map(el=>el.dataset.group);
+  // Typing alone opens nothing.
+  search(ui,'  ');await wait(5);
+  assert.equal(ui.doc.querySelector('.search-results'),null);
+  // From the guide screen, so guides come first; the rest keep the menu order.
+  search(ui,'디자인');await wait(10);
+  assert.ok(ui.win.location.hash.startsWith('#/search?q='));
+  assert.match(ui.doc.querySelector('h1').textContent,/‘디자인’ 검색 결과/);
+  assert.equal(groups()[0],'guide');
+  assert.ok(groups().includes('study'));
+  const guides=()=>ui.doc.querySelectorAll('[data-group="guide"] li').length;
+  assert.equal(ui.doc.querySelectorAll('[data-group="study"] li').length,5);
+  ui.doc.querySelector('[data-search-more="study"]').click();
+  assert.ok(ui.doc.querySelectorAll('[data-group="study"] li').length>5);
+  assert.ok(guides()>0);
+  // A word opens its meaning in a new window, without showing the definition here.
+  search(ui,terms[0].term);await wait(10);
+  const result=ui.doc.querySelector('[data-group="study"] a');
   assert.equal(result.getAttribute('href'),'./#/term/'+encodeURIComponent(terms[0].id));
   assert.equal(result.target,'_blank');
   assert.ok(result.rel.includes('noopener'));
-  const english=terms.find(term=>term.englishTerm);
-  input.value=english.englishTerm.toUpperCase();input.dispatchEvent(new ui.win.Event('input',{bubbles:true}));
-  assert.ok(ui.doc.querySelector('#home-search-results').textContent.includes(english.term));
-  input.value='<img src=x onerror=alert(1)>';input.dispatchEvent(new ui.win.Event('input',{bubbles:true}));
-  assert.equal(ui.doc.querySelectorAll('.home-search-result').length,0);
-  assert.ok(ui.doc.querySelector('#home-search-status').textContent);
-  input.value='  ';input.dispatchEvent(new ui.win.Event('input',{bubbles:true}));
-  assert.equal(ui.doc.querySelector('#home-search-status').textContent,'');
-  assert.equal(ui.doc.querySelector('#header-search-panel').hidden,true);
+  assert.ok(!ui.doc.querySelector('.search-results').textContent.includes(terms[0].definition));
+  search(ui,'<img src=x onerror=alert(1)>');await wait(10);
+  assert.equal(ui.doc.querySelectorAll('.search-group,.search-results img').length,0);
+  assert.equal(ui.doc.querySelector('.search-status').textContent,'검색 결과가 없어요. 다른 단어로 검색해보세요.');
+ }finally{ui.close();}
+});
+
+test('teammates of every class are found, and a result opens their class on the goal screen',async()=>{
+ const ui=await setup({hash:'#/goal',authenticated:false,preloadStudy:false});try{
+  search(ui,'달팽이');await wait(10);
+  const row=ui.doc.querySelector('[data-group="goal"] a');
+  assert.equal(ui.doc.querySelector('.search-group').dataset.group,'goal');
+  assert.match(row.textContent,/달팽이 · 목요일 반/);
+  ui.win.location.hash=row.getAttribute('href');await wait(150);
+  assert.equal(ui.doc.querySelector('[data-team-tab][aria-pressed="true"]').dataset.teamTab,'sample-thu');
+  assert.equal(ui.doc.activeElement,ui.doc.querySelector('[data-member="0"]'));
  }finally{ui.close();}
 });
 
@@ -799,4 +821,14 @@ test('nav account shows the profile photo, a placeholder without one, and login 
   assert.equal(link().classList.contains('header-avatar'),false);
   assert.equal(win.localStorage.getItem('jarvist-header-account'),null);
  }finally{win.close();}
+});
+
+test('a study session is reported once when it starts and once when it is finished',async()=>{
+ const ui=await setup({cards:terms.slice(0,2),hash:'#/study'});
+ try{
+  ui.doc.querySelector('[data-action="start"]').dataset.category='x';ui.click('start');await wait(20);
+  ui.click('known');await wait(10);ui.click('unknown');await wait(10);
+  const events=JSON.parse(JSON.stringify(ui.win.__events));
+  assert.deepEqual(events,[['study_started',{mode:'normal',category:'전체',card_count:2}],['study_completed',{mode:'normal',category:'전체',card_count:2,unknown_count:1}]]);
+ }finally{ui.close();}
 });

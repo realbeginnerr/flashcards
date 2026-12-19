@@ -1,7 +1,8 @@
 import {initHeader,setHeaderAccount} from './header.js';
 import {mountGoalBoard} from './grapes.js';
+import {mountSearch,parseSearch} from './search.js';
 import {loadingMarkup,skeletonCardsMarkup,watchSlowLoad} from './loading.js';
-import {initAnalytics,updateReplayForRoute} from './analytics.js';
+import {initAnalytics,updateReplayForRoute,track} from './analytics.js';
 import {CATEGORIES,emptyState,eligible,unknownCards,nextBatch,rate,completeBatch,resetScope,bilingual,escapeHtml as e} from './core.js';
 import {loadCatalog,configured,currentAdmin,login,logout,currentUser,userLogin,requestPasswordSetup,userLogout,loadStudyState,saveStudyState,requestAccountDeletion,writeTerm,deleteTerm,seedCatalog} from './cloud.js';
 const main=document.querySelector('#main'),notice=document.querySelector('#notice');
@@ -110,33 +111,34 @@ function studyFieldSection(hidden){
  const unknown=unknownCards(terms,state).length;
  return `<section class="study-field-section" aria-labelledby="start-title"${hidden?' hidden':''}><div class="start-panel"><div class="panel-heading">${STUDY_HEADING}</div>${categoryGroupsMarkup((categories,name)=>`<ul class="ai-task-grid category-list" aria-label="${name}">${categories.map(categoryCard).join('')}</ul>`)}<div class="start-actions">${button(`<span class="review-copy">틀린 단어 복습 <span class="count">${unknown}</span></span>${arrow}`,'review','secondary')}</div></div></section>`;
 }
+// The guide cards of the 가이드 screen; the search screen looks through the same list.
+const aiTasks=[
+ ['Threads 마케팅','M4 5h16v11H9l-5 4V5M8 9h8M8 12h5','기획, 2D 디자인 업무 포함'],
+ ['Instagram 마케팅','M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zM16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0M17 7h.01','피드·릴스 기획, 이미지 제작 포함'],
+ ['Youtube 마케팅','M3 5h18v14H3zM10 9l5 3-5 3z','기획, 대본, 썸네일 업무 포함'],
+ ['브런치스토리 마케팅','M4 4h16v16H4zM8 8h8M8 12h8M8 16h5','글쓰기 업무 포함'],
+ ['링크드인 마케팅','M4 4h16v16H4zM8 10v7M8 7h.01M12 17v-7M12 13a3 3 0 0 1 6 0v4','기획, 글쓰기, 프로필 관리 업무 포함'],
+ ['이메일 마케팅','M3 5h18v14H3zM3 6l9 7 9-7','뉴스레터 기획, 작성, 발송 업무 포함'],
+ ['상세 페이지 기획','M5 3h10l4 4v14H5zM15 3v4h4M8 11h8M8 14h8M8 17h5','상품 조사, 섹션 구성, 문구 기획 업무 포함'],
+ ['상세 페이지 디자인','M5 3h14v18H5zM8 7h8v5H8zM8 16h8','기획, 문구, 디자인 업무 포함'],
+ ['웹/앱 기획','M3 4h8v6H3zM13 14h8v6h-8zM7 10v4h6','요구사항, 화면 흐름, 기획서 업무 포함'],
+ ['웹/앱 UXUI 디자인','M3 4h18v16H3zM3 9h18M7 6.5h.01M10 6.5h.01M9 13l-2 2 2 2M15 13l2 2-2 2','기획, UI 디자인, 테스트 업무 포함'],
+ ['웹/앱 개발 (F/E, B/E)','M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16','화면 개발, 서버·데이터 개발, 배포 업무 포함'],
+ ['브랜드 디자인','M12 3l3 6 6 3-6 3-3 6-3-6-6-3 6-3z','로고, 브랜드 가이드, 패키지 디자인 업무 포함'],
+ ['PDF 디자인','M5 3h9l5 5v13H5zM14 3v5h5M8 12h8M8 16h8','포트폴리오, 사업소개서 제작 업무 포함'],
+ ['이미지 제작','M3 4h18v16H3zM3 16l5-5 4 4 3-3 6 6M15.5 8.5h.01','상품·SNS 이미지 생성, 편집 업무 포함'],
+ ['영상 제작','M3 6h13v12H3zM16 10l5-3v10l-5-3','영상 기획, 촬영, 편집 업무 포함'],
+ ['프로젝트 관리 (PM)','M8 5H4v16h16V5h-4M8 3h8v4H8zM8 12h8M8 16h5','일정, 요구사항, 진행 관리 포함'],
+ ['사업 전략 (CEO)','M3 20h18M6 16v-4M11 16V9M16 16V6M14 6h4v4','사업 목표, 시장 조사, 수익 모델 기획 포함'],
+ ['식단 관리','M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 3c-2 1-3 4-3 8h3v10','식단 계획, 식사 기록 업무 포함'],
+ ['운동 관리','M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12','운동 계획, 운동 기록 업무 포함']
+];
+const guidePages={'Threads 마케팅':'./thread-marketer.html','상세 페이지 디자인':'./detail-page-designer.html','웹/앱 UXUI 디자인':'./uxui-designer.html'};
 function home(){
  session=null;dirty=false;editing=null;
  const studySection=studyFieldSection(true);
- const aiTasks=[
-  ['Threads 마케팅','M4 5h16v11H9l-5 4V5M8 9h8M8 12h5','기획, 2D 디자인 업무 포함'],
-  ['Instagram 마케팅','M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zM16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0M17 7h.01','피드·릴스 기획, 이미지 제작 포함'],
-  ['Youtube 마케팅','M3 5h18v14H3zM10 9l5 3-5 3z','기획, 대본, 썸네일 업무 포함'],
-  ['브런치스토리 마케팅','M4 4h16v16H4zM8 8h8M8 12h8M8 16h5','글쓰기 업무 포함'],
-  ['링크드인 마케팅','M4 4h16v16H4zM8 10v7M8 7h.01M12 17v-7M12 13a3 3 0 0 1 6 0v4','기획, 글쓰기, 프로필 관리 업무 포함'],
-  ['이메일 마케팅','M3 5h18v14H3zM3 6l9 7 9-7','뉴스레터 기획, 작성, 발송 업무 포함'],
-  ['상세 페이지 기획','M5 3h10l4 4v14H5zM15 3v4h4M8 11h8M8 14h8M8 17h5','상품 조사, 섹션 구성, 문구 기획 업무 포함'],
-  ['상세 페이지 디자인','M5 3h14v18H5zM8 7h8v5H8zM8 16h8','기획, 문구, 디자인 업무 포함'],
-  ['웹/앱 기획','M3 4h8v6H3zM13 14h8v6h-8zM7 10v4h6','요구사항, 화면 흐름, 기획서 업무 포함'],
-  ['웹/앱 UXUI 디자인','M3 4h18v16H3zM3 9h18M7 6.5h.01M10 6.5h.01M9 13l-2 2 2 2M15 13l2 2-2 2','기획, UI 디자인, 테스트 업무 포함'],
-  ['웹/앱 개발 (F/E, B/E)','M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16','화면 개발, 서버·데이터 개발, 배포 업무 포함'],
-  ['브랜드 디자인','M12 3l3 6 6 3-6 3-3 6-3-6-6-3 6-3z','로고, 브랜드 가이드, 패키지 디자인 업무 포함'],
-  ['PDF 디자인','M5 3h9l5 5v13H5zM14 3v5h5M8 12h8M8 16h8','포트폴리오, 사업소개서 제작 업무 포함'],
-  ['이미지 제작','M3 4h18v16H3zM3 16l5-5 4 4 3-3 6 6M15.5 8.5h.01','상품·SNS 이미지 생성, 편집 업무 포함'],
-  ['영상 제작','M3 6h13v12H3zM16 10l5-3v10l-5-3','영상 기획, 촬영, 편집 업무 포함'],
-  ['프로젝트 관리 (PM)','M8 5H4v16h16V5h-4M8 3h8v4H8zM8 12h8M8 16h5','일정, 요구사항, 진행 관리 포함'],
-  ['사업 전략 (CEO)','M3 20h18M6 16v-4M11 16V9M16 16V6M14 6h4v4','사업 목표, 시장 조사, 수익 모델 기획 포함'],
-  ['식단 관리','M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 3c-2 1-3 4-3 8h3v10','식단 계획, 식사 기록 업무 포함'],
-  ['운동 관리','M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12','운동 계획, 운동 기록 업무 포함']
- ];
  const requestCard=`<li><a class="card ai-task-card ai-task-link ai-request-card" href="https://www.instagram.com/uxui_needesignlab/" aria-label="다른 가이드가 필요하다면? (인스타그램)"><span class="ai-task-icon ai-task-logo ai-request-robot" aria-hidden="true">🤖</span><h4>다른 가이드가 필요하다면?</h4><span class="ai-request-description">필요한 가이드를 인스타그램 DM으로 알려주세요.</span><span class="ai-task-open">DM으로 요청하기</span></a></li>`;
  const platformLogos={'Threads 마케팅':'threads.svg','Instagram 마케팅':'instagram.svg','Youtube 마케팅':'youtube.svg','브런치스토리 마케팅':'brunchstory.png','링크드인 마케팅':'linkedin.svg','이메일 마케팅':'gmail.svg','PDF 디자인':'pdf.svg'};
- const guidePages={'Threads 마케팅':'./thread-marketer.html','상세 페이지 디자인':'./detail-page-designer.html','웹/앱 UXUI 디자인':'./uxui-designer.html'};
  // In each group, cards that already have a step page come first; the rest keep the list order above.
  const taskGroups=[
   [FIELD_GROUPS.business,['사업 전략 (CEO)']],
@@ -168,6 +170,7 @@ function begin(mode='normal',queue){
   if(mode==='page'&&!cards.length)return empty('이 페이지의 단어를 찾지 못했어요.','단어 목록이 바뀌었을 수 있어요. 홈에서 다른 단어를 학습해보세요.');
   session={mode,scope:'전체',remaining:cards.slice(10),queue:cards.slice(0,10),index:0,back:false,ratings:{},history:[],future:[],done:false};
  }
+ track('study_started',{mode:session.mode,category:session.scope,card_count:session.queue.length});
  study();
 }
 function empty(title,description){session=null;render(`<section class="empty-state"><span class="eyebrow">가볍게, 다시 시작</span><h1 tabindex="-1">${e(title)}</h1><p>${e(description)}</p>${button('학습하러 가기','home')}</section>`);}
@@ -305,9 +308,11 @@ function redoRating(){
  persist();if(active.index===active.queue.length)finish();else study();
 }
 function finish(){
- const s=session;s.done=true;
+ // finish() can run again for the same session, to redraw it after an interrupted animation.
+ const s=session,first=!s.done;s.done=true;
  if(s.mode==='normal'){state=completeBatch(state,s.scope,s.ids);persist();}
  const unknown=s.queue.filter(t=>s.ratings[t.id]==='unknown'),known=s.queue.length-unknown.length;
+ if(first)track('study_completed',{mode:s.mode,category:s.scope,card_count:s.queue.length,unknown_count:unknown.length});
  const next=s.mode==='normal'?nextBatch(terms,state,s.scope):s.remaining;
  const allDone=s.mode==='normal'&&!next.length;
  const completedScope=s.scope==='전체'?'전체 단어':`${HOME_CATEGORY_LABELS[s.scope]||s.scope} 관련 단어`;
@@ -493,12 +498,24 @@ async function openTerm(){
   if(location.hash===requestedHash)render(`<section class="empty-state"><h1 tabindex="-1">단어를 불러오지 못했어요.</h1><p>잠시 후 다시 시도해주세요.</p>${button('다시 시도','retry')}</section>`);
  }
 }
-// One screen per class: my card first, my classmates' cards under it.
-function goal(){session=null;dirty=false;render(`<div class="home-sections goal"><h1 class="sr-only" tabindex="-1">목표</h1><section class="study-field-section" aria-labelledby="menu-page-title"><div class="start-panel"></div></section></div>`,{wide:true});mountGoalBoard(main.querySelector('.goal .start-panel'),window);}
+// Search results, on a screen of their own (docs/prd.md 6장 ‘검색창 정책’).
+function searchScreen(){
+ session=null;dirty=false;
+ const {query,from}=parseSearch(location.hash);
+ // amp-mask: the heading and rows repeat what was typed, so a recording must not show them.
+ render(`<div class="home-sections search amp-mask" data-amp-mask><section class="study-field-section" aria-labelledby="search-title"><div class="start-panel"><div class="panel-heading"><h1 id="search-title" tabindex="-1">‘${e(query)}’ 검색 결과</h1></div></div></section></div>`,{wide:true});
+ const field=document.querySelector('#home-term-search');if(field)field.value=query;
+ if(!query)return;
+ const guides=aiTasks.map(([title,,description])=>({title,description,href:guidePages[title]}));
+ mountSearch({root:main.querySelector('.search .start-panel'),window,query,from,guides,getTerms:()=>catalogReady?terms:null,loadTerms:async()=>{await ensureCatalog();return terms;},e,bilingual});
+}
+// The goal screen is one screen per class: my card first, my classmates' cards after it.
+// ‘#/goal/<class>/<n>’, from a search result, opens that class at that teammate’s card.
+function goal(){const [,team,member]=location.hash.match(/^#\/goal\/([^/]+)\/(\d+)$/)||[];session=null;dirty=false;render(`<div class="home-sections goal"><h1 class="sr-only" tabindex="-1">목표</h1><section class="study-field-section" aria-labelledby="menu-page-title"><div class="start-panel"></div></section></div>`,{wide:true});mountGoalBoard(main.querySelector('.goal .start-panel'),window,team?{open:{team:decodeURIComponent(team),member}}:undefined);}
 function route(){
  // 목표 is the first screen: an address without a route opens it. 가이드 stays at #/.
  if(!location.hash)history.replaceState(null,'','#/goal');
- if(location.hash==='#/goal')return goal();if(location.hash.startsWith('#/term/'))return openTerm();if(location.hash.startsWith(PAGE_STUDY_PREFIX))return openPageStudy();if(location.hash==='#/study')return openStudy();if(location.hash.startsWith('#/admin'))return admin();if(location.hash.startsWith('#/login'))return userAccount();return home();}
+ if(location.hash==='#/goal'||location.hash.startsWith('#/goal/'))return goal();if(location.hash.startsWith('#/search'))return searchScreen();if(location.hash.startsWith('#/term/'))return openTerm();if(location.hash.startsWith(PAGE_STUDY_PREFIX))return openPageStudy();if(location.hash==='#/study')return openStudy();if(location.hash.startsWith('#/admin'))return admin();if(location.hash.startsWith('#/login'))return userAccount();return home();}
 window.addEventListener('hashchange',()=>{if(dirty&&!canLeave()){history.replaceState(null,'','#/admin');return;}dirty=false;route();});
 document.addEventListener('click',ev=>{
  const link=ev.target.closest('a[href]');
@@ -520,5 +537,5 @@ window.addEventListener('popstate',()=>{
  dirty=false;route();
 });
 
-initHeader({document,window,getTerms:()=>catalogReady?terms:null,loadTerms:async()=>{await ensureCatalog();return terms;},e,bilingual,exampleBlock,loadAccount:async()=>{if(!configured)return null;const user=await currentUser();return user?{photoURL:user.photoURL,isAdmin:Boolean(await currentAdmin())}:null;}});
+initHeader({document,window,navigate:hash=>{window.location.hash=hash;},loadAccount:async()=>{if(!configured)return null;const user=await currentUser();return user?{photoURL:user.photoURL,isAdmin:Boolean(await currentAdmin())}:null;}});
 route();

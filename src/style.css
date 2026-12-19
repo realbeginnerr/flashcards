@@ -269,6 +269,29 @@ a.grape:hover{box-shadow:0 0 0 var(--border-width-md) var(--layer-brand)}
 /* The top line of every card: whose it is. Without a class it takes no room. */
 .grape-mark{display:flex;align-items:center;gap:var(--space-04);margin-bottom:var(--space-04)}
 .grape-mark:empty{display:none}
+/* Deadline right after the name: a ghost button, small (32px) without making the line taller. */
+.card-due{display:inline-flex;align-items:center;gap:var(--space-02);flex:none;min-height:var(--control-height-sm);margin-block:calc(-1 * var(--space-02));padding:0 var(--space-02);border-radius:var(--radius-sm);background:transparent;color:var(--interactive);font-size:var(--type-body-size);white-space:nowrap}
+.card-due:hover{background:var(--layer-brand)}
+.card-due:focus-visible{outline:var(--border-width-md) solid var(--focus)}
+.card-due svg{width:var(--icon-sm);height:var(--icon-sm);fill:currentColor}
+.team-notice{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-04);margin-bottom:var(--space-05);padding:var(--space-05);border-left:var(--space-02) solid var(--interactive);background:var(--layer-brand);font-size:var(--type-body-size);word-break:keep-all}
+.team-notice p{margin:0}
+.team-notice .btn{min-height:var(--control-height-sm)}
+/* Calendar (Carbon date picker): 40px days, the chosen one filled, today underlined. */
+.calendar-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-03)}
+.calendar-head button{display:grid;place-items:center;width:var(--control-height-md);height:var(--control-height-md);background:transparent;color:var(--text-primary)}
+.calendar-head svg{width:var(--icon-sm);height:var(--icon-sm);fill:currentColor}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));justify-items:center;margin-bottom:var(--space-05)}
+.calendar-week,.calendar-day{display:grid;place-items:center;width:100%;height:var(--control-height-md);font-size:var(--type-body-size)}
+.calendar-week{color:var(--text-secondary)}
+.calendar-day{background:transparent;color:var(--text-primary)}
+button.calendar-day:not(:disabled):hover{background:var(--layer-brand)}
+.calendar-day:disabled{opacity:.5;cursor:default}
+.calendar-day.is-today{color:var(--interactive);font-weight:var(--weight-semibold);text-decoration:underline}
+.calendar-day.is-chosen,button.calendar-day.is-chosen:not(:disabled):hover{background:var(--interactive);color:var(--text-on-color)}
+.calendar-head button:focus-visible,.calendar-day:focus-visible{outline:var(--border-width-md) solid var(--focus);outline-offset:-2px}
+/* The leader’s button for a teammate’s request: a small (32px) button on the card’s top line, not taller than the line. */
+.grape-mark>.leave-review{margin-block:calc(-1 * var(--space-02));margin-left:auto;min-height:var(--control-height-sm);padding:0 var(--space-05)}
 .grape-badge{flex:none;margin-left:auto;padding:var(--space-02) var(--space-03);border-radius:var(--radius-full);background:var(--interactive);color:var(--text-on-color);font-size:var(--type-tag-size);line-height:var(--type-tag-line);letter-spacing:var(--type-tag-track);font-weight:var(--weight-regular)}
 /* Save and cancel stay at the bottom of the popup while the long list of steps scrolls. */
 .goal-editor-foot{position:sticky;bottom:calc(-1 * var(--space-05));margin:var(--space-05) calc(-1 * var(--space-05)) calc(-1 * var(--space-05));background:var(--background);border-top:var(--border-width-sm) solid var(--border-subtle)}
@@ -294,6 +317,14 @@ a.grape:hover{box-shadow:0 0 0 var(--border-width-md) var(--layer-brand)}
 .goal-choices li:first-child button{border-top:0}
 .goal-choices [aria-current="true"]{background:var(--layer-brand);color:var(--text-primary);font-weight:var(--weight-semibold)}
 .home-sections.goal{gap:0}
+/* Search results: one group after another, rows like the header’s result rows. */
+.search-group{margin-top:var(--space-07)}
+.search-list{display:grid;gap:var(--space-04);margin:0;padding:0;list-style:none}
+.search-list .home-search-result{color:var(--text-primary);text-decoration:none;flex-wrap:wrap}
+.search-list .home-search-result.is-disabled{opacity:.5}
+.search-list .home-search-result.is-disabled:hover{border-color:var(--border-subtle)}
+.search-group>.btn{margin-top:var(--space-04)}
+.grape-bunches>.team-card:focus{outline:var(--border-width-md) solid var(--focus);outline-offset:2px}
 /* Another class: the same content, so a Carbon content switcher (low contrast, 40px). */
 .team-tabs{display:flex;width:fit-content;max-width:100%;margin-bottom:var(--space-06);border:var(--border-width-sm) solid var(--border-strong);border-radius:var(--radius-sm);background:var(--layer-02);overflow-x:auto}
 .team-tabs button{flex:none;min-height:var(--control-height-md);padding:0 var(--space-05);background:transparent;color:var(--text-secondary);font-size:var(--type-body-size);white-space:nowrap}

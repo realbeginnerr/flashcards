@@ -1,6 +1,8 @@
 // Grape stickers: a goal the user names = one bunch, one chosen Step = one grape.
 // Until member accounts exist the record lives only in this browser (localStorage).
-import {membersMarkup,ownerMarkup,pendingMessage,sampleNote,switcher,teamsFor} from './team.js';
+import {DISBAND_DAYS,disbandDay,dueFor,isDisbanded,loadLeave,membersMarkup,ownerMarkup,pendingMessage,sampleNote,saveLeave,switcher,teamsFor} from './team.js';
+import {addDays,calendarMarkup,dateKey,dueButton,longDate,shiftMonth} from './deadline.js';
+import {track} from './analytics.js';
 export const GRAPE_KEY='jarvis-grapes';
 
 const chip=(id,title,steps,page=false)=>({id,title,steps,page});
@@ -31,6 +33,13 @@ export const TEMPLATES=[
  {name:'Threads 운영 시작하기',grapes:keys('thread-marketer',1,7)}
 ];
 
+// A goal name can be typed by the visitor. Only ready-made names are sent to analytics,
+// and any other name is hidden (amp-mask) in session recordings.
+const isReadyName=name=>TEMPLATES.some(template=>template.name===name);
+const goalProperties=goal=>({goal_type:isReadyName(goal.name)?goal.name:'직접 만든 목표',grape_count:goal.grapes.length});
+const nameMask=name=>isReadyName(name)?'':' amp-mask';
+// Click autocapture ignores that class and needs this attribute to leave the text out.
+const nameHidden=name=>isReadyName(name)?'':' data-amp-mask';
 export function grapeInfo(key){
  const [id,number]=String(key).split(':'),found=CHIPS.find(item=>item.id===id),step=Number(number);
  if(!found||!found.steps[step-1])return null;
@@ -88,14 +97,19 @@ const dots='<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="6" r
 const check='<svg class="card-menu-check" viewBox="0 0 32 32" aria-hidden="true"><path d="M13 24l-9-9 1.414-1.414L13 21.171 26.586 7.586 28 9 13 24z"/></svg>';
 // The ‘더보기’ menu at the top right of my card: what is done to the card itself.
 // Making it public to the class and leaving the class only exist when the card belongs to a class.
-const cardMenu=(goal,team)=>{
+const cardMenu=(goal,team,leaving,closing)=>{
  const item=(role,action,body,extra='')=>`<li role="none"><button type="button" role="${role}" data-menu-action="${action}" data-goal="${goal.id}"${extra}>${body}</button></li>`;
  const items=[item('menuitem','change','목표 변경'),item('menuitem','edit','하위 목표 변경')];
- if(team)items.push(item('menuitemcheckbox','public',`<span>팀에 공개</span>${goal.private?'':check}`,` aria-checked="${goal.private?'false':'true'}"`),item('menuitem','leave','팀 탈퇴'));
+ if(team)items.push(item('menuitemcheckbox','public',`<span>팀에 공개</span>${goal.private?'':check}`,` aria-checked="${goal.private?'false':'true'}"`),team.mineLeader?closing?item('menuitem','stay','해체 취소'):item('menuitem','disband','팀 해체'):leaving?item('menuitem','keep','탈퇴 신청 취소'):item('menuitem','leave','팀 탈퇴'));
  return `<div class="card-menu" data-card-menu="${goal.id}"><button type="button" class="card-menu-trigger" aria-haspopup="menu" aria-expanded="false" aria-label="내 카드 메뉴" title="내 카드 메뉴">${dots}</button><ul class="card-menu-list" role="menu" aria-label="내 카드 메뉴" hidden>${items.join('')}</ul></div>`;
 };
 // Every card starts with whose it is. Mine says so, with the menu at the right; without a class there is no one to tell apart.
-const markMarkup=(goal,team)=>`<div class="grape-mark">${team?ownerMarkup({name:'내 카드',avatar:'나',leader:team.mineLeader}):''}${cardMenu(goal,team)}</div>`;
+const markMarkup=(goal,team,leave,today)=>{
+ if(!team)return `<div class="grape-mark">${cardMenu(goal)}</div>`;
+ const key=`${team.id}:mine`,leaving=leave.mine.includes(team.id);
+ const due=dueButton(key,dueFor(leave,team),today,{owner:'내 카드',canSet:Boolean(team.mineLeader)});
+ return `<div class="grape-mark">${ownerMarkup({name:'내 카드',avatar:'나',leader:team.mineLeader})}${due}${leaving?'<span class="grape-badge" role="status">탈퇴 승인 대기</span>':''}${cardMenu(goal,team,leaving,Boolean(disbandDay(team,leave)))}</div>`;
+};
 // A teammate's bunch is for looking only: no links, filled grapes show the progress.
 // The count sits inside the bunch, bottom left: only the stuck number is bold.
 const countMarkup=(done,total)=>`<p class="grape-count"><strong>${done}</strong> / ${total}</p>`;
@@ -126,9 +140,12 @@ function cardMarkup(data,goal,{mark,cls,view=false}){
   return `<p class="grape-step-line">${info.href&&!view?`<a class="grape-step-link" href="${info.href}" aria-label="${index+1}번 포도알 시작하기: ${escape(info.chip.title)} Step ${info.step}. ${escape(info.title)}">${body}</a>`:body}</p>`;
  };
  const status=next?line(next,at)+(after?line(after,at+1):''):`<p class="grape-step-line">${complete?'🎉 다 완료했어요! 포도알을 모두 채웠어요.':'지금 열 수 있는 포도알은 다 붙였어요.'}</p>`;
- return `<li class="card grape-bunch ${cls}${complete?' is-complete':''}"${view?'':` data-bunch="${goal.id}"`}>${mark}<div class="grape-bunch-head"><h3 class="grape-title">${escape(goal.name)}</h3></div><div class="grape-cluster">${rows}${countMarkup(done.length,infos.length)}</div><div class="grape-next"${complete?' role="status"':''}>${status}</div><div class="grape-summary">${complete?'<span class="grape-badge">완료</span>':''}<button type="button" class="grape-detail" data-goal-action="detail" data-goal="${goal.id}" aria-haspopup="dialog" aria-label="포도알 ${infos.length}개 더보기">${more}더보기</button></div></li>`;
+ return `<li class="card grape-bunch ${cls}${complete?' is-complete':''}"${view?` data-member="${goal.id.split(':').at(-1)}" tabindex="-1"`:` data-bunch="${goal.id}"`}>${mark}<div class="grape-bunch-head"><h3 class="grape-title${nameMask(goal.name)}"${nameHidden(goal.name)}>${escape(goal.name)}</h3></div><div class="grape-cluster">${rows}${countMarkup(done.length,infos.length)}</div><div class="grape-next"${complete?' role="status"':''}>${status}</div><div class="grape-summary">${complete?'<span class="grape-badge">완료</span>':''}<button type="button" class="grape-detail" data-goal-action="detail" data-goal="${goal.id}" aria-haspopup="dialog" aria-label="포도알 ${infos.length}개 더보기">${more}더보기</button></div></li>`;
 }
-const bunchMarkup=(data,goal,teams)=>cardMarkup(data,goal,{mark:markMarkup(goal,teams.find(item=>item.id===goal.team)),cls:'is-mine'});
+const bunchMarkup=(data,goal,teams,leave,today)=>cardMarkup(data,goal,{mark:markMarkup(goal,teams.find(item=>item.id===goal.team),leave,today),cls:'is-mine'});
+// My card of a closed class, under ‘기타’: the class is gone, so nothing names it and there is nothing to manage.
+const closedCard=(data,goal)=>cardMarkup(data,goal,{mark:`<div class="grape-mark">${ownerMarkup({name:'내 카드',avatar:'나'})}</div>`,cls:'is-mine'});
+const OTHER='other';
 // A teammate's card: only the goal name, the number done and the total are known, so the steps come from the ready-made goal of that name.
 // One that matches none shows the bunch and the count only.
 const memberGoal=(item,id)=>{
@@ -139,7 +156,7 @@ const memberCard=({mark,item,id})=>{
  const known=memberGoal(item,id);
  if(known)return cardMarkup(known.data,known.goal,{mark,cls:'team-card',view:true});
  const complete=item.total>0&&item.done===item.total;
- return `<li class="card grape-bunch team-card${complete?' is-complete':''}">${mark}<div class="grape-bunch-head"><h3 class="grape-title">${escape(item.name)}</h3></div>${teamCluster(item.done,item.total)}<div class="grape-next"></div><div class="grape-summary">${complete?'<span class="grape-badge">완료</span>':''}</div></li>`;
+ return `<li class="card grape-bunch team-card${complete?' is-complete':''}" data-member="${id.split(':').at(-1)}" tabindex="-1">${mark}<div class="grape-bunch-head"><h3 class="grape-title${nameMask(item.name)}"${nameHidden(item.name)}>${escape(item.name)}</h3></div>${teamCluster(item.done,item.total)}<div class="grape-next"></div><div class="grape-summary">${complete?'<span class="grape-badge">완료</span>':''}</div></li>`;
 };
 const closeButton='<button type="button" class="goal-close" data-goal-action="cancel" aria-label="닫기" title="닫기"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M24 9.4 22.6 8 16 14.6 9.4 8 8 9.4l6.6 6.6L8 22.6 9.4 24l6.6-6.6 6.6 6.6 1.4-1.4-6.6-6.6z"/></svg></button>';
 // Every grape of one goal, with where each stands.
@@ -149,17 +166,25 @@ function detailMarkup(data,goal,links=true){
   const text=escape(`${info.chip.title} · Step ${info.step}. ${info.title}`),state=!info.href?'준비 중':data.done.includes(info.key)?'완료 ✓':info.key===next?.key?'지금 할 차례':'아직';
   return `<li${info.href?'':' class="is-disabled"'}><span class="grape-number">${i+1}</span>${info.href&&links?`<a href="${info.href}">${text}</a>`:`<span>${text}</span>`}<span class="grape-state">${state}</span></li>`;
  }).join('');
- return `<div class="goal-dialog-head"><h3 id="goal-dialog-title">${escape(goal.name)}</h3>${closeButton}</div><ol class="grape-list">${items}</ol>`;
+ return `<div class="goal-dialog-head"><h3 id="goal-dialog-title" class="${nameMask(goal.name).trim()}"${nameHidden(goal.name)}>${escape(goal.name)}</h3>${closeButton}</div><ol class="grape-list">${items}</ol>`;
 }
 // ‘목표 변경’ from the card menu: the ready-made goals, the current one marked.
 function changeMarkup(goal){
  const known=TEMPLATES.some(template=>template.name===goal.name);
- const option=(value,label,current)=>`<li><button type="button" data-goal-option="${value}"${current?' aria-current="true"':''}><span>${escape(label)}</span>${current?check:''}</button></li>`;
+ const option=(value,label,current)=>`<li><button type="button" class="${nameMask(label).trim()}"${nameHidden(label)} data-goal-option="${value}"${current?' aria-current="true"':''}><span>${escape(label)}</span>${current?check:''}</button></li>`;
  return `<div class="goal-dialog-head"><h3 id="goal-dialog-title">목표 변경</h3>${closeButton}</div><ul class="goal-choices" aria-label="목표 선택">${(known?'':option('keep',goal.name,true))+TEMPLATES.map((template,i)=>option(i,template.name,goal.name===template.name)).join('')}</ul>`;
 }
-// ‘팀 탈퇴’ from the card menu. Teams are not open yet, so for now it only says so.
+// ‘팀 탈퇴’ from the card menu only asks; the leader decides.
 function leaveMarkup(team){
- return `<div class="goal-dialog-head"><h3 id="goal-dialog-title">팀 탈퇴</h3>${closeButton}</div><p class="team-message">${team?`‘${escape(team.name)}’ `:''}탈퇴는 아직 준비 중이에요. 팀 기능이 열리면 이곳에서 할 수 있어요.</p><div class="grape-actions"><button type="button" class="btn primary" data-goal-action="cancel">확인</button></div>`;
+ return `<div class="goal-dialog-head"><h3 id="goal-dialog-title">팀 탈퇴</h3>${closeButton}</div><p class="team-message">‘${escape(team.name)}’ 탈퇴를 신청할까요? 팀장이 승인하면 이 반의 내 카드와 진행 기록이 바로 지워지고 되살릴 수 없어요. 승인 전에는 계속 팀원이고, 신청을 취소할 수 있어요.</p><div class="grape-actions"><button type="button" class="btn primary" data-goal-action="ask-leave">탈퇴 신청</button><button type="button" class="btn secondary" data-goal-action="cancel">취소</button></div>`;
+}
+// The leader’s ‘팀 해체’: it takes effect a week later and cannot be undone after that.
+function disbandMarkup(team,day){
+ return `<div class="goal-dialog-head"><h3 id="goal-dialog-title">팀 해체</h3>${closeButton}</div><p class="team-message">‘${escape(team.name)}’을 해체할까요? ${DISBAND_DAYS}일 뒤인 ${longDate(day)}에 해체돼요. 팀원 ${team.members.length}명도 이 반을 더 이상 볼 수 없어요. 그 전에는 취소할 수 있고, 해체한 뒤에는 되돌릴 수 없어요. 각자의 포도알 기록은 남아요.</p><div class="grape-actions"><button type="button" class="btn primary" data-goal-action="confirm-disband">해체하기</button><button type="button" class="btn secondary" data-goal-action="cancel">취소</button></div>`;
+}
+// The leader's answer to a teammate's request.
+function reviewMarkup(team,member){
+ return `<div class="goal-dialog-head"><h3 id="goal-dialog-title">탈퇴 신청</h3>${closeButton}</div><p class="team-message">‘${escape(member.nickname)}’ 님이 ‘${escape(team.name)}’ 탈퇴를 신청했어요. 승인하면 이 반의 카드와 진행 기록이 바로 지워지고 되살릴 수 없어요.</p><div class="grape-actions"><button type="button" class="btn primary" data-goal-action="approve">승인</button><button type="button" class="btn secondary" data-goal-action="reject">거절</button></div>`;
 }
 const cancelButton='<button type="button" class="btn secondary" data-goal-action="cancel">취소</button>';
 // Every card starts with this goal already chosen: a first visit, and each class that has none of mine.
@@ -174,31 +199,40 @@ function editorMarkup(draft){
 }
 
 // Draws the 목표 board inside root and keeps it up to date.
-export function mountGoalBoard(root,window,{teams=teamsFor(window.location?.hostname)}={}){
+// open: {team,member} shows that class first and moves to that teammate's card.
+export function mountGoalBoard(root,window,{teams=teamsFor(window.location?.hostname),open,today=new Date()}={}){
  const storage=()=>{try{return window.localStorage;}catch{return null;}};
  // draft: the goal being built; detail: the goal whose grapes are listed. Either one opens a popup.
  // activeTeam: the class on screen.
- // panel: a popup opened from the card menu, {kind:'change'|'leave',id}.
- let data=withDefault(loadGrapes(storage())),draft=null,detail=null,panel=null,activeTeam=null;
+ // panel: a popup opened from a card, {kind:'change'|'leave'|'review',id}.
+ let data=withDefault(loadGrapes(storage())),draft=null,detail=null,panel=null,activeTeam=open?.team||null;
  // A card joins a class by itself, the class the visitor was invited into (teams come oldest first):
  // the newest class that has none of their cards yet, otherwise the newest one.
  // Every class then has a card: one that has none gets the default goal, so there is no empty card.
- const joined=teams.filter(team=>team.status==='member');
+ // A closed class is no longer shown, but the card I had in it stays.
+ let leave=loadLeave(storage());
+ const mineIn=teams.filter(team=>team.status==='member');
+ let joined=[],closed=[];
+ const sort=()=>{closed=mineIn.filter(team=>isDisbanded(team,leave,today));joined=mineIn.filter(team=>!closed.includes(team));};
+ sort();
  const place=next=>{
-  if(!joined.length)return next;
+  if(!mineIn.length)return next;
   const taken=new Set(next.goals.map(goal=>goal.team));
   const placed={...next,goals:next.goals.map(goal=>{
-   if(joined.some(team=>team.id===goal.team))return goal;
+   if(mineIn.some(team=>team.id===goal.team)||!joined.length)return goal;
    const team=(joined.findLast(item=>!taken.has(item.id))||joined.at(-1)).id;
    taken.add(team);return {...goal,team};
   })};
-  return joined.filter(team=>!teamGoal(placed,team.id)).reduce((all,team)=>saveGoal(all,{id:`goal-default-${team.id}`,team:team.id,...DEFAULT_GOAL}),placed);
+  return mineIn.filter(team=>!teamGoal(placed,team.id)).reduce((all,team)=>saveGoal(all,{id:`goal-default-${team.id}`,team:team.id,...DEFAULT_GOAL}),placed);
  };
  data=place(data);
+ // The tabs: classes still open, and ‘기타’ at the very end once one has closed.
+ const tabs=()=>[...teams.filter(team=>!closed.includes(team)),...(closed.length?[{id:OTHER,name:'기타'}]:[])];
  // The class on screen: it opens on one that has my card, so it is there to see.
  const current=()=>{
-  if(!teams.some(team=>team.id===activeTeam))activeTeam=(joined.find(team=>teamGoal(data,team.id))||joined[0]||teams[0])?.id;
-  return teams.find(team=>team.id===activeTeam);
+  const list=tabs();
+  if(!list.some(team=>team.id===activeTeam))activeTeam=(joined.find(team=>teamGoal(data,team.id))||joined[0]||list[0])?.id;
+  return list.find(team=>team.id===activeTeam);
  };
  // The grapes popup of my card, or of a teammate's (id ‘member:<class>:<n>’), which only lists them.
  const detailFor=id=>{
@@ -207,15 +241,41 @@ export function mountGoalBoard(root,window,{teams=teamsFor(window.location?.host
   const known=memberGoal(teams.find(item=>item.id===classId).members[Number(at)].card,id);
   return detailMarkup(known.data,known.goal,false);
  };
+ // The class of the card pressed (‘<class>:mine’ or ‘<class>:<n>’). The leader sets its deadline on their own card.
+ const dueCard=key=>{
+  const [classId,at]=key.split(':'),team=teams.find(item=>item.id===classId),canSet=at==='mine'&&Boolean(team.mineLeader);
+  const note=canSet?'반 전체에 똑같이 적용돼요.':team.mineLeader?'마감일은 내 카드에서 정해요.':'마감일은 팀장만 정할 수 있어요.';
+  return {team,due:dueFor(leave,team),canSet,note};
+ };
+ // What everyone in a class is told about it closing: the day ahead of time, and once after it has closed.
+ const notices=team=>{
+  const soon=team&&joined.includes(team)&&disbandDay(team,leave);
+  const gone=closed.filter(item=>!leave.seen.includes(item.id));
+  return (soon?`<p class="team-notice" role="status">‘${escape(team.name)}’은 ${longDate(soon)}에 해체돼요.</p>`:'')
+   +gone.map(item=>`<div class="team-notice" role="status"><p>‘${escape(item.name)}’이 해체됐어요. 내 카드는 ‘기타’에 있어요.</p><button type="button" class="btn secondary" data-goal-action="seen" data-class="${escape(item.id)}">확인</button></div>`).join('');
+ };
+ const panelMarkup=()=>{
+  if(panel.kind==='review'){
+   const [classId,at]=panel.id.split(':'),team=teams.find(item=>item.id===classId);
+   return reviewMarkup(team,team.members[Number(at)]);
+  }
+  if(panel.kind==='due'){
+   const card=dueCard(panel.id);
+   return `<div class="goal-dialog-head"><h3 id="goal-dialog-title">${escape(card.team.name)} 마감일</h3>${closeButton}</div>${calendarMarkup({month:panel.month,due:card.due,today,canSet:card.canSet,note:card.note})}`;
+  }
+  const goal=data.goals.find(item=>item.id===panel.id);
+  if(panel.kind==='disband')return disbandMarkup(joined.find(item=>item.id===goal.team),addDays(today,DISBAND_DAYS));
+  return panel.kind==='change'?changeMarkup(goal):leaveMarkup(joined.find(item=>item.id===goal.team));
+ };
  const paint=()=>{
   const team=current(),member=team?.status==='member';
   // One card per class, the class on screen; without a class, one card in all. A class still waiting shows no card of mine.
   const goal=member?teamGoal(data,team.id):data.goals[0];
-  const bunches=team&&!member&&joined.length||!goal?'':bunchMarkup(data,goal,joined);
+  const bunches=team?.id===OTHER?closed.map(item=>closedCard(data,teamGoal(data,item.id))).join(''):team&&!member&&mineIn.length||!goal?'':bunchMarkup(data,goal,joined,leave,today);
   // My card and the classmates' cards share one list, mine first: only with my card shown to the class can I see theirs.
-  const people=!team?{cards:'',note:''}:member?membersMarkup(team,{mine:goal?.private?'private':'ok',card:memberCard}):{cards:'',note:pendingMessage()};
-  const classes=teams.length>1?switcher('반 고르기',teams,activeTeam,'data-team-tab'):'';
-  root.innerHTML=`<div class="panel-heading"><h2 id="menu-page-title"><span aria-hidden="true">🍇 </span>프로젝트 <strong>목표</strong></h2><p class="muted">하위 목표 하나를 끝낼 때마다 포도알 스티커를 하나씩 붙여드릴게요.</p></div>${classes}${team?sampleNote(team):''}<ul class="grape-bunches" style="--grape-rows:${Math.max(...[10,...data.goals.map(goal=>goal.grapes.length)].map(count=>bunchRows(count).length),...TEMPLATES.map(template=>bunchRows(template.grapes.length).length))}">${bunches}${people.cards}</ul>${people.note}${draft||detail||panel?`<dialog class="goal-dialog" aria-labelledby="goal-dialog-title">${draft?editorMarkup(draft):panel?(panel.kind==='change'?changeMarkup(data.goals.find(goal=>goal.id===panel.id)):leaveMarkup(joined.find(item=>item.id===data.goals.find(goal=>goal.id===panel.id)?.team))):detailFor(detail)}</dialog>`:''}`;
+  const people=!team?{cards:'',note:''}:member?membersMarkup(team,{mine:goal?.private?'private':'ok',card:memberCard,leave,today}):{cards:'',note:team.id===OTHER?'':pendingMessage()};
+  const classes=tabs().length>1?switcher('반 고르기',tabs(),activeTeam,'data-team-tab'):'';
+  root.innerHTML=`<div class="panel-heading"><h2 id="menu-page-title"><span aria-hidden="true">🍇 </span>프로젝트 <strong>목표</strong></h2><p class="muted">하위 목표 하나를 끝낼 때마다 포도알 스티커를 하나씩 붙여드릴게요.</p></div>${classes}${team?sampleNote(team):''}${notices(team)}<ul class="grape-bunches" style="--grape-rows:${Math.max(...[10,...data.goals.map(goal=>goal.grapes.length)].map(count=>bunchRows(count).length),...TEMPLATES.map(template=>bunchRows(template.grapes.length).length))}">${bunches}${people.cards}</ul>${people.note}${draft||detail||panel?`<dialog class="goal-dialog" aria-labelledby="goal-dialog-title">${draft?editorMarkup(draft):panel?panelMarkup():detailFor(detail)}</dialog>`:''}`;
   const dialog=root.querySelector('.goal-dialog');
   if(dialog){
    dialog.showModal?.();
@@ -226,7 +286,7 @@ export function mountGoalBoard(root,window,{teams=teamsFor(window.location?.host
   }
  };
  const close=()=>{
-  const back=panel?`[data-card-menu="${panel.id}"] .card-menu-trigger`:detail?`[data-goal-action="detail"][data-goal="${detail}"]`:`[data-card-menu="${draft.id}"] .card-menu-trigger`;
+  const back=panel?panel.kind==='due'?`[data-due-key="${panel.id}"]`:panel.kind==='review'?`[data-member-key="${panel.id}"]`:`[data-card-menu="${panel.id}"] .card-menu-trigger`:detail?`[data-goal-action="detail"][data-goal="${detail}"]`:`[data-card-menu="${draft.id}"] .card-menu-trigger`;
   draft=detail=panel=null;paint();focus(back);
  };
  // Coming back from a step page with the browser's back button must show the new grapes.
@@ -237,13 +297,50 @@ export function mountGoalBoard(root,window,{teams=teamsFor(window.location?.host
   if(!saveGrapes(storage(),placed)){window.alert('이 브라우저에 저장할 수 없어요.');return false;}
   data=placed;return true;
  };
+ // Kept in this browser; false when it refuses.
+ const remember=next=>{
+  if(!saveLeave(storage(),next)){window.alert('이 브라우저에 저장할 수 없어요.');return false;}
+  leave=next;sort();return true;
+ };
+ // A request or its answer: remembered, and the popup closes.
+ const answer=next=>{
+  if(!remember(next))return;
+  const review=panel.kind==='review';
+  if(!review)return close();
+  panel=null;paint();focus(`[data-team-tab="${activeTeam}"]`);
+ };
  root.addEventListener('click',ev=>{
   const control=ev.target.closest('[data-goal-action]');
   if(!control)return;
   const {goalAction:action,goal:id}=control.dataset;
   if(action==='cancel')return close();
   if(action==='detail'){detail=id;paint();return;}
+  if(action==='review'){panel={kind:'review',id:control.dataset.memberKey};paint();return;}
+  if(action==='due'){
+   const key=control.dataset.dueKey;
+   panel={kind:'due',id:key,month:(dueCard(key).due||dateKey(today)).slice(0,7)};paint();return;
+  }
+  if(action==='month'){
+   const {step}=control.dataset;
+   panel.month=shiftMonth(panel.month,Number(step));paint();return focus(`[data-goal-action="month"][data-step="${step}"]`);
+  }
+  // Only the leader’s calendar has these two.
+  if((action==='pick-day'||action==='clear-due')&&dueCard(panel.id).canSet)return answerDue(action==='pick-day'?control.dataset.day:'');
+  if(action==='confirm-disband'){
+   const {team}=data.goals.find(goal=>goal.id===panel.id);
+   answer({...leave,disband:{...leave.disband,[team]:addDays(today,DISBAND_DAYS)}});
+  }
+  if(action==='seen'){if(remember({...leave,seen:[...leave.seen,control.dataset.class]}))paint();return;}
+  if(action==='ask-leave'){
+   const {team}=data.goals.find(goal=>goal.id===panel.id);
+   answer({...leave,mine:[...leave.mine,team]});
+  }
+  if(action==='approve'||action==='reject'){
+   const list=action==='approve'?'approved':'rejected';
+   answer({...leave,[list]:[...leave[list],panel.id]});
+  }
  });
+ const answerDue=day=>{if(remember({...leave,due:{...leave.due,[panel.id.split(':')[0]]:day}}))close();};
  // Another class: the same screen seen another way.
  root.addEventListener('click',ev=>{
   const teamTab=ev.target.closest('[data-team-tab]');
@@ -264,7 +361,11 @@ export function mountGoalBoard(root,window,{teams=teamsFor(window.location?.host
   // Grapes chosen by hand are lost on a switch, so ask first. A ready goal can be picked again.
   const edited=!TEMPLATES.some(item=>item.name===goal.name&&item.grapes.length===goal.grapes.length&&item.grapes.every(key=>goal.grapes.includes(key)));
   if(edited&&!window.confirm(`‘${goal.name}’ 다발을 다른 목표로 바꿀까요? 붙인 포도알 기록은 남아요.`))return;
-  if(!keep(saveGoal(data,{id:goal.id,team:goal.team,...template})))return;
+  // Pressing the goal already on the card changes nothing.
+  const next=saveGoal(data,{id:goal.id,team:goal.team,...template}),after=next.goals.find(item=>item.id===goal.id);
+  const changed=after.name!==goal.name||after.grapes.join()!==goal.grapes.join();
+  if(!keep(next))return;
+  if(changed)track('goal_saved',goalProperties(after));
   close();
  };
  // The ‘더보기’ menu on my card.
@@ -295,13 +396,19 @@ export function mountGoalBoard(root,window,{teams=teamsFor(window.location?.host
    keep({...data,goals});paint();
    return focus(`[data-card-menu="${id}"] .card-menu-trigger`);
   }
+  if(action==='keep'||action==='stay'){
+   const {team}=data.goals.find(item=>item.id===id);
+   const {[team]:_,...disband}=leave.disband;
+   if(remember(action==='keep'?{...leave,mine:leave.mine.filter(value=>value!==team)}:{...leave,disband}))paint();
+   return focus(`[data-card-menu="${id}"] .card-menu-trigger`);
+  }
   if(action==='edit'){
    // ‘하위 목표 변경’: pick the grapes (steps) of this card by hand.
    const goal=data.goals.find(item=>item.id===id);
    draft={id,name:goal.name,grapes:new Set(goal.grapes)};
    paint();return focus('.goal-name input');
   }
-  panel={kind:action==='change'?'change':'leave',id};
+  panel={kind:action==='change'||action==='disband'?action:'leave',id};
   paint();
  });
  root.addEventListener('keydown',ev=>{
@@ -336,9 +443,28 @@ export function mountGoalBoard(root,window,{teams=teamsFor(window.location?.host
   const error=root.querySelector('.goal-error');
   if(!draft.grapes.size){error.textContent='포도알을 하나 이상 골라주세요.';return;}
   const {id}=draft;
-  if(keep(saveGoal(data,{...draft,name:draft.name.trim()||'내 목표',grapes:[...draft.grapes]}))){draft=null;paint();focus(`[data-card-menu="${id||data.goals.at(-1).id}"] .card-menu-trigger`);}
+  const before=data.goals.find(item=>item.id===id);
+  if(keep(saveGoal(data,{...draft,name:draft.name.trim()||'내 목표',grapes:[...draft.grapes]}))){
+   const after=data.goals.find(item=>item.id===id)||data.goals.at(-1);
+   // Saving without changing anything is not reported.
+   if(after.name!==before?.name||after.grapes.join()!==before.grapes.join())track('goal_saved',goalProperties(after));
+   draft=null;paint();focus(`[data-card-menu="${id||data.goals.at(-1).id}"] .card-menu-trigger`);}
  });
  paint();
+ // Later than the app's own scroll to the top of a new screen.
+ if(open)window.setTimeout(()=>{const card=root.querySelector(`[data-member="${open.member}"]`);card?.scrollIntoView?.({block:'center'});card?.focus({preventScroll:true});},100);
+}
+
+// A sticker put on or taken off, and every goal that the new sticker completed.
+function trackGrape(data,key,on){
+ const info=grapeInfo(key);
+ if(!info)return;
+ const step={chip_id:info.chip.id,chip:info.chip.title,step:info.step};
+ if(!on)return track('grape_removed',step);
+ track('grape_added',{...step,sticker_count:data.done.length});
+ // A visitor who never changed the goal has none stored: the default one is what they see.
+ for(const goal of withDefault(data).goals)
+  if(goal.grapes.includes(key)&&goal.grapes.every(value=>data.done.includes(value)))track('goal_completed',goalProperties(goal));
 }
 
 // Step page buttons ("Step N 다 했어요"), added at build time and hidden until this runs.
@@ -355,8 +481,9 @@ export function initGrapeSteps({document,window}){
   }
  };
  for(const button of buttons)button.addEventListener('click',()=>{
-  const data=loadGrapes(storage()),key=button.dataset.grapeKey;
-  if(!saveGrapes(storage(),setDone(data,key,!data.done.includes(key))))window.alert('이 브라우저에 저장할 수 없어요.');
+  const data=loadGrapes(storage()),key=button.dataset.grapeKey,on=!data.done.includes(key),next=setDone(data,key,on);
+  if(!saveGrapes(storage(),next))window.alert('이 브라우저에 저장할 수 없어요.');
+  else trackGrape(next,key,on);
   paint();
  });
  window.addEventListener('pageshow',paint);

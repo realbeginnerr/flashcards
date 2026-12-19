@@ -1,5 +1,6 @@
 import { firebaseConfig,adminEmail } from '../config.js';
 import { normalizeCatalog,normalizeTerm,parseState } from './core.js';
+import { identifyUser,resetUser } from './analytics.js';
 export const configured=Boolean(firebaseConfig?.apiKey&&firebaseConfig?.projectId&&firebaseConfig?.authDomain);
 let cloudPromise;
 export function cloud(){
@@ -22,17 +23,21 @@ export async function loadCatalog(){
 export async function currentAdmin(){
  const c=await cloud();await c.auth.authStateReady();
  const u=c.auth.currentUser;
- return u&&u.emailVerified&&u.email?.toLowerCase()===adminEmail.toLowerCase()?u:null;
+ if(!(u&&u.emailVerified&&u.email?.toLowerCase()===adminEmail.toLowerCase()))return null;
+ identifyUser(u.uid);return u;
 }
 export async function login(){
  const {auth,authSDK}=await cloud();const provider=new authSDK.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});
  await authSDK.signInWithPopup(auth,provider);
  if(!await currentAdmin()){await authSDK.signOut(auth);throw new Error('이 계정에는 관리 권한이 없어요. 관리자 계정으로 다시 로그인해주세요.');}
 }
-export async function logout(){const {auth,authSDK}=await cloud();await authSDK.signOut(auth);}
+export async function logout(){const {auth,authSDK}=await cloud();await authSDK.signOut(auth);resetUser();}
 export async function currentUser(){
  const {auth}=await cloud();await auth.authStateReady();
- return auth.currentUser?.emailVerified?auth.currentUser:null;
+ const user=auth.currentUser?.emailVerified?auth.currentUser:null;
+ // Signed-out visitors keep their anonymous id: only logging out resets it.
+ if(user)identifyUser(user.uid);
+ return user;
 }
 export async function userLogin(email,password){
  const {auth,authSDK}=await cloud();
@@ -42,13 +47,14 @@ export async function userLogin(email,password){
   await authSDK.signOut(auth);
   throw new Error('이메일 인증이 필요해요. 방금 보낸 인증 메일을 확인한 뒤 다시 로그인해주세요.');
  }
+ identifyUser(result.user.uid);
  return result.user;
 }
 export async function requestPasswordSetup(email){
  const {auth,authSDK}=await cloud();
  await authSDK.sendPasswordResetEmail(auth,email.trim());
 }
-export async function userLogout(){const {auth,authSDK}=await cloud();await authSDK.signOut(auth);}
+export async function userLogout(){const {auth,authSDK}=await cloud();await authSDK.signOut(auth);resetUser();}
 export async function loadStudyState(){
  const user=await currentUser();if(!user)return null;
  const {db,fs}=await cloud();const snap=await fs.getDoc(fs.doc(db,'users',user.uid,'study','state'));

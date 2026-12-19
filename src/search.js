@@ -1,0 +1,63 @@
+// The search results screen (docs/prd.md 6장 ‘검색창 정책’): teammates, guides and words,
+// shown as groups with a heading each, the group of the page the search came from first.
+import {loadingMarkup} from './loading.js';
+import {loadGrapes} from './grapes.js';
+import {isDisbanded,loadLeave,teamsFor} from './team.js';
+
+export const SEARCH_LIMIT=5;
+const normalize=value=>String(value||'').trim().normalize('NFKC').toLocaleLowerCase();
+// Menu order: 목표, 가이드, 단어장.
+const GROUPS=[['goal','목표'],['guide','가이드'],['study','단어장']];
+
+export function searchHash(query,from){return `#/search?q=${encodeURIComponent(query)}&from=${from}`;}
+export function parseSearch(hash){
+ const params=new URLSearchParams(hash.split('?')[1]||''),from=params.get('from');
+ return {query:(params.get('q')||'').trim(),from:GROUPS.some(([id])=>id===from)?from:'goal'};
+}
+
+const row=(e,href,title,detail,extra='')=>`<li><a class="home-search-result" href="${href}"${extra}><span class="search-term">${e(title)}</span>${detail?`<span class="search-english">${e(detail)}</span>`:''}<span class="search-open" aria-hidden="true">→</span></a></li>`;
+
+export function mountSearch({root,window,query,from,guides,getTerms,loadTerms,e,bilingual,teams=teamsFor(window.location?.hostname)}){
+ const needle=normalize(query),open=new Set();
+ const matches=(...values)=>values.some(value=>normalize(value).includes(needle));
+ // A class shows its cards only to someone whose own card it can see.
+ let privateTeams=new Set();
+ try{privateTeams=new Set(loadGrapes(window.localStorage).goals.filter(goal=>goal.private).map(goal=>goal.team));}catch{}
+ const joined=teams.filter(team=>team.status==='member');
+ let storage=null;try{storage=window.localStorage;}catch{}
+ const state=loadLeave(storage),{approved}=state,running=joined.filter(team=>!isDisbanded(team,state,new Date()));
+ const people=running.filter(team=>!privateTeams.has(team.id)).flatMap(team=>team.members.map((member,i)=>({team,member,i})))
+  .filter(({team,member,i})=>!approved.includes(`${team.id}:${i}`)&&matches(member.nickname,member.card.name))
+  .map(({team,member,i})=>row(e,`#/goal/${encodeURIComponent(team.id)}/${i}`,`${member.nickname} · ${team.name}`,`${member.card.name} ${member.card.done} / ${member.card.total}`));
+ const hidden=running.filter(team=>privateTeams.has(team.id)).map(team=>`<p class="team-message">${e(team.name)}은 내 카드를 공개하면 찾을 수 있어요.</p>`).join('');
+ // Guides that have a page come first; the rest are listed as not ready.
+ const found=guides.filter(guide=>matches(guide.title,guide.description)).sort((a,b)=>Number(Boolean(b.href))-Number(Boolean(a.href)))
+  .map(guide=>guide.href?row(e,guide.href,guide.title,guide.description):`<li><span class="home-search-result is-disabled"><span class="search-term">${e(guide.title)}</span><span class="search-english">준비 중</span></span></li>`);
+ let terms=getTerms(),failed=false;
+ const words=()=>terms.filter(term=>matches(term.term,term.englishTerm,term.synonyms))
+  .map(term=>row(e,`./#/term/${encodeURIComponent(term.id)}`,term.term,bilingual(term),` target="_blank" rel="noopener noreferrer" aria-label="${e(term.term)} 뜻 보기 (새 창)"`));
+ const box=root.ownerDocument.createElement('div');box.className='search-results';root.append(box);
+ const paint=()=>{
+  const lists={goal:people,guide:found,study:terms?words():[]};
+  const order=[...GROUPS.filter(([id])=>id===from),...GROUPS.filter(([id])=>id!==from)];
+  const groups=order.map(([id,name])=>{
+   const list=lists[id];
+   const note=id==='goal'?hidden:id!=='study'||terms?'':failed?'<p class="team-message" role="alert">단어를 불러오지 못했어요. 다시 검색해주세요.</p>':`<p class="team-message">${loadingMarkup('단어를 불러오는 중이에요.')}</p>`;
+   if(!list.length&&!note)return '';
+   const shown=open.has(id)?list:list.slice(0,SEARCH_LIMIT);
+   return `<section class="search-group" data-group="${id}" aria-labelledby="search-${id}"><h2 class="ai-group-title" id="search-${id}">${name}${list.length?` <span class="muted">${list.length}</span>`:''}</h2>${list.length?`<ul class="search-list">${shown.join('')}</ul>`:''}${note}${list.length>shown.length?`<button type="button" class="btn secondary" data-search-more="${id}">${name} 더 보기</button>`:''}</section>`;
+  }).join('');
+  const total=people.length+found.length+(terms?words().length:0);
+  const status=total?`${total}개를 찾았어요.`:terms||failed?'검색 결과가 없어요. 다른 단어로 검색해보세요.':'';
+  box.innerHTML=`<p class="muted search-status" role="status">${status}</p>${groups}`;
+ };
+ box.addEventListener('click',ev=>{
+  const more=ev.target.closest('[data-search-more]');
+  if(!more)return;
+  const id=more.dataset.searchMore;open.add(id);paint();
+  // Focus moves to the first row that was just opened.
+  box.querySelectorAll(`[data-group="${id}"] li`)[SEARCH_LIMIT]?.querySelector('a')?.focus({preventScroll:true});
+ });
+ paint();
+ if(!terms)loadTerms().then(list=>{terms=list;},()=>{failed=true;}).then(()=>{if(box.isConnected)paint();});
+}
