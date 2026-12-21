@@ -178,29 +178,21 @@ h1,h2,h3{font-family:var(--font-heading);font-weight:var(--weight-regular)}h4,b,
 /* The default focus ring is invisible on the brand-colored introduction. */
 .home-sections .home-intro :focus-visible{outline-color:var(--text-on-color)}
 
-/* Goal board: one bunch per goal, one grape per chosen Step. */
-.grape-bunches{list-style:none;margin:0 0 var(--space-07);padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--card-gap);align-items:stretch}
+/* Goal board: one diary card per goal, showing today's page. */
+.grape-bunches{list-style:none;margin:0 0 var(--space-07);padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-04);align-items:stretch}
 /* Three cards on a PC, two on a tablet, one on a phone. Grapes shrink when a row is wider than its card. */
-.grape-bunches .grape-row{max-width:100%}
-.grape-bunches .grape{flex:0 1 var(--grape-size);min-width:0;height:auto;aspect-ratio:1}
 @media(min-width:761px) and (max-width:960px){.grape-bunches{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:961px) and (max-width:1100px){.grape-bunches>.grape-bunch{padding:var(--space-05)}}
+/* Wide screens (1920): the 다이어리 page shows 4 columns inside the same body width; the cards get narrower. */
+@media(min-width:1700px){.grape-bunches{grid-template-columns:repeat(4,minmax(0,1fr))}}
 /* Fixed heights above and below the grapes, so the bunch area starts and ends at the same place in every card. */
-.grape-bunches{--grape-size:44px}
-.grape-bunches .grape-cluster{min-height:calc(var(--grape-rows,5) * var(--grape-size) + (var(--grape-rows,5) - 1) * var(--space-01) + 2 * var(--space-07))}
 /* The title takes the card's whole width and ‘목표 변경’ sits under it. Cards in a row share their
    row tracks, so the grapes still start at one height when a title needs two lines. */
-.grape-bunches>.grape-bunch{display:grid;grid-row:span 5;grid-template-rows:subgrid;row-gap:0}
+.grape-bunches>.grape-bunch{display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:var(--space-04)}
 /* A line under the bunch opens its step: the circle and the text act as one link. */
-.grape-step-link{display:flex;align-items:flex-start;gap:var(--space-04);min-width:0;color:var(--text-primary);text-decoration:none}
-.grape-step-link:hover .grape-step-text{color:var(--interactive);text-decoration:underline}
-.grape-step-link:focus-visible{outline:var(--border-width-md) solid var(--focus);outline-offset:2px}
 .grape-bunches .grape-bunch-head{position:relative;flex-direction:column;justify-content:flex-start;align-items:flex-start;gap:var(--space-03);min-width:0}
 /* Under the bunch: the done badge, and the popup opener on the right. The count sits inside the bunch. */
-.grape-summary{display:flex;flex-wrap:wrap;align-items:center;column-gap:var(--space-04);min-height:var(--control-height-md);margin-bottom:var(--space-03)}
-.grape-summary>.grape-badge{margin-left:0}
-.grape-detail{display:inline-flex;align-items:center;gap:var(--space-04);min-height:var(--control-height-md);margin-left:calc(-1 * var(--space-05));padding:0 var(--space-05);border-radius:var(--radius-md);background:transparent;color:var(--interactive);font-size:var(--type-body-size)}
-.grape-detail:hover{background:var(--layer-01)}
+.grape-summary{display:flex;flex-wrap:wrap;align-items:center;column-gap:var(--space-04);min-height:var(--control-height-md);margin-bottom:calc(-1 * var(--space-03))}
 .goal-dialog{width:min(560px,calc(100% - 32px));max-height:calc(100svh - 64px);overflow-y:auto;padding:var(--space-05);border:0;border-radius:var(--radius-xl);background:var(--background);color:var(--text-primary);box-shadow:var(--shadow-lg)}
 /* Carbon modal: 48px close button with an X in the top corner. */
 .goal-close{display:grid;place-items:center;flex:none;width:48px;height:48px;margin:calc(-1 * var(--space-05)) calc(-1 * var(--space-05)) 0 auto;padding:0;background:transparent;color:var(--text-primary)}
@@ -211,63 +203,90 @@ h1,h2,h3{font-family:var(--font-heading);font-weight:var(--weight-regular)}h4,b,
 .goal-dialog-head{display:flex;justify-content:space-between;align-items:center;gap:var(--space-05);margin-bottom:var(--space-05)}
 .goal-dialog-head h3{margin:0;font-size:var(--type-heading-03-size);line-height:var(--type-heading-03-line);word-break:keep-all}
 .grape-bunch-head{display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-05)}
-.grape-bunch-head h3{margin:0;font-size:var(--type-heading-03-size);line-height:var(--type-heading-03-line);word-break:keep-all;overflow-wrap:anywhere}
-/* The count: only the number of stuck grapes is bold, the rest is regular. It sits in the bunch's bottom left corner. */
+.grape-bunch-head h3{display:flex;align-items:center;gap:var(--space-02);margin:0;font-size:var(--type-heading-02-size);line-height:var(--type-heading-02-line);word-break:keep-all;overflow-wrap:anywhere}
+/* The Android or iOS logo in front of the goal title: 16px, the Android one in the Android green. */
+.goal-icon{display:inline-grid;flex:none;width:var(--icon-sm);height:var(--icon-sm);color:var(--support-success)}
+.goal-icon.is-ios{color:var(--text-primary)}
+.goal-icon svg{width:100%;height:100%;fill:currentColor}
+/* The count: only the number of days is bold, the rest is regular. */
 .grape-count{margin:0;color:var(--interactive);font-weight:var(--weight-regular);font-variant-numeric:tabular-nums}
 .grape-count strong{font-weight:var(--weight-semibold)}
-.grape-cluster>.grape-count{position:absolute;left:var(--space-04);bottom:var(--space-04);line-height:var(--type-body-line)}
-.grape-bunches .grape-cluster{margin-bottom:var(--space-04)}
-.grape-cluster{position:relative;display:flex;flex-direction:column;align-items:center;gap:var(--space-01);margin:var(--space-06) 0;padding:var(--space-07) var(--space-03);border-radius:var(--radius-lg);background:var(--grape-cluster-background)}
-.grape-row{display:flex;gap:var(--space-01)}
-.grape{display:grid;place-items:center;width:44px;height:44px;border-radius:var(--radius-full);border:var(--border-width-md) solid var(--border-control);background:var(--background);color:var(--text-secondary);font-size:var(--type-body-size)}
-.grape.is-done{background:var(--interactive);border-color:var(--interactive);color:var(--text-on-color);font-weight:var(--weight-semibold)}
+/* Today's page of the diary: a space for stickers that runs to the card's edges. The date (the day number only) is at the
+   top left, the 'T' button for a few words at the bottom right. The sticker card next to it has the same size. */
+.grape-bunch{--bleed:var(--card-padding)}
+@media(min-width:961px) and (max-width:1100px){.grape-bunch{--bleed:var(--space-05)}}
+.diary-page{display:flex;flex-direction:column;min-width:0}
+.diary-frame{position:relative;margin-inline:calc(-1 * var(--bleed));aspect-ratio:4/3;overflow:hidden;background:var(--layer-canvas)}
+/* The pages of the diaries (mine and the teammates') are a photo of real diary paper. */
+.grape-bunches>:not(.sticker-tray) .diary-frame{background:var(--layer-canvas) url('../diary-paper-bg.webp') center/cover no-repeat}
+.diary-frame.is-over{outline:var(--border-width-md) dashed var(--interactive);outline-offset:calc(-1 * var(--border-width-md))}
+.diary-date{position:absolute;top:var(--space-04);left:var(--space-04);min-width:var(--control-height-sm);padding:var(--space-01) var(--space-03);border-radius:var(--radius-sm);background:color-mix(in srgb,var(--background) 50%,transparent);color:var(--text-primary);font-size:var(--type-body-size);line-height:var(--type-body-line);font-weight:var(--weight-semibold);font-variant-numeric:tabular-nums;text-align:center}
+.diary-hint{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:var(--space-09) var(--space-05);text-align:center;color:var(--text-secondary);word-break:keep-all;pointer-events:none}
+/* A sticker on the page: centred on its spot. On my card it can be pressed (shows ×), dragged and moved. */
+.placed{position:absolute;transform:translate(-50%,-50%)}
+.placed-sticker{display:grid;place-items:center;width:var(--control-height-lg);height:var(--control-height-lg);padding:0;background:transparent;font-size:var(--type-heading-04-size);line-height:1}
+button.placed-sticker{cursor:grab;touch-action:none}
+button.placed-sticker:focus-visible{outline:var(--border-width-md) solid var(--focus);border-radius:var(--radius-md)}
+.placed-sticker.is-dragging{opacity:.3}
+.drag-ghost{position:fixed;z-index:var(--z-toast);transform:translate(-50%,-50%);font-size:var(--type-heading-05-size);line-height:1;pointer-events:none}
+.drag-ghost.is-text{padding:var(--space-02) var(--space-03);border-radius:var(--radius-sm);font-family:var(--font-handwriting);color:var(--text-primary);font-size:var(--type-heading-03-size);line-height:var(--type-heading-03-line)}
+/* The words: shown at the bottom left; the T button at the bottom right opens them for typing. */
+.diary-caption,.diary-caption-input{position:absolute;left:var(--space-04);bottom:var(--space-04);width:fit-content;max-width:calc(100% - var(--space-04) * 2);margin:0;color:var(--text-primary);overflow-wrap:anywhere}
+.diary-caption{padding:var(--space-02) var(--space-03);border-radius:var(--radius-sm);font-family:var(--font-handwriting);font-size:var(--type-heading-03-size);line-height:var(--type-heading-03-line);cursor:grab;touch-action:none}
+.diary-caption.is-dragging{opacity:.3}
+.diary-caption.is-placed{bottom:auto;max-width:80%;transform:translate(-50%,-50%)}
+.card-app{display:flex;flex:1 0 100%;flex-wrap:wrap;align-items:center;gap:var(--space-03) var(--space-05);padding-top:var(--space-03)}
+.card-app-link{display:inline-flex;align-items:center;gap:var(--space-03);color:var(--interactive);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.card-app-link:hover{color:var(--interactive-hover)}
+.card-app-link:focus-visible,.card-app-edit:focus-visible{outline:var(--border-width-md) solid var(--focus);outline-offset:2px}
+.card-app-icon{flex:none;width:var(--icon-sm);height:var(--icon-sm);fill:currentColor}
+.card-app-name{color:var(--text-primary);overflow-wrap:anywhere}
+.card-app.is-empty{opacity:.5}
+.card-app.is-empty .card-app-edit{display:inline-flex;align-items:center;gap:var(--space-03)}
+.card-app-edit{padding:0;border:0;background:none;color:var(--text-secondary);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.card-app-edit:hover{color:var(--text-primary)}
+.app-form{display:flex;flex-direction:column;gap:var(--space-05)}
+.app-form>label{display:flex;flex-direction:column;gap:var(--space-03);font-weight:var(--weight-semibold)}
+.app-form input{height:var(--control-height-md);padding:0 var(--space-04);border:var(--border-width-sm) solid var(--border-control);background:var(--background);color:var(--text-primary);font-weight:var(--weight-regular)}
+.app-form input:focus-visible{outline:var(--border-width-md) solid var(--focus);outline-offset:-2px}
+.app-form .field-error{margin:0}
+.diary-caption:focus-visible{outline:var(--border-width-md) solid var(--focus);outline-offset:2px}
+.diary-caption-input{width:calc(100% - var(--space-04) * 2);height:var(--control-height-md);padding:0 var(--space-04);border:0;border-bottom:var(--border-width-sm) solid var(--border-control);border-radius:var(--radius-none);background:transparent;font-family:var(--font-handwriting);font-size:var(--type-heading-03-size)}
+.diary-caption-input:focus-visible{outline:var(--border-width-md) solid var(--focus);outline-offset:-2px}
+.diary-text-toggle{display:grid;place-items:center;flex:none;width:calc(var(--control-height-md) * .7);height:calc(var(--control-height-md) * .7);margin-left:auto;padding:0;border:var(--border-width-sm) solid var(--border-control);border-radius:var(--radius-full);background:var(--background);color:var(--text-primary);font-size:var(--type-body-size);font-weight:var(--weight-semibold);line-height:1}
+.diary-text-toggle:hover{background:var(--layer-01)}
+.diary-text-toggle[aria-pressed="true"]{border-color:var(--interactive);background:var(--interactive);color:var(--text-on-color)}
+.diary-text-toggle:focus-visible{outline:var(--border-width-md) solid var(--focus);outline-offset:2px}
+/* The sticker card: the stickers in a grid, each one pressed or dragged onto the page of my card. */
+.tray-grid{list-style:none;margin:0;padding:var(--space-05);height:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-content:center;gap:var(--space-03)}
+.tray-sticker{display:grid;place-items:center;width:100%;max-width:var(--control-height-xl);aspect-ratio:1;justify-self:center;padding:0;border-radius:var(--radius-md);background:var(--background);font-size:var(--type-heading-04-size);line-height:1;cursor:grab;touch-action:none}
+.tray-sticker:hover{background:var(--layer-02)}
+.tray-sticker:focus-visible{outline:var(--border-width-md) solid var(--focus);outline-offset:2px}
+.tray-help{margin:0;color:var(--text-secondary)}
+.sticker-tray.is-over{border-color:var(--interactive);box-shadow:inset 0 0 0 var(--border-width-sm) var(--interactive)}
+/* A phone: the page and the sticker card sit side by side (two columns) so a sticker can be dragged across; the teammates go below, one a row. */
+@media(max-width:760px){
+ .grape-bunches{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .grape-bunches>.grape-bunch{padding:var(--space-04);--bleed:var(--space-04)}
+ .grape-bunches>.team-card{grid-column:1/-1}
+ .grape-bunches>.is-mine .diary-frame,.sticker-tray .diary-frame{aspect-ratio:3/4}
+ .tray-grid{grid-template-columns:repeat(3,minmax(0,1fr));padding:var(--space-04);gap:var(--space-02)}
+ .grape-mark{flex-wrap:wrap;row-gap:0}
+}
 /* One grape look everywhere (empty, own and teammates' cards): a stuck grape is filled,
    and a step with no page yet is faded, the only difference in shape or size being none. */
-.grape{text-decoration:none}
-a.grape:visited:not(.is-done){color:var(--text-secondary)}
-.grape.is-disabled{opacity:.4;cursor:default}
 /* A grape that opens a step page wears the brand line, so it reads apart from the ones only looked at. */
-a.grape:not(.is-done):not(.is-next),a.grape:not(.is-done):not(.is-next):visited{border-color:var(--interactive);color:var(--interactive)}
-a.grape:hover{box-shadow:0 0 0 var(--border-width-md) var(--layer-brand)}
 /* A teammate's grapes are not links but look the same as mine. */
-.team-card .grape:not(.is-done):not(.is-next):not(.is-disabled){border-color:var(--interactive);color:var(--interactive)}
 /* The step to do now: half-strength brand purple, so the visitor sees where to start. White number (user's choice). */
-.grape.is-next,a.grape.is-next:visited{background:color-mix(in srgb,var(--interactive) 50%,var(--background));border-color:color-mix(in srgb,var(--interactive) 50%,var(--background));color:var(--text-on-color);font-weight:var(--weight-semibold)}
-.grape-next{display:grid;gap:var(--space-04);font-size:var(--type-body-size);word-break:keep-all;margin:0}
 /* The grape in progress and the next one: a small circle in that grape's own color, then what it is. */
-.grape-step-line{display:flex;align-items:flex-start;gap:var(--space-04);margin:0}
-.grape-bunches .grape.grape-mini{flex:none;width:20px;height:20px;margin-top:calc((var(--type-body-line) - 20px) / 2);border-width:var(--border-width-sm);font-size:var(--type-tag-size);line-height:1}
-.grape-mini:not(.is-done):not(.is-next):not(.is-disabled){border-color:var(--interactive);color:var(--interactive)}
-.grape-step-text{min-width:0;overflow-wrap:anywhere}
 /* The circle in front of ‘더보기’ takes the same 20px as the ones above, empty when no grape is left. */
-.grape-mini-slot{display:inline-flex;flex:none;width:20px;height:20px}
-.grape-mini-slot .grape.grape-mini{margin-top:0}
 .grape-actions{display:flex;flex-wrap:wrap;gap:var(--space-04)}
 .grape-actions>.btn{flex:1 1 140px;border-radius:var(--radius-button-lg)}
-.grape-pick summary{min-height:var(--control-height-md);display:flex;align-items:center;gap:var(--space-04);cursor:pointer}
 /* Carbon accordion chevron, 16px; it turns when the group is open. */
-.grape-pick summary::after{content:'';flex:none;width:var(--icon-sm);height:var(--icon-sm);background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 11 3 6l.7-.7L8 9.6l4.3-4.3.7.7z'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform var(--duration-fast)}
-.grape-pick[open]>summary::after{transform:rotate(180deg)}
-.grape-list{list-style:none;margin:0;padding:0;font-size:var(--type-body-size)}
-.grape-list li{display:flex;align-items:center;gap:var(--space-04);min-height:var(--control-height-md);padding:var(--space-02) 0;border-top:var(--border-width-sm) solid var(--border-subtle)}
-.grape-number{flex:none;width:24px;color:var(--text-secondary);font-variant-numeric:tabular-nums}
-.grape-state{flex:none;margin-left:auto;color:var(--text-secondary)}
-.grape-list li.is-disabled{opacity:.5}
-.goal-editor .ai-group-title{margin-top:0}
-.goal-step{font-size:var(--type-body-size);font-weight:var(--weight-semibold);margin:var(--space-06) 0 var(--space-04)}
-.goal-name{display:flex;flex-direction:column;gap:var(--space-03);margin-top:var(--space-06);font-size:var(--type-body-size);font-weight:var(--weight-regular)}
 /* Carbon text input: 48px, filled field with a bottom line. */
-.goal-editor .goal-name input[type=text]{min-height:var(--control-height-lg);padding:0 var(--space-05);border:0;border-bottom:var(--border-width-sm) solid var(--border-control);border-radius:0;background:var(--layer-01)}
-.grape-pick{border-bottom:var(--border-width-sm) solid var(--border-subtle)}
-.grape-pick label{display:flex;align-items:center;gap:var(--space-04);min-height:var(--control-height-md);padding-left:var(--space-05);font-size:var(--type-body-size)}
-.grape-pick input{accent-color:var(--interactive);width:16px;height:16px;flex:none}
-.grape-tag{font-size:var(--type-label-size);color:var(--text-secondary)}
-.grape-picked{margin-left:auto;color:var(--text-secondary);font-variant-numeric:tabular-nums}
 .goal-error{font-size:var(--type-body-size);color:var(--text-primary);margin:var(--space-04) 0}
-@media(max-width:760px){.grape-bunches{grid-template-columns:1fr}}
-@media(max-width:360px){.grape-bunches{--grape-size:38px}.grape{width:38px;height:38px}.grape-bunch{padding:var(--space-05)}}
 /* The top line of every card: whose it is. Without a class it takes no room. */
-.grape-mark{display:flex;align-items:center;gap:var(--space-04);margin-bottom:var(--space-04)}
+.grape-mark{display:flex;align-items:center;gap:var(--space-04)}
 .grape-mark:empty{display:none}
 /* Deadline right after the name: a ghost button, small (32px) without making the line taller. */
 .card-due{display:inline-flex;align-items:center;gap:var(--space-02);flex:none;min-height:var(--control-height-sm);margin-block:calc(-1 * var(--space-02));padding:0 var(--space-02);border-radius:var(--radius-sm);background:transparent;color:var(--interactive);font-size:var(--type-body-size);white-space:nowrap}
@@ -294,12 +313,7 @@ button.calendar-day:not(:disabled):hover{background:var(--layer-brand)}
 .grape-mark>.leave-review{margin-block:calc(-1 * var(--space-02));margin-left:auto;min-height:var(--control-height-sm);padding:0 var(--space-05)}
 .grape-badge{flex:none;margin-left:auto;padding:var(--space-02) var(--space-03);border-radius:var(--radius-full);background:var(--interactive);color:var(--text-on-color);font-size:var(--type-tag-size);line-height:var(--type-tag-line);letter-spacing:var(--type-tag-track);font-weight:var(--weight-regular)}
 /* Save and cancel stay at the bottom of the popup while the long list of steps scrolls. */
-.goal-editor-foot{position:sticky;bottom:calc(-1 * var(--space-05));margin:var(--space-05) calc(-1 * var(--space-05)) calc(-1 * var(--space-05));background:var(--background);border-top:var(--border-width-sm) solid var(--border-subtle)}
-.goal-editor-foot>.goal-error:empty{display:none}
-.goal-editor-foot>.goal-error{margin:0;padding:var(--space-04) var(--space-05)}
 /* Carbon modal footer: two buttons, half each, 64px, flush with the edges. */
-.goal-editor-foot>.grape-actions{display:grid;grid-template-columns:1fr 1fr;gap:0}
-.goal-editor-foot>.grape-actions>.btn{min-height:var(--control-height-xl);padding-inline:var(--space-05);border-radius:0}
 /* ‘더보기’ menu at the top right of my card: a 32px icon button that opens a short list of 40px rows. */
 .card-menu{position:relative;margin-left:auto;flex:none}
 .card-menu-trigger{display:grid;place-items:center;width:var(--control-height-sm);height:var(--control-height-sm);margin:calc(-1 * var(--space-02)) calc(-1 * var(--space-03)) calc(-1 * var(--space-02)) 0;padding:0;border-radius:var(--radius-md);background:transparent;color:var(--text-primary)}
@@ -326,13 +340,23 @@ button.calendar-day:not(:disabled):hover{background:var(--layer-brand)}
 .search-group>.btn{margin-top:var(--space-04)}
 .grape-bunches>.team-card:focus{outline:var(--border-width-md) solid var(--focus);outline-offset:2px}
 /* Another class: the same content, so a Carbon content switcher (low contrast, 40px). */
+.team-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-04);margin-bottom:var(--space-06)}
+.team-bar .team-tabs{margin-bottom:0}
+.team-sort{display:flex;align-items:center;gap:var(--space-04);margin-left:auto;color:var(--text-secondary)}
+.team-sort select{height:var(--control-height-md);padding:0 var(--space-05);border:var(--border-width-sm) solid var(--border-strong);border-radius:var(--radius-sm);background:var(--background);color:var(--text-primary);font-size:var(--type-body-size);cursor:pointer}
+.team-sort select:focus-visible{outline:var(--border-width-md) solid var(--focus);outline-offset:-2px}
 .team-tabs{display:flex;width:fit-content;max-width:100%;margin-bottom:var(--space-06);border:var(--border-width-sm) solid var(--border-strong);border-radius:var(--radius-sm);background:var(--layer-02);overflow-x:auto}
 .team-tabs button{flex:none;min-height:var(--control-height-md);padding:0 var(--space-05);background:transparent;color:var(--text-secondary);font-size:var(--type-body-size);white-space:nowrap}
 .team-tabs button+button{border-left:var(--border-width-sm) solid var(--border-strong)}
 .team-tabs button[aria-pressed="true"]{background:var(--background);color:var(--text-primary);font-weight:var(--weight-semibold)}
 .team-tabs button:focus-visible{outline:var(--border-width-md) solid var(--focus);outline-offset:-2px}
+/* The class deadline (D-30) sits inside the chosen tab, right after the class name, and looks like part of it. */
+.team-tabs .card-due{align-self:stretch;margin:0;padding:0 var(--space-05) 0 0;border-left:0;border-radius:var(--radius-none);background:var(--background);color:var(--text-secondary)}
+.team-tabs .card-due:hover{background:var(--layer-01)}
+.team-tabs .card-due:focus-visible{outline:var(--border-width-md) solid var(--focus);outline-offset:-2px}
+.team-tabs [aria-pressed="true"]:has(+ .card-due){padding-right:var(--space-03)}
 .team-message{font-size:var(--type-body-size);color:var(--text-secondary);word-break:keep-all}
-.team-sample{margin-bottom:var(--space-04);font-size:var(--type-label-size);color:var(--text-secondary)}
+.grape-origin{margin:var(--space-05) 0 0;font-size:var(--type-body-size);color:var(--text-secondary);word-break:keep-all}
 /* Whose card it is: the leader's crown, then the avatar and the name. */
 .team-member{display:flex;align-items:center;gap:var(--space-03);font-size:var(--type-body-size);line-height:var(--type-body-line);color:var(--text-secondary);overflow-wrap:anywhere}
 .team-avatar{display:grid;place-items:center;flex:none;width:20px;height:20px;border-radius:var(--radius-full);background:var(--layer-brand);color:var(--interactive);font-size:12px;line-height:1;font-weight:var(--weight-semibold)}

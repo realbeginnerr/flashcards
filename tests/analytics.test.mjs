@@ -49,12 +49,12 @@ test('custom events and the account id reach the SDK; logout resets it',async()=
  const {calls,sdk}=fakeSdk();
  Object.assign(sdk,{add:plugin=>calls.push(['add',plugin.name]),track:(...args)=>calls.push(['track',...args]),setUserId:id=>calls.push(['user',id]),reset:()=>calls.push('reset')});
  const loading=initAnalytics({window:windowAt('#/'),load:async()=>sdk});
- identifyUser('uid-1');track('grape_added',{step:1});resetUser();
+ identifyUser('uid-1');track('sticker_added',{step:1});resetUser();
  await loading;await Promise.resolve();
  assert.deepEqual(calls[0],['add','hide-search-query-first']);
  assert.equal(calls[1][0],'initAll');
  assert.deepEqual(calls[2],['add','hide-search-query']);
- assert.deepEqual(calls.slice(4),[['user','uid-1'],['track','grape_added',{step:1}],'reset']);
+ assert.deepEqual(calls.slice(4),[['user','uid-1'],['track','sticker_added',{step:1}],'reset']);
 });
 
 test('search words are cut out of everything sent, and the results screen is not recorded',()=>{

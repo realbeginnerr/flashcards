@@ -360,7 +360,7 @@ test('wordbook category cards reuse the home guide card markup, without radio bu
 });
 test('header shows only the logo name without a side tagline',async()=>{
  const ui=await setup();try{
-  assert.equal(ui.doc.querySelector('.brand').textContent.trim(),'Jarvis의 포도알');
+  assert.equal(ui.doc.querySelector('.brand').textContent.trim(),'Jarvis랑 다꾸하기');
   assert.equal(ui.doc.querySelector('.brand-mark').getAttribute('src'),'./jarvis.svg');
   assert.equal(ui.doc.querySelector('.brand-tag'),null);
   // Logged in without a profile photo: the default placeholder picture, no text.
@@ -369,13 +369,13 @@ test('header shows only the logo name without a side tagline',async()=>{
   assert.equal(ui.doc.querySelector('.header-login').getAttribute('aria-label'),'내 계정');
   assert.equal(ui.doc.querySelector('.header-login').getAttribute('href'),'#/login');
   assert.equal(ui.doc.querySelector('.header-admin'),null);
-  assert.deepEqual([...ui.doc.querySelectorAll('.header-menu-link')].map(link=>[link.textContent,link.getAttribute('href')]).flat(),['목표','#/goal','가이드','#/','단어장','#/study']);
-  assert.equal(ui.doc.querySelector('.header-menu-link[aria-current="page"]').textContent,'가이드');
-  assert.equal(ui.doc.title,'가이드');
+  assert.deepEqual([...ui.doc.querySelectorAll('.header-menu-link')].map(link=>[link.textContent,link.getAttribute('href')]).flat(),['다이어리','#/goal','과제','#/','단어장','#/study']);
+  assert.equal(ui.doc.querySelector('.header-menu-link[aria-current="page"]').textContent,'과제');
+  assert.equal(ui.doc.title,'과제');
  }finally{ui.close();}
 });
 test('the browser tab title is the same as the menu name',async()=>{
- for(const [hash,name] of [['#/goal','목표'],['#/study','단어장']]){
+ for(const [hash,name] of [['#/goal','다이어리'],['#/study','단어장']]){
   const ui=await setup({hash});try{
    assert.equal(ui.doc.title,name);
    assert.equal(ui.doc.querySelector('.header-menu-link[aria-current="page"]').textContent,name);
@@ -416,7 +416,7 @@ test('home omits browser storage note and footer links to Instagram proposals',a
   assert.ok(proposal);
   assert.equal(proposal.href,'https://www.instagram.com/t_s_recipe?vrfl=MWRzMTVmNW1iMjlqdA%3D%3D&utm_source=qr');
   assert.equal(proposal.target,'_blank');
-  assert.deepEqual([...ui.doc.querySelector('.site-footer').children].map(element=>element.textContent),['© Jarvis의 포도알','단어제안/기타제휴']);
+  assert.deepEqual([...ui.doc.querySelector('.site-footer').children].map(element=>element.textContent),['© Jarvis랑 다꾸하기','단어제안/기타제휴']);
   assert.equal(ui.doc.querySelector('.site-footer a[href="#/admin"]'),null);
  }finally{ui.close();}
 });
@@ -625,7 +625,7 @@ test('logo returns home after completing ten cards even when URL is already home
 test('an address without a route opens 목표, the first screen',async()=>{
  const ui=await setup({hash:''});try{
   assert.equal(ui.win.location.hash,'#/goal');
-  assert.equal(ui.doc.title,'목표');
+  assert.equal(ui.doc.title,'다이어리');
   assert.ok(ui.doc.querySelector('.grape-bunch'));
  }finally{ui.close();}
 });
@@ -741,7 +741,7 @@ const search=(ui,query)=>{
 test('search opens a screen of its own with one group each, the current page first',async()=>{
  const ui=await setup({authenticated:false});try{
   assert.equal(ui.doc.querySelector('.header-login').previousElementSibling.className,'header-search');
-  assert.equal(ui.doc.querySelector('#home-term-search').placeholder,'팀원, 가이드, 단어 검색');
+  assert.equal(ui.doc.querySelector('#home-term-search').placeholder,'검색어를 입력하세요');
   const groups=()=>[...ui.doc.querySelectorAll('.search-group')].map(el=>el.dataset.group);
   // Typing alone opens nothing.
   search(ui,'  ');await wait(5);
@@ -772,13 +772,13 @@ test('search opens a screen of its own with one group each, the current page fir
 
 test('teammates of every class are found, and a result opens their class on the goal screen',async()=>{
  const ui=await setup({hash:'#/goal',authenticated:false,preloadStudy:false});try{
-  search(ui,'달팽이');await wait(10);
+  search(ui,'헐크');await wait(10);
   const row=ui.doc.querySelector('[data-group="goal"] a');
   assert.equal(ui.doc.querySelector('.search-group').dataset.group,'goal');
-  assert.match(row.textContent,/달팽이 · 목요일 반/);
+  assert.match(row.textContent,/헐크 · 앱모아테스트팀/);
   ui.win.location.hash=row.getAttribute('href');await wait(150);
-  assert.equal(ui.doc.querySelector('[data-team-tab][aria-pressed="true"]').dataset.teamTab,'sample-thu');
-  assert.equal(ui.doc.activeElement,ui.doc.querySelector('[data-member="0"]'));
+  assert.equal(ui.doc.querySelector('[data-team-tab][aria-pressed="true"]').dataset.teamTab,'sample-appmoa');
+  assert.equal(ui.doc.activeElement,ui.doc.querySelector('[data-member="3"]'));
  }finally{ui.close();}
 });
 

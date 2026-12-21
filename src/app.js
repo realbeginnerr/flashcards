@@ -85,7 +85,7 @@ function startRecallTimer(active,index){
 }
 // Highlight the header menu item for the current screen: 가이드 = home, 단어장 = #/study.
 // The browser tab title is always the current menu name; screens outside the menu use the site name.
-function markHeaderMenu(){const hash=location.hash||'#/';let title='Jarvis의 포도알';document.querySelectorAll('.header-menu-link').forEach(link=>{const target=link.getAttribute('href');const on=target==='#/'?hash==='#/':hash===target||hash.startsWith(target+'/');if(on){link.setAttribute('aria-current','page');title=link.textContent;}else link.removeAttribute('aria-current');});document.title=title;}
+function markHeaderMenu(){const hash=location.hash||'#/';let title='Jarvis랑 다꾸하기';document.querySelectorAll('.header-menu-link').forEach(link=>{const target=link.getAttribute('href');const on=target==='#/'?hash==='#/':hash===target||hash.startsWith(target+'/');if(on){link.setAttribute('aria-current','page');title=link.textContent;}else link.removeAttribute('aria-current');});document.title=title;}
 function render(content,{wide=false}={}){clearRecallTimer();updateReplayForRoute(location.hash);markHeaderMenu();main.className=wide?'wide':'';main.innerHTML=content;document.querySelector('.site-footer').hidden=Boolean(session&&!session.done);focusTitle();}
 function categoryProgress(category){
  const categoryTerms=eligible(terms,category),known=categoryTerms.filter(term=>state.ratings[term.id]==='known').length;
@@ -103,7 +103,7 @@ function categoryCard(category){
  return `<li><button type="button" class="card ai-task-card ai-task-link" data-action="start" data-category="${e(category)}"><span class="ai-task-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${CATEGORY_ICONS[category]}"/></svg></span><span class="ai-task-title">${e(HOME_CATEGORY_LABELS[category])}</span><span class="ai-task-description category-count">${categoryProgress(category)}<span>개</span></span><span class="ai-task-open">${finished?'처음부터 다시 학습':'학습하기'}</span></button></li>`;
 }
 // The category screen. Shown on #/study as the 단어장 main screen; home keeps a hidden copy.
-const STUDY_HEADING='<h2 id="start-title"><span aria-hidden="true">👩🏻 </span>지금 <strong>내게</strong> 필요한 지식은 뭘까?</h2><p class="muted">내 AI를 잘 쓰기 위해서 내가 알고 있어야 하는 단어, 개념들</p>';
+const STUDY_HEADING='<h2 id="start-title"><span aria-hidden="true">📖 </span>이동할 때 들으면서 <strong>공부하기</strong></h2><p class="muted">내 AI를 잘 쓰기 위해서 내가 알고 있어야 하는 단어, 개념들</p>';
 // 단어장 uses the same group names and order as the home cards. Groups without a category are not shown.
 const CATEGORY_GROUPS=[[FIELD_GROUPS.design,['UX/UI 디자인','피그마','디자인 시스템']],[FIELD_GROUPS.development,['AI 툴','개발']],[FIELD_GROUPS.marketing,['마케팅']]];
 const categoryGroupsMarkup=(gridMarkup)=>CATEGORY_GROUPS.map(([name,categories])=>`<h3 class="ai-group-title">${name}</h3>${gridMarkup(categories,name)}`).join('');
@@ -137,7 +137,7 @@ const guidePages={'Threads 마케팅':'./thread-marketer.html','상세 페이지
 function home(){
  session=null;dirty=false;editing=null;
  const studySection=studyFieldSection(true);
- const requestCard=`<li><a class="card ai-task-card ai-task-link ai-request-card" href="https://www.instagram.com/uxui_needesignlab/" aria-label="다른 가이드가 필요하다면? (인스타그램)"><span class="ai-task-icon ai-task-logo ai-request-robot" aria-hidden="true">🤖</span><h4>다른 가이드가 필요하다면?</h4><span class="ai-request-description">필요한 가이드를 인스타그램 DM으로 알려주세요.</span><span class="ai-task-open">DM으로 요청하기</span></a></li>`;
+ const requestCard=`<li><a class="card ai-task-card ai-task-link ai-request-card" href="https://www.instagram.com/uxui_needesignlab/" aria-label="다른 가이드가 필요하다면? (인스타그램)"><span class="ai-task-icon ai-task-logo ai-request-robot" aria-hidden="true">🙂</span><h4>다른 가이드가 필요하다면?</h4><span class="ai-request-description">필요한 가이드를 인스타그램 DM으로 알려주세요.</span><span class="ai-task-open">DM으로 요청하기</span></a></li>`;
  const platformLogos={'Threads 마케팅':'threads.svg','Instagram 마케팅':'instagram.svg','Youtube 마케팅':'youtube.svg','브런치스토리 마케팅':'brunchstory.png','링크드인 마케팅':'linkedin.svg','이메일 마케팅':'gmail.svg','PDF 디자인':'pdf.svg'};
  // In each group, cards that already have a step page come first; the rest keep the list order above.
  const taskGroups=[
@@ -151,7 +151,7 @@ function home(){
  const taskCard=([title,icon,description])=>{const href=guidePages[title],logo=platformLogos[title];return `<li>${href?`<a class="card ai-task-card ai-task-link" href="${href}">`:'<div class="card ai-task-card is-disabled" aria-disabled="true">'}<span class="ai-task-icon${logo?' ai-task-logo':''}" aria-hidden="true">${logo?`<img src="./logos/${logo}" alt="" width="28" height="28">`:`<svg viewBox="0 0 24 24"><path d="${icon}"/></svg>`}</span><h4>${e(title)}</h4><span class="ai-task-description">${e(description)}</span>${href?'<span class="ai-task-open">읽어보기</span></a>':'</div>'}</li>`;};
  // The request card closes the last group.
  const taskGroupsMarkup=taskGroups.map(([name,titles],index)=>{const tasks=aiTasks.filter(([title])=>titles.includes(title)).sort((a,b)=>Number(Boolean(guidePages[b[0]]))-Number(Boolean(guidePages[a[0]])));return `<h3 class="ai-group-title">${name}</h3><ul class="ai-task-grid">${tasks.map(taskCard).join('')}${index===taskGroups.length-1?requestCard:''}</ul>`;}).join('');
- const firstStudySection=`<section class="study-field-section" aria-labelledby="ai-guide-title"><div class="start-panel"><div class="panel-heading"><h2 id="ai-guide-title"><span aria-hidden="true">🤖 </span>지금 <strong>내 AI</strong>에게 필요한 가이드는 뭘까?</h2><p class="muted">내 AI가 특정 업무를 잘 수행할 수 있도록 세팅하는 방법</p></div>${taskGroupsMarkup}</div></section>`;
+ const firstStudySection=`<section class="study-field-section" aria-labelledby="ai-guide-title"><div class="start-panel"><div class="panel-heading"><h2 id="ai-guide-title"><span aria-hidden="true">🙂 </span>Jarvis랑 같이 할 수 있는 <strong>과제</strong></h2><p class="muted">과제를 하나씩 끝내며 내 AI가 특정 업무를 잘 수행하도록 세팅해요</p></div>${taskGroupsMarkup}</div></section>`;
  render(`<div class="home-sections">${firstStudySection}${studySection}<section class="home-intro" aria-labelledby="home-intro-title" hidden><h1 id="home-intro-title" tabindex="-1">AI시대 뒤처지긴 싫고 시간은 없고,<br><span>하루 단어 딱 10개씩만.</span></h1><p class="intro-copy">내 AI 비서 "피클"을 연결해 두면<br>매일 저녁 8시, 단어 퀴즈 전화가 와요. 물론 ChatGPT에게 단어 질문해달라고 해도 돼요. 단, ChatGPT는 정해진 시간에 내게 전화를 해주지는 못해요.</p><div class="store-links" aria-label="피클 앱 다운로드"><a href="https://play.google.com/store/apps/details?id=com.pickle.client" target="_blank" rel="noopener noreferrer"><img src="./google-play.svg" alt="">Google Play에서 받기 <span aria-hidden="true">↗</span></a><a href="https://apps.apple.com/kr/app/id6795790129" target="_blank" rel="noopener noreferrer"><img src="./app-store.svg" alt="">App Store에서 받기 <span aria-hidden="true">↗</span></a></div></section></div>`,{wide:true});
  main.querySelector('.intro-copy').innerHTML='10분이면 충분해요.<br>저녁 먹고 릴스 켜기 전에, 딱 한 번만 해보세요.';
  const storeLinks=main.querySelector('.store-links'),downloadLinks=storeLinks.querySelectorAll('a');
@@ -511,7 +511,7 @@ function searchScreen(){
 }
 // The goal screen is one screen per class: my card first, my classmates' cards after it.
 // ‘#/goal/<class>/<n>’, from a search result, opens that class at that teammate’s card.
-function goal(){const [,team,member]=location.hash.match(/^#\/goal\/([^/]+)\/(\d+)$/)||[];session=null;dirty=false;render(`<div class="home-sections goal"><h1 class="sr-only" tabindex="-1">목표</h1><section class="study-field-section" aria-labelledby="menu-page-title"><div class="start-panel"></div></section></div>`,{wide:true});mountGoalBoard(main.querySelector('.goal .start-panel'),window,team?{open:{team:decodeURIComponent(team),member}}:undefined);}
+function goal(){const [,team,member]=location.hash.match(/^#\/goal\/([^/]+)\/(\d+)$/)||[];session=null;dirty=false;render(`<div class="home-sections goal"><h1 class="sr-only" tabindex="-1">다이어리</h1><section class="study-field-section" aria-labelledby="menu-page-title"><div class="start-panel"></div></section></div>`,{wide:true});mountGoalBoard(main.querySelector('.goal .start-panel'),window,team?{open:{team:decodeURIComponent(team),member}}:undefined);}
 function route(){
  // 목표 is the first screen: an address without a route opens it. 가이드 stays at #/.
  if(!location.hash)history.replaceState(null,'','#/goal');

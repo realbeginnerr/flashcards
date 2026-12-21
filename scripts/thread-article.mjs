@@ -83,21 +83,21 @@ export async function renderGuidePage({body:pageBody,headings:pageHeadings,title
   return `<li><a href="#${id}">${escape(cleanTitle)}</a>${sub}</li>`;
  }).join('');
  const html=`<!doctype html>
-<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#5a0de5"><meta name="description" content="${escape(description)}"><title>${escape(title)} — Jarvis의 포도알</title><link rel="icon" href="./favicon.svg" type="image/svg+xml">${fonts}<link rel="stylesheet" href="./src/article.css"><link rel="stylesheet" href="./src/header.css"><script type="module" src="./src/article.js"></script></head>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#454556"><meta name="description" content="${escape(description)}"><title>${escape(title)} — Jarvis랑 다꾸하기</title><link rel="icon" href="./favicon.svg" type="image/svg+xml">${fonts}<link rel="stylesheet" href="./src/article.css"><link rel="stylesheet" href="./src/header.css"><script type="module" src="./src/article.js"></script></head>
 <body><a class="skip" href="#article">본문 바로가기</a>${header}<div class="reading-bar" aria-hidden="true"><a class="reading-bar-link" href="#article" tabindex="-1"><span class="reading-title">${escape(title)}</span><span class="reading-separator" hidden>›</span><span class="reading-step"></span></a></div>
 <div class="blog-layout"><aside class="blog-toc"><nav aria-label="글 목차"><span class="toc-label">이 글의 순서</span><ol>${toc}</ol></nav></aside><main id="article"><nav class="article-kicker" aria-label="브레드크럼"><a href="./">홈</a><span aria-hidden="true">/</span><span aria-current="page">${escape(title)}</span></nav><article class="article-body">${body}</article><footer class="article-footer"><a href="./">← 다른 AI 직원 살펴보기</a><a href="#article">맨 위로 ↑</a></footer></main></div></body></html>`;
  const terms=JSON.parse(await readFile(new URL('../public/terms.json',import.meta.url),'utf8'));
  const linked=linkArticleTerms(html.replace('</body>',`${footer}</body>`),terms);
- return addGrapeButtons(addPageStudyLinks(linked),title);
+ return addStepAnchors(addPageStudyLinks(linked),title);
 }
-// Each Step gets an anchor (#step-N, used by the 목표 board) and a grape sticker button at its end.
-export function addGrapeButtons(html,title){
+// Each Step gets an anchor (#step-N) so the 과제 menu and the guide cards can link to it.
+export function addStepAnchors(html,title){
  const found=CHIPS.find(chip=>chip.page&&chip.title===title);
  if(!found)return html;
  return html.split(/(?=<h2 )|(?=<\/article>)/).map(part=>{
   const step=part.match(/^<h2 [^>]*>(?:<span aria-hidden="true">📌 <\/span>)?Step (\d+)\./)?.[1];
   if(!step)return part;
-  return `<span class="step-anchor" id="step-${step}"></span>${part}<p class="grape-step" hidden><button type="button" class="grape-step-button" data-grape-key="${found.id}:${step}" aria-pressed="false">Step ${step}</button><a href="./#/goal">내 포도 보기</a></p>`;
+  return `<span class="step-anchor" id="step-${step}"></span>${part}`;
  }).join('');
 }
 // "이 페이지에 나오는 단어 학습하기": opens a flashcard session (new tab) with only the terms linked in this page, in reading order.

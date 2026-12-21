@@ -1,13 +1,13 @@
 // The search results screen (docs/prd.md 6장 ‘검색창 정책’): teammates, guides and words,
 // shown as groups with a heading each, the group of the page the search came from first.
 import {loadingMarkup} from './loading.js';
-import {loadGrapes} from './grapes.js';
+import {loadDiary} from './grapes.js';
 import {isDisbanded,loadLeave,teamsFor} from './team.js';
 
 export const SEARCH_LIMIT=5;
 const normalize=value=>String(value||'').trim().normalize('NFKC').toLocaleLowerCase();
 // Menu order: 목표, 가이드, 단어장.
-const GROUPS=[['goal','목표'],['guide','가이드'],['study','단어장']];
+const GROUPS=[['goal','다이어리'],['guide','과제'],['study','단어장']];
 
 export function searchHash(query,from){return `#/search?q=${encodeURIComponent(query)}&from=${from}`;}
 export function parseSearch(hash){
@@ -22,7 +22,7 @@ export function mountSearch({root,window,query,from,guides,getTerms,loadTerms,e,
  const matches=(...values)=>values.some(value=>normalize(value).includes(needle));
  // A class shows its cards only to someone whose own card it can see.
  let privateTeams=new Set();
- try{privateTeams=new Set(loadGrapes(window.localStorage).goals.filter(goal=>goal.private).map(goal=>goal.team));}catch{}
+ try{privateTeams=new Set(loadDiary(window.localStorage).goals.filter(goal=>goal.private).map(goal=>goal.team));}catch{}
  const joined=teams.filter(team=>team.status==='member');
  let storage=null;try{storage=window.localStorage;}catch{}
  const state=loadLeave(storage),{approved}=state,running=joined.filter(team=>!isDisbanded(team,state,new Date()));

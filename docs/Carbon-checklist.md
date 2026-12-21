@@ -1,4 +1,4 @@
-# Carbon 대조표: Jarvis의 포도알
+# Carbon 대조표: Jarvis랑 다꾸하기
 
 화면 부품을 만들거나 고칠 때 이 표의 값을 쓴다. 검토 결과는 `Carbon-result-*.md`에 따로 적는다.
 값은 2026-12-14(월)에 [Carbon 공식 사이트](https://carbondesignsystem.com/building-blocks/core/components/button/specifications)의 각 부품 specifications 페이지에서 확인했다. 그 페이지에 없는 값은 ‘적혀 있지 않음’으로 두고 지어내지 않는다.

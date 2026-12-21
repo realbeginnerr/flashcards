@@ -1,29 +1,28 @@
 // The classmates' part of the 목표 screen. Policy: docs/prd.md 1장 ‘팀’.
 // Real teams need member accounts. Until then there are none, except the sample below on a local preview.
-// A team is {id,name,status:'member'|'pending',members:[{nickname,card:{name,done,total}}]}.
-// card is the member's main card: a class sees one card per person.
+// A team is {id,name,status:'member'|'pending',members:[{nickname,card:{name,days:['YYYY-MM-DD']}}]}.
+// card is the member's diary card: a class sees one card per person.
 // The leader wears a crown: mineLeader on a team means I lead it (the owner makes every class, so I do);
 // leader: true on a member marks the leader when it is someone else.
-import {addDays,dateKey,dueButton} from './deadline.js';
+import {addDays,dateKey} from './deadline.js';
 
 const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-const card=(name,done,total)=>({name,done,total});
+// A sample member's card: the days (counted back from today) that have a sticker, so it always looks current.
+// page: what the member put on today's page, {text,stickers:[{s,x,y}]} (only for members who stuck one today).
+const card=(name,back,page,app)=>({name,days:back.map(n=>addDays(new Date(),-n)),entries:page?{[dateKey(new Date())]:page}:{},...(app?{app}:{})});
 const SAMPLE_TEAMS=[
- {id:'sample-mon',name:'월요일 반',status:'member',mineLeader:true,deadline:addDays(new Date(),30),members:[
-  {nickname:'보라돌이',card:card('Android 모바일 앱 출시하기',7,18)},
-  {nickname:'새싹',card:card('웹사이트 완성하기',5,12),leaving:true},
-  {nickname:'코딩곰',card:card('상품 상세 페이지 만들기',7,7)}
- ]},
- // In this class I am a member: leaving and a deadline I can only look at.
- {id:'sample-thu',name:'목요일 반',status:'member',deadline:addDays(new Date(),30),members:[
-  {nickname:'달팽이',leader:true,card:card('iOS 모바일 앱 출시하기',3,18)}
- ]},
- // A class that has already closed: my card of it is under ‘기타’.
- {id:'sample-old',name:'화요일 반',status:'member',disbandedOn:addDays(new Date(),-1),members:[]},
- {id:'sample-weekend',name:'주말 반',status:'pending',members:[]}
+ // The one test team for UI/UX testing (owner's order, 2026-12-21): I am 강지원, the leader.
+ {id:'sample-appmoa',name:'앱모아테스트팀',status:'member',mineLeader:true,deadline:addDays(new Date(),30),members:[
+  {nickname:'아이언맨',card:card('Android 모바일 앱 출시하기',[0,1,2,4,5,9,12,15,16,20],{text:'스토어 소개 문구 완성',stickers:[{s:'⭐',x:24,y:30},{s:'🚀',x:68,y:38},{s:'✅',x:44,y:64}]},{name:'앱모아 스토어',link:'https://example.com'})},
+  {nickname:'캡틴 아메리카',card:card('웹사이트 완성하기',[1,2,3,7,8,14])},
+  {nickname:'토르',card:card('상품 상세 페이지 만들기',[0,1,2,3,4,5,6,7,8,9,10,11,12,13],{text:'첫 화면 사진 교체!',stickers:[{s:'🔥',x:30,y:34},{s:'💪',x:62,y:52},{s:'🎉',x:78,y:24},{s:'💡',x:22,y:66}]})},
+  {nickname:'헐크',card:card('iOS 모바일 앱 출시하기',[3,10,17],null,{name:'헐크 가계부'})},
+  {nickname:'블랙 위도우',card:card('Android 모바일 앱 출시하기',[0,1,3,4,5,6,8,9,11,13,14,18,19],{text:'비공개 테스트 신청',stickers:[{s:'📌',x:50,y:40},{s:'☕',x:26,y:62}]})},
+  {nickname:'호크아이',card:card('웹사이트 완성하기',[6])}
+ ]}
 ];
-export const teamsFor=hostname=>['localhost','127.0.0.1'].includes(hostname)?SAMPLE_TEAMS:[];
+export const teamsFor=()=>SAMPLE_TEAMS;
 const message=text=>`<p class="team-message">${text}</p>`;
 
 // Leaving a class waits for the leader's approval (docs/prd.md ‘팀 탈퇴 승인제’). Without accounts nothing is
@@ -49,11 +48,11 @@ export function saveLeave(storage,leave){
 }
 
 // Carbon content switcher: the same content seen another way (another class).
-// items are {id,name}; the chosen one is marked, and attr names the data attribute the click reads.
-export const switcher=(label,items,active,attr)=>`<div class="team-tabs" role="group" aria-label="${escape(label)}">${items.map(item=>`<button type="button" ${attr}="${escape(item.id)}" aria-pressed="${item.id===active}">${escape(item.name)}</button>`).join('')}</div>`;
+// items are {id,name,after}; the chosen one is marked, and attr names the data attribute the click reads.
+// after is html put inside the same tab box right after that item's button (the class deadline).
+export const switcher=(label,items,active,attr)=>`<div class="team-tabs" role="group" aria-label="${escape(label)}">${items.map(item=>`<button type="button" ${attr}="${escape(item.id)}" aria-pressed="${item.id===active}">${escape(item.name)}</button>${item.after||''}`).join('')}</div>`;
 
-export const sampleNote=team=>team.id.startsWith('sample-')?'<p class="team-sample">예시 화면이에요. 내 컴퓨터 미리보기에서만 보여요.</p>':'';
-export const pendingMessage=()=>message('승인을 기다리고 있어요. 승인되면 이 반의 포도를 볼 수 있어요.');
+export const pendingMessage=()=>message('승인을 기다리고 있어요. 승인되면 이 반의 다이어리를 볼 수 있어요.');
 
 // Whose card it is, on the top line of every card: the leader's crown comes first, then the avatar and the name.
 // Everyone's card looks the same; only mine (purple border) and the leader's (crown) are marked.
@@ -61,18 +60,24 @@ const crown='<svg class="team-crown" viewBox="0 0 32 32" role="img" aria-label="
 export const ownerMarkup=({name,avatar=[...name][0],leader=false})=>`<span class="team-member">${leader?crown:''}<span class="team-avatar" aria-hidden="true">${escape(avatar)}</span><span>${escape(name)}</span></span>`;
 
 // The teammates of one class: their cards go in the same list as mine, and a note when there are none to show.
-// card({mark,item,id}) draws one card with the same parts as mine; id names it for the ‘더보기’ popup.
+// card({mark,item,id}) draws one card with the same parts as mine; id names the card.
 // mine: whether my card is shown to this class ('ok' or 'private'). Seeing others needs my own card shown.
 // A teammate whose leaving was approved is gone; the leader of the class answers the requests still open.
-export function membersMarkup(team,{mine,card,leave,today=new Date()}){
- if(mine==='private')return {cards:'',note:message('이 반에 내 카드를 공개하면 친구들의 포도를 볼 수 있어요.')};
- const cards=team.members.map((member,i)=>{
+// The orders the teammates can be put in: most or fewest stickers (kinds), or by name (Korean alphabet) up or down.
+export const SORTS=[['count-desc','스티커 많은순'],['count-asc','스티커 적은순'],['name-asc','이름 순 (ㄱ-ㅎ)'],['name-desc','이름 역순 (ㅎ-ㄱ)']];
+const byName=(a,b)=>a.member.nickname.localeCompare(b.member.nickname,'ko');
+const COMPARE={'count-desc':(a,b)=>b.count-a.count,'count-asc':(a,b)=>a.count-b.count,'name-asc':byName,'name-desc':(a,b)=>byName(b,a)};
+export const sortMarkup=order=>`<label class="team-sort"><span>정렬 순서</span><select data-team-sort>${SORTS.map(([value,name])=>`<option value="${value}"${value===order?' selected':''}>${name}</option>`).join('')}</select></label>`;
+export function membersMarkup(team,{mine,card,leave,today=new Date(),order='count-desc'}){
+ if(mine==='private')return {cards:'',note:message('이 반에 내 다이어리를 공개하면 친구들의 다이어리를 볼 수 있어요.')};
+ // Ties keep the order the class has; the key stays the member's own place in it.
+ const sorted=team.members.map((member,i)=>({member,i,count:new Set(member.card.days).size})).sort((a,b)=>(COMPARE[order]||COMPARE['count-desc'])(a,b)||a.i-b.i);
+ const cards=sorted.map(({member,i})=>{
   const key=`${team.id}:${i}`;
   if(leave?.approved.includes(key))return '';
   const asks=team.mineLeader&&member.leaving&&!leave?.rejected.includes(key);
   const review=asks?`<button type="button" class="btn secondary leave-review" data-goal-action="review" data-member-key="${escape(key)}" aria-haspopup="dialog">탈퇴 신청 확인</button>`:'';
-  const due=leave?dueButton(escape(key),dueFor(leave,team),today,{owner:escape(member.nickname),canSet:false}):'';
-  return card({mark:`<div class="grape-mark">${ownerMarkup({name:member.nickname,leader:member.leader})}${due}${review}</div>`,item:member.card,id:`member:${key}`});
+  return card({mark:`<div class="grape-mark">${ownerMarkup({name:member.nickname,leader:member.leader})}${review}</div>`,item:member.card,id:`member:${key}`});
  }).join('');
  return {cards,note:cards?'':message('아직 팀원이 없어요.')};
 }

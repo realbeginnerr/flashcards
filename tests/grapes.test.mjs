@@ -1,95 +1,329 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Window} from 'happy-dom';
-import {CHIPS,TEMPLATES,GRAPE_KEY,grapeInfo,loadGrapes,bunchRows,mountGoalBoard,initGrapeSteps} from '../src/grapes.js';
+import {CHIPS,GOALS,STICKERS,DIARY_KEY,TEXT_MAX,loadDiary,mountGoalBoard,stickerCount,tidyEntries} from '../src/grapes.js';
 import {initAnalytics,resetAnalyticsForTest} from '../src/analytics.js';
 import {renderThreadPage} from '../scripts/thread-article.mjs';
 import {renderDetailDesignerPage} from '../scripts/detail-designer-article.mjs';
 import {renderUxuiDesignerPage} from '../scripts/uxui-designer-article.mjs';
 
-function board(saved,teams=[]){
+const TODAY=new Date(2026,11,21);
+function board(saved,teams=[],today=TODAY){
  const win=new Window({url:'http://localhost:4174/'});
- if(saved)win.localStorage.setItem(GRAPE_KEY,JSON.stringify(saved));
+ if(saved)win.localStorage.setItem(DIARY_KEY,JSON.stringify(saved));
  win.confirm=()=>true;
  const root=win.document.createElement('div');win.document.body.append(root);
- mountGoalBoard(root,win,{teams});
- return {win,root,stored:()=>loadGrapes(win.localStorage),click:selector=>root.querySelector(selector).click()};
+ mountGoalBoard(root,win,{teams,today});
+ return {win,root,stored:()=>loadDiary(win.localStorage),click:selector=>root.querySelector(selector).click()};
 }
 
-test('chip steps match the built step pages',async()=>{
+test('chip steps match the built step pages, which carry step anchors but no sticker buttons',async()=>{
  const pages={'thread-marketer':renderThreadPage,'detail-page-designer':renderDetailDesignerPage,'uxui-designer':renderUxuiDesignerPage};
  for(const chip of CHIPS.filter(item=>item.page)){
   const doc=new Window().document;doc.write((await pages[chip.id]()).replace(/<script\b[^>]*>[\s\S]*?<\/script>|<link\b[^>]*>/g,''));
   const titles=[...doc.querySelectorAll('.article-body h2')].map(h=>h.textContent.match(/Step \d+\. (.+)$/)?.[1]).filter(Boolean);
   assert.deepEqual(titles,chip.steps);
-  assert.equal(doc.querySelectorAll('.grape-step-button').length,chip.steps.length);
+  assert.equal(doc.querySelectorAll('.grape-step,[data-grape-key]').length,0);
   for(let n=1;n<=chip.steps.length;n++)assert.ok(doc.getElementById(`step-${n}`));
  }
 });
 
-test('every recommended goal uses real grapes and rows add up',()=>{
- for(const template of TEMPLATES)for(const key of template.grapes)assert.ok(grapeInfo(key),`${template.name} ${key}`);
- for(let n=1;n<=40;n++)assert.equal(bunchRows(n).reduce((a,b)=>a+b,0),n);
-});
-
-// Everything done to my card sits in its ‘더보기’ menu: 목표 변경, 팀에 공개, 팀 탈퇴.
 const act=(ui,id,action)=>ui.root.querySelector(`[data-card-menu="${id}"] [data-menu-action="${action}"]`).click();
 const pick=(ui,id,value)=>{act(ui,id,'change');ui.click(`[data-goal-option="${value}"]`);};
-const chosen=(ui,id)=>ui.root.querySelector(`[data-bunch="${id}"] .grape-title`).textContent;
+// The title with its logo read as the word (Android, iOS).
+const chosen=(ui,id)=>{const title=ui.root.querySelector(`[data-bunch="${id}"] .grape-title`),logo=title.querySelector(".goal-icon");return (logo?logo.getAttribute("aria-label")+" ":"")+title.textContent;};
+const mine=ui=>[...ui.root.querySelectorAll('.grape-bunches>.grape-bunch:not(.team-card):not(.sticker-tray)')];
+
+// A sticker is dragged with pointer events; the page has no size in happy-dom, so the test gives it one (400 x 300).
+const pageSize=ui=>{ui.root.querySelector('[data-drop]').getBoundingClientRect=()=>({left:0,top:0,right:400,bottom:300,width:400,height:300});};
+const pointer=(ui,type,x,y,target=ui.win)=>target.dispatchEvent(new ui.win.MouseEvent(type,{bubbles:true,clientX:x,clientY:y,button:0}));
+const drag=(ui,from,x,y)=>{
+ pageSize(ui);
+ pointer(ui,'pointerdown',500,500,from);
+ pointer(ui,'pointermove',300,200);pointer(ui,'pointermove',x,y);
+ pointer(ui,'pointerup',x,y);
+};
+const page=ui=>ui.stored().goals[0].entries['2026-12-21'];
+
+test('my card shows today: the day number, the placeholder, the T button; the sticker card is right after it',()=>{
+ const ui=board();
+ // The Android goal shows the Android logo instead of the word.
+ assert.equal(ui.root.querySelector('.grape-title').textContent,'모바일 앱 출시하기');
+ assert.equal(ui.root.querySelector('.grape-title .goal-icon').getAttribute('aria-label'),'Android');
+ assert.equal([...ui.root.querySelector('.diary-date').childNodes].filter(node=>node.nodeType===3).map(node=>node.textContent).join(''),'21');
+ assert.equal(ui.root.querySelector('.diary-date').firstElementChild.textContent,'12월 ');
+ assert.equal(ui.root.querySelector('.diary-hint').textContent,'스티커를 드래그앤드롭해서 붙여 보세요.');
+ assert.equal(ui.root.querySelector('.sticker-tray .diary-text-toggle').textContent,'T');
+ assert.equal(ui.root.querySelector('.grape-count').textContent,'스티커 0종 획득');
+ const cards=[...ui.root.querySelectorAll('.grape-bunches>li')];
+ assert.ok(cards[0].classList.contains('is-mine'));
+ assert.ok(cards[1].classList.contains('sticker-tray'));
+ assert.equal(cards[1].querySelectorAll('.tray-sticker').length,STICKERS.length);
+ // No calendar, no photo any more.
+ assert.equal(ui.root.querySelectorAll('.calendar-grid,.stamp,input[type="file"],.diary-photo').length,0);
+ ui.win.close();
+});
+
+test('pressing a sticker of the sticker card sticks it on today’s page; the count grows by one kind per day of tasks, not per sticker',()=>{
+ const ui=board({goals:[{id:'goal-default',name:'웹사이트 완성하기',days:['2026-12-18','2026-12-19']}]});
+ assert.equal(ui.root.querySelector('.grape-count').textContent,'스티커 2종 획득');
+ ui.click('.tray-sticker');
+ assert.deepEqual(ui.stored().goals[0].days,['2026-12-18','2026-12-19','2026-12-21']);
+ assert.equal(page(ui).stickers.length,1);
+ assert.equal(ui.root.querySelectorAll('.diary-frame .placed-sticker').length,1);
+ assert.equal(ui.root.querySelector('.diary-hint'),null);
+ ui.root.querySelectorAll('.tray-sticker')[3].click();
+ assert.equal(page(ui).stickers.length,2);
+ assert.notDeepEqual([page(ui).stickers[0].x,page(ui).stickers[0].y],[page(ui).stickers[1].x,page(ui).stickers[1].y]);
+ assert.equal(ui.root.querySelector('.grape-count').textContent,'스티커 3종 획득');
+ ui.win.close();
+});
+
+test('a sticker dragged onto the page lands where it is dropped; dropped elsewhere nothing happens',()=>{
+ const ui=board();
+ const tray=ui.root.querySelectorAll('.tray-sticker')[1];
+ // Dropped outside the page (below it): nothing.
+ drag(ui,tray,200,900);
+ assert.equal(ui.root.querySelectorAll('.placed-sticker').length,0);
+ assert.equal(ui.root.querySelector('.grape-count').textContent,'스티커 0종 획득');
+ assert.equal(ui.win.document.querySelectorAll('.drag-ghost').length,0);
+ // Dropped on the page: stuck at that spot (200/400 and 150/300 of it).
+ drag(ui,ui.root.querySelectorAll('.tray-sticker')[1],200,150);
+ assert.deepEqual(page(ui).stickers,[{s:STICKERS[1].s,x:50,y:50}]);
+ assert.equal(ui.root.querySelector('.grape-count').textContent,'스티커 1종 획득');
+ // The click that follows a drag does not stick a second one.
+ ui.root.querySelectorAll('.tray-sticker')[1].click();
+ assert.equal(page(ui).stickers.length,1);
+ ui.win.close();
+});
+
+// The sticker card is a drop place too: it is given a place beside the page (500..900 across).
+const traySize=ui=>{ui.root.querySelector('.sticker-tray').getBoundingClientRect=()=>({left:500,top:0,right:900,bottom:300,width:400,height:300});};
+const dragOut=(ui,from)=>{pageSize(ui);traySize(ui);pointer(ui,'pointerdown',100,100,from);pointer(ui,'pointermove',300,200);pointer(ui,'pointermove',700,150);pointer(ui,'pointerup',700,150);};
+const press=(ui,el,key)=>el.dispatchEvent(new ui.win.KeyboardEvent('keydown',{key,bubbles:true}));
+
+test('a sticker on the page is moved by dragging and taken off by dragging it onto the sticker card',()=>{
+ const ui=board();
+ drag(ui,ui.root.querySelector('.tray-sticker'),200,150);
+ drag(ui,ui.root.querySelector('.placed-sticker'),100,60);
+ assert.deepEqual(page(ui).stickers.map(item=>[item.x,item.y]),[[25,20]]);
+ // There is no × button: a press does nothing.
+ ui.root.querySelector('.placed-sticker').click();
+ assert.equal(ui.root.querySelector('.sticker-remove'),null);
+ assert.equal(page(ui).stickers.length,1);
+ // Dragged onto the sticker card it comes off, and the day no longer counts.
+ dragOut(ui,ui.root.querySelector('.placed-sticker'));
+ assert.equal(ui.root.querySelectorAll('.placed-sticker').length,0);
+ assert.deepEqual(ui.stored().goals[0].days,[]);
+ assert.equal(ui.root.querySelector('.grape-count').textContent,'스티커 0종 획득');
+ assert.ok(ui.root.querySelector('.diary-hint'));
+ assert.equal(ui.win.document.querySelectorAll('.drag-ghost').length,0);
+ ui.win.close();
+});
+
+test('a sticker comes off with the Delete key too, for keyboard use',()=>{
+ const ui=board();
+ ui.click('.tray-sticker');
+ press(ui,ui.root.querySelector('.placed-sticker'),'Delete');
+ assert.equal(ui.root.querySelectorAll('.placed-sticker').length,0);
+ ui.win.close();
+});
+
+test('the T button is on the sticker card; the words can be written once and then only taken off',()=>{
+ const ui=board();
+ const toggle=()=>ui.root.querySelector('.sticker-tray .diary-text-toggle');
+ assert.equal(ui.root.querySelector('.is-mine .diary-text-toggle'),null);
+ assert.equal(toggle().textContent,'T');
+ assert.equal(ui.root.querySelector('.diary-caption-input'),null);
+ toggle().click();
+ const input=ui.root.querySelector('.diary-caption-input');
+ assert.match(input.getAttribute('placeholder'),/한 번만/);
+ assert.equal(ui.win.document.activeElement,input);
+ // Escape drops the line without keeping anything; the button is still on.
+ press(ui,input,'Escape');
+ assert.equal(ui.root.querySelector('.diary-caption-input'),null);
+ assert.equal(toggle().disabled,false);
+ // Enter keeps the words on the page, and the T button goes off.
+ toggle().click();
+ const again=ui.root.querySelector('.diary-caption-input');
+ again.value='스토어 소개 문구 완성';
+ press(ui,again,'Enter');
+ assert.equal(page(ui).text,'스토어 소개 문구 완성');
+ assert.equal(ui.root.querySelector('.diary-caption').textContent,'스토어 소개 문구 완성');
+ assert.equal(toggle().disabled,true);
+ toggle().click();
+ assert.equal(ui.root.querySelector('.diary-caption-input'),null);
+ // A sticker does not change the words.
+ ui.click('.tray-sticker');
+ assert.equal(ui.root.querySelector('.diary-caption').textContent,'스토어 소개 문구 완성');
+ // The words are taken off by dragging them onto the sticker card; then the T button is on again.
+ dragOut(ui,ui.root.querySelector('.diary-caption'));
+ assert.equal(ui.root.querySelector('.diary-caption'),null);
+ assert.equal(page(ui).text,undefined);
+ assert.equal(toggle().disabled,false);
+ assert.equal(page(ui).stickers.length,1);
+ assert.equal(tidyEntries({'2026-12-21':{text:'가'.repeat(TEXT_MAX+50)}})['2026-12-21'].text.length,TEXT_MAX);
+ ui.win.close();
+});
+
+test('the words can be dragged to another place on the page, and stay there',()=>{
+ const ui=board();
+ ui.root.querySelector('.diary-text-toggle').click();
+ const input=ui.root.querySelector('.diary-caption-input');
+ input.value='옮길 문구';
+ press(ui,input,'Enter');
+ assert.equal(ui.root.querySelector('.diary-caption').classList.contains('is-placed'),false);
+ drag(ui,ui.root.querySelector('.diary-caption'),200,150);
+ assert.deepEqual([page(ui).textPos.x,page(ui).textPos.y],[50,50]);
+ const caption=ui.root.querySelector('.diary-caption');
+ assert.equal(caption.classList.contains('is-placed'),true);
+ assert.match(caption.getAttribute('style'),/left:50%;top:50%/);
+ // Dropped on the sticker card it is taken off, with its spot.
+ dragOut(ui,ui.root.querySelector('.diary-caption'));
+ assert.equal(page(ui)?.text,undefined);
+ assert.equal(page(ui)?.textPos,undefined);
+ ui.win.close();
+});
+
+test('the app name and link: written in a popup, shown under the count, the link opens in a new window with an icon',()=>{
+ const ui=board();
+ const edit=()=>ui.root.querySelector('[data-goal-action="app"]');
+ assert.equal(edit().textContent,'내 앱 이름·링크 적기');
+ // Before anything is written the row is faint, and the button has the link icon in front.
+ assert.equal(ui.root.querySelector('.is-mine .card-app').classList.contains('is-empty'),true);
+ assert.equal(Boolean(edit().querySelector('.card-app-icon')),true);
+ assert.equal(ui.root.querySelector('.is-mine .card-app-link'),null);
+ edit().click();
+ const form=ui.root.querySelector('.app-form');
+ form.elements.name.value='앱모아';
+ // Not a web address: told, and the popup stays.
+ form.elements.link.value='javascript:alert(1)';
+ form.dispatchEvent(new ui.win.Event('submit',{bubbles:true,cancelable:true}));
+ assert.ok(ui.root.querySelector('.app-form .field-error').textContent.includes('링크 주소'));
+ assert.equal(ui.stored()?.goals?.[0]?.app,undefined);
+ form.elements.link.value='example.com/app';
+ form.dispatchEvent(new ui.win.Event('submit',{bubbles:true,cancelable:true}));
+ assert.equal(ui.root.querySelector('.app-form'),null);
+ assert.deepEqual(ui.stored().goals[0].app,{name:'앱모아',link:'https://example.com/app'});
+ const link=ui.root.querySelector('.is-mine .card-app-link');
+ assert.equal(link.getAttribute('href'),'https://example.com/app');
+ assert.equal(link.getAttribute('target'),'_blank');
+ assert.match(link.getAttribute('rel'),/noopener/);
+ assert.ok(link.querySelector('.card-app-icon'));
+ assert.equal(link.textContent.includes('앱모아'),true);
+  assert.equal(edit().textContent,'앱 정보 고치기');
+ assert.equal(ui.root.querySelector('.is-mine .card-app').classList.contains('is-empty'),false);
+ // A name without a link has no icon and no link.
+ edit().click();
+ const again=ui.root.querySelector('.app-form');
+ again.elements.link.value='';
+ again.dispatchEvent(new ui.win.Event('submit',{bubbles:true,cancelable:true}));
+ assert.equal(ui.root.querySelector('.is-mine .card-app-link'),null);
+ assert.equal(Boolean(ui.root.querySelector('.is-mine .card-app-icon')),false);
+ assert.equal(ui.root.querySelector('.is-mine .card-app-name').textContent,'앱모아');
+ // Teammates' apps show too, without the button.
+ assert.equal(ui.root.querySelectorAll('.team-card [data-goal-action="app"]').length,0);
+ ui.win.close();
+});
+
+test('the teammates can be sorted by stickers or by name, and my card and the sticker card stay first',()=>{
+ const people=[{nickname:'다람',card:{name:'가',days:['2026-12-01','2026-12-02']}},{nickname:'가지',card:{name:'나',days:['2026-12-01','2026-12-02','2026-12-03']}},{nickname:'나무',card:{name:'다',days:['2026-12-01']}}];
+ const ui=board(undefined,[{id:'a',name:'A반',status:'member',mineLeader:true,members:people}]);
+ const names=()=>[...ui.root.querySelectorAll('.team-card .team-member')].map(el=>el.lastElementChild.textContent);
+ const bar=ui.root.querySelector('.team-bar');
+ assert.equal(bar.lastElementChild.classList.contains('team-sort'),true);
+ assert.deepEqual([...bar.querySelectorAll('option')].map(o=>o.textContent),['스티커 많은순','스티커 적은순','이름 순 (ㄱ-ㅎ)','이름 역순 (ㅎ-ㄱ)']);
+ assert.deepEqual(names(),['가지','다람','나무']);
+ const pick=value=>{const select=ui.root.querySelector('[data-team-sort]');select.value=value;select.dispatchEvent(new ui.win.Event('change',{bubbles:true}));};
+ pick('count-asc');assert.deepEqual(names(),['나무','다람','가지']);
+ pick('name-asc');assert.deepEqual(names(),['가지','나무','다람']);
+ pick('name-desc');assert.deepEqual(names(),['다람','나무','가지']);
+ assert.equal(ui.root.querySelector('[data-team-sort] option[selected]').value,'name-desc');
+ const cards=[...ui.root.querySelectorAll('.grape-bunches>.grape-bunch')];
+ assert.equal(cards[0].classList.contains('is-mine'),true);
+ assert.equal(cards[1].classList.contains('sticker-tray'),true);
+ ui.win.close();
+});
+
+test('an empty line keeps nothing, and leaving the line keeps what was typed',()=>{
+ const ui=board();
+ const open=()=>ui.root.querySelector('.diary-text-toggle').click();
+ open();
+ press(ui,ui.root.querySelector('.diary-caption-input'),'Enter');
+ assert.equal(ui.root.querySelector('.diary-caption'),null);
+ assert.equal(ui.root.querySelector('.diary-text-toggle').disabled,false);
+ open();
+ const input=ui.root.querySelector('.diary-caption-input');
+ input.value='  오늘의 한 줄  ';
+ input.dispatchEvent(new ui.win.FocusEvent('focusout',{bubbles:true}));
+ assert.equal(page(ui).text,'오늘의 한 줄');
+ ui.win.close();
+});
+
+test('broken or old saved data does not break the board; bad days, stickers and pages are dropped',()=>{
+ const win=new Window();
+ win.localStorage.setItem(DIARY_KEY,'{oops');
+ assert.deepEqual(loadDiary(win.localStorage),{goals:[]});
+ const stickers=[{s:'⭐',x:10,y:200},{s:'🦄',x:10,y:10},{s:'⭐',x:'a',y:1},{s:'🔥',x:50,y:50}];
+ win.localStorage.setItem(DIARY_KEY,JSON.stringify({goals:[{id:'a',name:'가',days:['2026-12-02','2026-12-02','x',5],entries:{'2026-12-02':{text:'글',photo:'data:image/png;base64,AAAA',stickers},bad:{text:'나'},'2026-12-03':{}}}]}));
+ const goal=loadDiary(win.localStorage).goals[0];
+ assert.deepEqual(goal.days,['2026-12-02']);
+ // The old photo is gone, the unknown sticker and the one without a place are dropped, and a spot is kept inside the page.
+ assert.deepEqual(goal.entries,{'2026-12-02':{text:'글',stickers:[{s:'⭐',x:10,y:94},{s:'🔥',x:50,y:50}]}});
+ // An older record without pages still loads, and its days count as one sticker each.
+ win.localStorage.setItem(DIARY_KEY,JSON.stringify({goals:[{id:'b',name:'나',days:['2026-12-01','2026-12-02']}]}));
+ assert.deepEqual(loadDiary(win.localStorage).goals[0].entries,{});
+ assert.equal(stickerCount(loadDiary(win.localStorage).goals[0]),2);
+ win.close();
+});
 
 test('the card menu opens at the top right, moves with arrow keys and closes with Escape',()=>{
  const ui=board();
  const trigger=ui.root.querySelector('.card-menu-trigger'),list=ui.root.querySelector('.card-menu-list');
  const press=key=>ui.win.document.activeElement.dispatchEvent(new ui.win.KeyboardEvent('keydown',{key,bubbles:true}));
- assert.equal(trigger.getAttribute('aria-label'),'내 카드 메뉴');
+ assert.equal(trigger.getAttribute('aria-label'),'내 다이어리 메뉴');
  assert.ok(ui.root.querySelector('.grape-mark').contains(trigger));
  trigger.click();
  assert.equal(list.hidden,false);
- assert.equal(trigger.getAttribute('aria-expanded'),'true');
  assert.equal(ui.win.document.activeElement.textContent,'목표 변경');
- // Without a class there is no team to make it public to or to leave.
- assert.deepEqual([...list.querySelectorAll('[role^="menuitem"]')].map(el=>el.textContent),['목표 변경','하위 목표 변경']);
+ // Without a class there is no team to make it public to or to leave; there are no steps to change any more.
+ assert.deepEqual([...list.querySelectorAll('[role^="menuitem"]')].map(el=>el.textContent),['목표 변경']);
  press('Escape');
  assert.equal(list.hidden,true);
  assert.equal(ui.win.document.activeElement,trigger);
- // The old controls on the card are gone.
- assert.equal(ui.root.querySelectorAll('.dropdown,.goal-change,.grape-share,[data-public]').length,0);
  ui.win.close();
 });
+
+const TEAMS=[
+ {id:'a',name:'A반',status:'member',members:[{nickname:'<i>새싹</i>',card:{name:'웹사이트 완성하기',days:['2026-12-20','2026-12-21']}}]},
+ {id:'b',name:'B반',status:'member',members:[]},
+ {id:'c',name:'C반',status:'pending',members:[{nickname:'비밀',card:{name:'비밀',days:[]}}]}
+];
 
 test('in a class the menu holds 목표 변경, 팀에 공개 and 팀 탈퇴; 팀 탈퇴 only asks and can be cancelled',()=>{
  const ui=board(undefined,TEAMS);
  const list=ui.root.querySelector('.card-menu-list');
- assert.deepEqual([...list.querySelectorAll('[role^="menuitem"]')].map(el=>el.textContent),['목표 변경','하위 목표 변경','팀에 공개','팀 탈퇴']);
+ assert.deepEqual([...list.querySelectorAll('[role^="menuitem"]')].map(el=>el.textContent),['목표 변경','팀에 공개','팀 탈퇴']);
  assert.equal(list.querySelector('[role="menuitemcheckbox"]').getAttribute('aria-checked'),'true');
  act(ui,'goal-default-a','leave');
- const dialog=ui.root.querySelector('.goal-dialog');
- assert.match(dialog.textContent,/팀 탈퇴/);
- assert.match(dialog.textContent,/팀장이 승인하면/);
+ assert.match(ui.root.querySelector('.goal-dialog').textContent,/팀장이 승인하면/);
  ui.click('.goal-dialog [data-goal-action="cancel"]');
  assert.equal(ui.root.querySelectorAll('.goal-dialog').length,0);
- assert.equal(ui.root.querySelector('.is-mine .grape-badge'),null);
- // Asking keeps the card; it only shows that the leader has not answered yet.
  act(ui,'goal-default-a','leave');
  ui.click('[data-goal-action="ask-leave"]');
- assert.equal(ui.root.querySelectorAll('.goal-dialog').length,0);
  assert.equal(ui.root.querySelector('.is-mine .grape-badge').textContent,'탈퇴 승인 대기');
- assert.ok(!ui.root.querySelector('[data-menu-action="leave"]'));
  act(ui,'goal-default-a','keep');
  assert.equal(ui.root.querySelector('.is-mine .grape-badge'),null);
- assert.ok(ui.root.querySelector('[data-menu-action="leave"]'));
  ui.win.close();
 });
 
 test('the leader answers a teammate’s request: rejecting keeps the card, approving removes it',()=>{
- const teams=[{id:'a',name:'A반',status:'member',mineLeader:true,members:['새싹','곰'].map(nickname=>({nickname,leaving:true,card:{name:'웹사이트 완성하기',done:1,total:12}}))}];
+ const teams=[{id:'a',name:'A반',status:'member',mineLeader:true,members:['새싹','곰'].map(nickname=>({nickname,leaving:true,card:{name:'웹사이트 완성하기',days:[]}}))}];
  const ui=board(undefined,teams);
- const cards=()=>[...ui.root.querySelectorAll('.team-card .team-member')].map(el=>el.textContent);
+ const cards=()=>[...ui.root.querySelectorAll('.team-card .team-member')].map(el=>el.lastElementChild.textContent);
  ui.click('[data-member-key="a:0"]');
- assert.match(ui.root.querySelector('.goal-dialog').textContent,/되살릴 수 없어요/);
  ui.click('[data-goal-action="reject"]');
  assert.equal(cards().length,2);
- assert.equal(ui.root.querySelector('[data-member-key="a:0"]'),null);
  ui.click('[data-member-key="a:1"]');
  ui.click('[data-goal-action="approve"]');
  assert.equal(cards().length,1);
@@ -97,303 +331,87 @@ test('the leader answers a teammate’s request: rejecting keeps the card, appro
  ui.win.close();
 });
 
-test('a first visit has the Android goal chosen; without a class there is no way to add a card',()=>{
- const ui=board();
- assert.equal(chosen(ui,'goal-default'),'Android 모바일 앱 출시하기');
- assert.equal(ui.root.querySelectorAll('.grape-bunch').length,1);
- assert.equal(ui.root.querySelectorAll('[data-bunch="new"],[data-goal-action="custom"],.grape-badge,.grape-waiting').length,0);
- assert.equal(ui.root.querySelectorAll('[data-goal-action="remove"]').length,0);
- assert.equal(ui.root.querySelectorAll('.team-card,.team-message,.grape-mark').length,1);
- assert.equal(ui.root.querySelector('.grape-mark .team-member'),null);
- assert.deepEqual(ui.stored().goals,[]);
- ui.win.close();
-});
-
-// The cards of the class on screen (my own, one per class), not the teammates'.
-const mine=ui=>[...ui.root.querySelectorAll('.grape-bunches>.grape-bunch:not(.team-card)')];
-
-test('one class on screen at a time; every class has its own card from the start, so there is no empty card',()=>{
+test('every class has its own card from the start; changing the goal keeps the stickers and the class',()=>{
  const ui=board(undefined,TEAMS);
  const tab=id=>ui.root.querySelector(`[data-team-tab="${id}"]`).click();
- // It opens on A, the first class; my first card sits in B, the newest class, and A got a default card.
  assert.deepEqual(mine(ui).map(el=>el.dataset.bunch),['goal-default-a']);
- assert.equal(ui.root.querySelector('[aria-pressed="true"]').dataset.teamTab,'a');
- assert.equal(chosen(ui,'goal-default-a'),'Android 모바일 앱 출시하기');
- assert.match(mine(ui)[0].querySelector('.grape-mark').textContent,/내 카드/);
- assert.equal(ui.root.querySelectorAll('[data-bunch="new"],[data-goal-action="custom"]').length,0);
  tab('b');
  assert.deepEqual(mine(ui).map(el=>el.dataset.bunch),['goal-default']);
- // The same goal in another class does not block it here.
- tab('a');
- act(ui,'goal-default-a','change');
- assert.equal(ui.root.querySelectorAll('.goal-choices [aria-disabled]').length,0);
- assert.equal(ui.root.querySelectorAll('.goal-choices [aria-current="true"]').length,1);
- ui.click('.goal-dialog [data-goal-action="cancel"]');
- pick(ui,'goal-default-a','0');
- assert.deepEqual(ui.stored().goals.map(goal=>[goal.name,goal.team]),[['Android 모바일 앱 출시하기','b'],['iOS 모바일 앱 출시하기','a']]);
- // C still waits for approval: no card of mine there.
  tab('c');
  assert.equal(mine(ui).length,0);
+ tab('a');
+ ui.click('.tray-sticker');
+ pick(ui,'goal-default-a','0');
+ assert.equal(chosen(ui,'goal-default-a'),GOALS[0]);
+ const goal=ui.stored().goals.find(item=>item.id==='goal-default-a');
+ assert.deepEqual([goal.team,goal.days],['a',['2026-12-21']]);
  ui.win.close();
 });
 
-test('the card title changes the goal; grapes without content stay closed',()=>{
- const ui=board();
- pick(ui,'goal-default','0');
- assert.equal(ui.root.querySelectorAll('.goal-dialog').length,0);
- const goal=ui.stored().goals[0];
- assert.equal(goal.name,'iOS 모바일 앱 출시하기');
- assert.equal(ui.stored().goals.length,1);
- assert.equal(ui.root.querySelectorAll('input').length,0);
- assert.equal(goal.grapes.length,TEMPLATES[0].grapes.length);
- assert.ok(goal.grapes.includes('business:1'));
- const locked=ui.root.querySelectorAll('.grape.is-disabled');
- assert.equal(locked.length,TEMPLATES[0].grapes.filter(key=>!grapeInfo(key).href).length);
- assert.ok([...locked].every(el=>el.tagName==='SPAN'&&!el.hasAttribute('href')));
- // One grape marks where to start; the card only opens it, there is nothing to tick off here.
- assert.deepEqual([...ui.root.querySelectorAll('a.grape.is-next')].map(el=>el.getAttribute('href')),['./uxui-designer.html#step-1']);
- // There is no start button: the grape and the line under the bunch start it.
- assert.equal(ui.root.querySelectorAll('.grape-actions,.btn.primary,.grape-foot').length,0);
- // The line under the bunch starts with that grape's number, so it can be matched with the bunch.
- const lines=[...ui.root.querySelectorAll('.grape-next .grape-step-line')];
- assert.equal(lines.length,2);
- // Each line opens its own step page, as the grape of the same number does.
- assert.equal(lines[0].querySelector('a').getAttribute('href'),'./uxui-designer.html#step-1');
- assert.equal(lines[0].querySelector('a').getAttribute('aria-label'),`${ui.root.querySelector('a.grape.is-next').textContent}번 포도알 시작하기: ${lines[0].textContent.slice(String(ui.root.querySelector('a.grape.is-next').textContent).length)}`);
- assert.equal(lines[1].querySelector('a')?.getAttribute('href'),'./uxui-designer.html#step-2');
- const number=Number(ui.root.querySelector('a.grape.is-next').textContent);
- // In progress: the same number and color as the marked grape. Next: the grape after it, in its own state's color.
- assert.equal(lines[0].querySelector('.grape').textContent,String(number));
- assert.ok(lines[0].querySelector('.grape').classList.contains('is-next'));
- // The lines carry no label: the circle's number and color say which grape each one is.
- assert.equal(ui.root.querySelectorAll('.grape-step-label').length,0);
- assert.equal(lines[1].querySelector('.grape').textContent,String(number+1));
- const bunchGrape=ui.root.querySelectorAll('.grape-cluster .grape')[number];
- for(const state of ['is-done','is-next','is-disabled'])assert.equal(lines[1].querySelector('.grape').classList.contains(state),bunchGrape.classList.contains(state));
- ui.win.close();
- // A grape stuck on the step page moves the mark on.
- const later=board({goals:[goal],done:['uxui-designer:1']});
- assert.deepEqual([...later.root.querySelectorAll('a.grape.is-next')].map(el=>el.getAttribute('href')),['./uxui-designer.html#step-2']);
- assert.equal(later.root.querySelector('.grape-count').textContent,`1 / ${goal.grapes.length}`);
- later.win.close();
-});
-
-test('the grapes are listed in a popup, and the hand-picking editor opens as one too',()=>{
- const ui=board();
- const dialog=()=>ui.root.querySelector('dialog.goal-dialog');
- assert.equal(dialog(),null);
- const opener=ui.root.querySelector('[data-goal-action="detail"]');
- // It starts with the circle of the grape after the two lines above (here the 9th), then ‘더보기’.
- const inProgress=Number(ui.root.querySelector('a.grape.is-next').textContent);
- assert.equal(opener.querySelector('.grape-mini').textContent,String(inProgress+2));
- assert.equal(opener.textContent,`${inProgress+2}더보기`);
- assert.equal(opener.getAttribute('aria-label'),'포도알 18개 더보기');
- // It sits under the line that says what comes next.
- assert.equal(opener.closest('.grape-summary').previousElementSibling.className,'grape-next');
- opener.click();
- assert.equal(dialog().open,true);
- assert.equal(dialog().querySelectorAll('li').length,18);
- assert.equal(dialog().querySelectorAll('li.is-disabled a').length,0);
- ui.click('.goal-dialog [data-goal-action="cancel"]');
- assert.equal(dialog(),null);
- // ‘하위 목표 변경’ (once ‘포도알 고르기’) now lives in the card menu.
- assert.equal(ui.root.querySelectorAll('.grape-manage,.grape-text-button').length,0);
- act(ui,'goal-default','edit');
- assert.equal(dialog().open,true);
- assert.equal(dialog().querySelector('#goal-dialog-title').textContent,'하위 목표 변경');
- ui.click('.goal-dialog [data-goal-action="cancel"]');
- assert.equal(dialog(),null);
- ui.win.close();
-});
-
-test('a goal with every grape stuck says it is complete by itself',()=>{
- const ui=board({goals:[{id:'a',name:'Threads',grapes:['thread-marketer:1']}],done:['thread-marketer:1']});
- const card=ui.root.querySelector('[data-bunch="a"]');
- assert.ok(card.classList.contains('is-complete'));
- assert.match(card.querySelector('[role="status"]').textContent,/다 완료했어요/);
- assert.equal(card.querySelector('.grape-summary .grape-badge').textContent,'완료');
- assert.equal(card.querySelectorAll('a.grape-step-link').length,0);
- ui.win.close();
-});
-
-test('custom goal picks single steps and shares stickers',()=>{
- const ui=board({goals:[{id:'a',name:'<b>내 목표</b>',grapes:['detail-page-designer:2']}],done:['uxui-designer:4']},TEAMS);
- // The saved card went to B, the newest class; A opened with a default card of its own.
- ui.click('[data-team-tab="b"]');
- assert.equal(chosen(ui,'a'),'<b>내 목표</b>');
- act(ui,'a','edit');
- const box=ui.root.querySelector('input[value="uxui-designer:4"]');box.checked=true;box.dispatchEvent(new ui.win.Event('change',{bubbles:true}));
- ui.root.querySelector('.goal-editor').dispatchEvent(new ui.win.Event('submit',{cancelable:true,bubbles:true}));
- assert.deepEqual(ui.stored().goals.map(goal=>goal.name),['<b>내 목표</b>','Android 모바일 앱 출시하기']);
- assert.equal(ui.root.querySelector('[data-bunch="a"] .grape-count').textContent,'1 / 2');
- assert.deepEqual(ui.stored().done,['uxui-designer:4']);
- ui.win.close();
-});
-
-const TEAMS=[
- {id:'a',name:'A반',status:'member',members:[{nickname:'<i>새싹</i>',card:{name:'웹사이트 완성하기',done:2,total:12}}]},
- {id:'b',name:'B반',status:'member',members:[]},
- {id:'c',name:'C반',status:'pending',members:[{nickname:'비밀',card:{name:'비밀',done:0,total:1}}]}
-];
-
-test('a card shows its one class and is public by default; making it private closes that class',()=>{
+test('a card is public by default; making it private closes the class to me, and teammates are listed under my card',()=>{
  const ui=board(undefined,TEAMS);
  const tab=id=>ui.root.querySelector(`[data-team-tab="${id}"]`).click();
- const card=()=>ui.root.querySelector('[data-bunch="goal-default"]');
- const people=()=>ui.root.querySelector('.team-message');
- // The screen opens on A, where a default card of mine waits; C still waits for approval.
- assert.equal(ui.root.querySelector('[aria-pressed="true"]').dataset.teamTab,'a');
- // There is no class to choose: the first card joins the newest approved class by itself.
- tab('b');
- assert.equal(ui.root.querySelector('[aria-pressed="true"]').dataset.teamTab,'b');
- assert.match(card().querySelector('.grape-mark').textContent,/내 카드/);
- assert.equal(card().querySelectorAll('input').length,0);
- assert.equal(card().querySelector('[data-menu-action="public"]').getAttribute('aria-checked'),'true');
- tab('c');
- assert.match(people().textContent,/승인을 기다리고/);
- assert.equal(mine(ui).length,0);
- tab('a');
- // My card is on top; under it only the teammates, the goal leads each card and the nickname follows.
  const texts=selector=>[...ui.root.querySelectorAll(selector)].map(el=>el.textContent);
  assert.equal(texts('.team-card h3')[0],'웹사이트 완성하기');
  assert.deepEqual(texts('.team-card .team-member span:last-child'),['<i>새싹</i>']);
- assert.equal(mine(ui)[0].querySelector('h3').textContent,'Android 모바일 앱 출시하기');
- assert.equal(ui.root.querySelectorAll('.team-card .grape.is-done').length,2);
- const second='goal-default-a';
- act(ui,second,'public');
- assert.equal(ui.stored().goals[1].team,'a');
- assert.equal(ui.stored().goals[1].private,true);
+ // A teammate's page only shows their stickers and words: nothing can be pressed, dragged or typed.
+ assert.equal(ui.root.querySelectorAll('.team-card [data-drop],.team-card .tray-sticker,.team-card .diary-text-toggle').length,0);
+ assert.equal(ui.root.querySelectorAll('.team-card .diary-page button,.team-card .diary-page input').length,0);
+ assert.equal(ui.root.querySelector('.team-card .grape-count').textContent,'스티커 2종 획득');
+ act(ui,'goal-default-a','public');
+ assert.equal(ui.stored().goals.find(item=>item.id==='goal-default-a').private,true);
  assert.equal(ui.root.querySelectorAll('.team-card').length,0);
- assert.match(people().textContent,/공개하면/);
- // Each class is separate: B is still open to me, but has no teammates yet.
- tab('b');
- assert.match(people().textContent,/아직 팀원이 없어요/);
- assert.equal(mine(ui)[0].dataset.bunch,'goal-default');
- // Changing a card's goal keeps its class and keeps it private.
- tab('a');
- pick(ui,second,'0');
- assert.deepEqual([ui.stored().goals[1].team,ui.stored().goals[1].private],['a',true]);
- assert.equal(ui.root.querySelector(`[data-bunch="${second}"] [data-menu-action="public"]`).getAttribute('aria-checked'),'false');
- act(ui,second,'public');
- assert.equal(ui.stored().goals[1].private,undefined);
+ assert.match(ui.root.querySelector('.team-message').textContent,/다이어리를 볼 수 있어요/);
+ tab('c');
+ assert.match(ui.root.querySelector('.team-message').textContent,/승인을 기다리고/);
  ui.win.close();
 });
 
-test('each class holds one card; an older record with two shows the first',()=>{
- const older={goals:[{id:'x',name:'첫째',grapes:['uxui-designer:1'],team:'b'},{id:'y',name:'둘째',grapes:['uxui-designer:2'],team:'b'},{id:'z',name:'셋째',grapes:['uxui-designer:3'],team:'a'}]};
- const ui=board(older,TEAMS);
- // It opens on A, the first class with my card, and shows only that class's card.
- assert.deepEqual(mine(ui).map(el=>el.dataset.bunch),['z']);
- ui.click('[data-team-tab="b"]');
- assert.deepEqual(mine(ui).map(el=>el.dataset.bunch),['x']);
- assert.equal(ui.stored().goals.length,3);
+test('the class deadline is inside the tab box right after the class name, once; the cards do not carry it',()=>{
+ const ui=board(undefined,[{id:'a',name:'A반',status:'member',deadline:'2027-01-20',members:[{nickname:'새싹',card:{name:'웹사이트 완성하기',days:[]}}]}]);
+ const tabs=ui.root.querySelector('.team-tabs');
+ assert.equal(tabs.querySelector('[data-team-tab="a"]').nextElementSibling.textContent,'D-30');
+ assert.ok(tabs.contains(tabs.querySelector('.card-due')));
+ assert.equal(ui.root.querySelectorAll('.card-due').length,1);
+ assert.equal(ui.root.querySelectorAll('.grape-bunches .card-due').length,0);
  ui.win.close();
 });
 
-test('all the teammates of a class are listed under my card, with no tab to pick one',()=>{
- const people=[{nickname:'보라',card:{name:'가',done:1,total:3}},{nickname:'새싹',card:{name:'나',done:2,total:3}},{nickname:'곰',card:{name:'다',done:3,total:3}}];
- const ui=board(undefined,[{id:'a',name:'A반',status:'member',members:people},{id:'b',name:'B반',status:'member',members:[]}]);
- const names=()=>[...ui.root.querySelectorAll('.team-card .team-member span:last-child')].map(el=>el.textContent);
- // A opens first with its default card of mine, so its teammates are open from the start.
- assert.deepEqual(names(),['보라','새싹','곰']);
- assert.equal(ui.root.querySelectorAll('[data-member-tab]').length,0);
- // The only tabs left on the screen are the classes.
- // My card and the teammates' cards share one list, and the only tabs left are the classes.
- assert.equal(ui.root.querySelectorAll('.grape-bunches').length,1);
- assert.equal(ui.root.querySelectorAll('.team-tabs').length,1);
- ui.click('[data-team-tab="b"]');ui.click('[data-team-tab="a"]');
- assert.deepEqual(names(),['보라','새싹','곰']);
- ui.win.close();
-});
-
-test('a teammate card has the same parts as mine, with the two lines and ‘더보기’, but no links',()=>{
- const ui=board(undefined,[{id:'a',name:'A반',status:'member',members:[{nickname:'보라',card:{name:'Android 모바일 앱 출시하기',done:7,total:18}}]}]);
- const parts=el=>[...el.children].map(child=>child.className.split(' ')[0]);
- const theirs=ui.root.querySelector('.team-card'),my=mine(ui)[0];
- assert.deepEqual(parts(theirs),parts(my));
- const lines=[...theirs.querySelectorAll('.grape-next .grape-step-line')];
- assert.equal(lines.length,2);
- assert.equal(lines[0].querySelector('.grape').textContent,'8');
- assert.equal(theirs.querySelector('.grape-detail').textContent,'10더보기');
- assert.equal(theirs.querySelectorAll('a').length,0);
- // Their popup only lists the grapes.
- theirs.querySelector('.grape-detail').click();
- assert.equal(ui.root.querySelectorAll('.goal-dialog li').length,18);
- assert.equal(ui.root.querySelectorAll('.goal-dialog a').length,0);
- ui.win.close();
-});
-
-test('without a class there is nothing to choose, only how to join',()=>{
- const ui=board();
- assert.equal(ui.root.querySelectorAll('[data-menu-action="public"],[data-menu-action="leave"],.grape-share,[data-team-tab]').length,0);
- assert.equal(ui.root.querySelectorAll('.team-card,.team-message').length,0);
+test('goals that start with Android or iOS show that logo instead of the word',()=>{
+ const ui=board({goals:[{id:'g',name:'iOS 모바일 앱 출시하기',days:[]}]});
+ const title=ui.root.querySelector('.grape-title');
+ assert.equal(title.querySelector('.goal-icon').getAttribute('aria-label'),'iOS');
+ assert.equal(title.textContent,'모바일 앱 출시하기');
  ui.win.close();
 });
 
 test('my card and the teammates share one list; only my card and the leader are marked',()=>{
- const people=[{nickname:'보라',card:{name:'가',done:1,total:3}},{nickname:'새싹',card:{name:'나',done:3,total:3}}];
- // I lead the class, so my card wears the crown.
+ const people=[{nickname:'보라',card:{name:'가',days:[]}},{nickname:'새싹',leader:false,card:{name:'나',days:['2026-12-01']}}];
  const ui=board(undefined,[{id:'a',name:'A반',status:'member',mineLeader:true,members:people}]);
  const cards=[...ui.root.querySelectorAll('.grape-bunches>.grape-bunch')];
- assert.equal(ui.root.querySelectorAll('.grape-bunches').length,1);
- assert.equal(cards.length,3);
- // Mine comes first and is the only card with the purple border class.
+ assert.equal(cards.length,4);
  assert.equal(ui.root.querySelectorAll('.is-mine').length,1);
- assert.ok(cards[0].classList.contains('is-mine'));
- // Every card has the same parts in the same order; what only I can do is left blank on the others.
- const parts=card=>[...card.children].map(el=>el.className.split(' ')[0]);
- assert.deepEqual(parts(cards[1]),parts(cards[0]));
+ // The app row only shows on a card that has an app, or on mine (with its button).
+ const parts=card=>[...card.children].map(el=>el.className.split(' ')[0]).filter(name=>name!=='card-app');
  assert.deepEqual(parts(cards[2]),parts(cards[0]));
- // The leader's crown comes first on the owner line; nobody else has one.
+ assert.deepEqual(parts(cards[1]),parts(cards[0]));
  assert.equal(ui.root.querySelectorAll('.team-crown').length,1);
  assert.ok(cards[0].querySelector('.team-member').firstElementChild.classList.contains('team-crown'));
- assert.equal(cards[0].querySelector('.team-crown').getAttribute('aria-label'),'팀장');
- ui.win.close();
- // When someone else leads, the crown is on their card and not on mine.
- const other=board(undefined,[{id:'b',name:'B반',status:'member',members:[{nickname:'보라',leader:true,card:{name:'가',done:1,total:3}}]}]);
- const row=[...other.root.querySelectorAll('.grape-bunches>.grape-bunch')];
- assert.equal(row[0].querySelector('.team-crown'),null);
- assert.ok(row[1].querySelector('.team-crown'));
- other.win.close();
- // A finished card says so the same way on every card.
- assert.equal(cards[2].querySelector('.grape-badge').textContent,'완료');
- assert.equal(ui.root.querySelectorAll('.team-section,.team-title').length,0);
+ assert.equal(cards[1].classList.contains('sticker-tray'),true);
  ui.win.close();
 });
 
-test('broken saved data does not break the board and a step button attaches a grape',()=>{
- const win=new Window();
- win.localStorage.setItem(GRAPE_KEY,'{oops');
- assert.deepEqual(loadGrapes(win.localStorage),{goals:[],done:[]});
- win.document.body.innerHTML='<p class="grape-step" hidden><button data-grape-key="thread-marketer:1"></button></p>';
- initGrapeSteps({document:win.document,window:win});
- const button=win.document.querySelector('button');
- assert.equal(win.document.querySelector('.grape-step').hasAttribute('hidden'),false);
- button.click();
- assert.equal(button.getAttribute('aria-pressed'),'true');
- assert.deepEqual(loadGrapes(win.localStorage).done,['thread-marketer:1']);
- button.click();
- assert.deepEqual(loadGrapes(win.localStorage).done,[]);
- win.close();
-});
-
-test('grape and goal events carry no typed name, and a typed name is hidden from recordings',async()=>{
+test('sticker and goal events carry no typed name, and a typed name is hidden from recordings',async()=>{
  const sent=[];
  resetAnalyticsForTest();
  await initAnalytics({window:{document:{},location:{hash:'#/'}},load:async()=>({initAll:async()=>{},track:(...args)=>sent.push(args)})});
- const win=new Window({url:'http://localhost:4174/'});
- win.localStorage.setItem(GRAPE_KEY,JSON.stringify({goals:[{id:'g',name:'홍길동 이직',grapes:['thread-marketer:1','thread-marketer:2']}],done:['thread-marketer:1']}));
- win.document.body.innerHTML='<button data-grape-key="thread-marketer:2"></button>';
- initGrapeSteps({document:win.document,window:win});
- const button=win.document.querySelector('button');
- button.click();button.click();await Promise.resolve();
- assert.deepEqual(sent.map(([name])=>name),['grape_added','goal_completed','grape_removed']);
- assert.deepEqual(sent[1][1],{goal_type:'직접 만든 목표',grape_count:2});
- assert.equal(sent[0][1].sticker_count,2);
+ const ui=board({goals:[{id:'g',name:'홍길동 이직',days:[]}]});
+ ui.click('.tray-sticker');press(ui,ui.root.querySelector('.placed-sticker'),'Delete');
+ await Promise.resolve();
+ assert.deepEqual(sent.map(([name])=>name),['sticker_added','sticker_removed']);
+ assert.deepEqual(sent[0][1],{goal_type:'직접 만든 목표',sticker_count:1});
  assert.ok(!JSON.stringify(sent).includes('홍길동'));
- const root=win.document.createElement('div');win.document.body.append(root);
- mountGoalBoard(root,win,{teams:[]});
- assert.ok(root.querySelector('.grape-title').classList.contains('amp-mask'));
- assert.ok(root.querySelector('.grape-title').hasAttribute('data-amp-mask'));
- resetAnalyticsForTest();win.close();
+ assert.ok(ui.root.querySelector('.grape-title').classList.contains('amp-mask'));
+ assert.ok(ui.root.querySelector('.grape-title').hasAttribute('data-amp-mask'));
+ resetAnalyticsForTest();ui.win.close();
 });

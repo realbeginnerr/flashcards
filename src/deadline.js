@@ -8,7 +8,7 @@ export function daysLeft(key,today){
  return Math.round((Date.UTC(y,m-1,d)-Date.UTC(today.getFullYear(),today.getMonth(),today.getDate()))/86400000);
 }
 export const dayLabel=left=>left>0?`D-${left}`:left<0?`D+${-left}`:'D-DAY';
-const WEEK=['일','월','화','수','목','금','토'];
+export const WEEK=['일','월','화','수','목','금','토'];
 export function longDate(key){
  const [y,m,d]=parts(key);
  return `${m}월 ${d}일(${WEEK[new Date(y,m-1,d).getDay()]})`;

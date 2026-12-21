@@ -54,8 +54,8 @@ test('every step page ends with the same shared 기타 section, after the final 
 
 test('every step page title gets the decorative robot icon without changing the title text',async()=>{
  const css=await readFile(new URL('../src/article.css',import.meta.url),'utf8');
- assert.match(css,/\.article-body h1::before\{[^}]*content:"🤖" \/ ""/);
- for(const html of [await renderThreadPage(),await renderDetailDesignerPage(),await renderUxuiDesignerPage()])assert.doesNotMatch(html.match(/<h1[^>]*>[^<]*/)[0],/🤖/);
+ assert.match(css,/\.article-body h1::before\{[^}]*content:"🙂" \/ ""/);
+ for(const html of [await renderThreadPage(),await renderDetailDesignerPage(),await renderUxuiDesignerPage()])assert.doesNotMatch(html.match(/<h1[^>]*>[^<]*/)[0],/🙂/);
 });
 
 test('every step page has one page-term study link at the end of the article, listing only its linked terms',async()=>{

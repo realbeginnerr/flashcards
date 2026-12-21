@@ -26,24 +26,21 @@ test('days left count whole days, across months and years',()=>{
  assert.equal(shiftMonth('2026-12',1),'2027-01');
 });
 
-test('the leader picks one deadline on their own card; every card of the class shows it as D-n',()=>{
+test('the leader picks one deadline for the class; it sits right after the class tabs as D-n, not on the cards',()=>{
  const ui=board();ui.tab('lead');
- assert.equal(ui.text('[data-due-key="lead:0"]'),'마감일');
- // A teammate’s card only shows it.
- ui.click('[data-due-key="lead:0"]');
- assert.match(ui.text('.goal-dialog'),/내 카드에서 정해요/);
- assert.equal(ui.root.querySelector('[data-day]'),null);
- ui.click('.goal-dialog [data-goal-action="cancel"]');
+ assert.equal(ui.text('[data-due-key="lead:mine"]'),'마감일');
+ // The deadline is inside the tab box, right after the chosen class's button.
+ assert.equal(ui.root.querySelector('.team-tabs [data-team-tab="lead"]').nextElementSibling.dataset.dueKey,'lead:mine');
+ assert.equal(ui.root.querySelectorAll('.grape-bunches .card-due').length,0);
  ui.click('[data-due-key="lead:mine"]');
  assert.ok(ui.root.querySelector('[data-day="2026-12-15"]').disabled);
  ui.click('[data-goal-action="month"][data-step="1"]');
  ui.click('[data-day="2027-01-15"]');
  assert.equal(ui.root.querySelector('.goal-dialog'),null);
  assert.equal(ui.text('[data-due-key="lead:mine"]'),'D-30');
- assert.equal(ui.text('[data-due-key="lead:0"]'),'D-30');
  ui.click('[data-due-key="lead:mine"]');
  ui.click('[data-goal-action="clear-due"]');
- assert.equal(ui.text('[data-due-key="lead:0"]'),'마감일');
+ assert.equal(ui.text('[data-due-key="lead:mine"]'),'마감일');
  ui.win.close();
 });
 
@@ -69,11 +66,9 @@ test('the leader’s menu has 팀 해체: announced a week ahead, then the card 
  // A week later the class is gone from the tabs and ‘기타’ is the last one.
  const later=board(list,new Date(2026,11,23),ui.win);
  assert.deepEqual([...later.root.querySelectorAll('[data-team-tab]')].map(el=>el.textContent),['B반','기타']);
- assert.match(later.text('.team-notice'),/‘A반’이 해체됐어요/);
- later.click('[data-goal-action="seen"]');
  assert.equal(later.root.querySelector('.team-notice'),null);
  later.tab('other');
- assert.doesNotMatch(later.text('.is-mine'),/A반|해체/);
+ assert.match(later.text('.is-mine .grape-origin'),/해체된 ‘A반’에 있던 다이어리예요\./);
  assert.equal(later.root.querySelectorAll('.grape-bunches>li').length,1);
  assert.equal(later.root.querySelector('.card-menu'),null);
  ui.win.close();

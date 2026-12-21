@@ -1,13 +1,14 @@
-// Grape stickers: a goal the user names = one bunch, one chosen Step = one grape.
+// Diary stickers: a goal the user names = one diary card that shows today's page of the diary. On it the visitor sticks
+// stickers on, and writes a few words. The number of stickers is the card's score.
 // Until member accounts exist the record lives only in this browser (localStorage).
-import {DISBAND_DAYS,disbandDay,dueFor,isDisbanded,loadLeave,membersMarkup,ownerMarkup,pendingMessage,sampleNote,saveLeave,switcher,teamsFor} from './team.js';
-import {addDays,calendarMarkup,dateKey,dueButton,longDate,shiftMonth} from './deadline.js';
+import {DISBAND_DAYS,disbandDay,dueFor,isDisbanded,loadLeave,membersMarkup,ownerMarkup,pendingMessage,saveLeave,sortMarkup,switcher,teamsFor} from './team.js';
+import {WEEK,addDays,calendarMarkup,dateKey,dueButton,longDate,shiftMonth} from './deadline.js';
 import {track} from './analytics.js';
-export const GRAPE_KEY='jarvis-grapes';
+export const DIARY_KEY='jarvis-diary';
 
 const chip=(id,title,steps,page=false)=>({id,title,steps,page});
-// page:true chips have a step page (tests/grapes.test.mjs checks their titles against it).
-// The others have no content yet: their steps can be put in a goal but stay disabled.
+// The step pages of the 과제 menu (tests/grapes.test.mjs checks the step titles against the built pages).
+// page:true chips have a step page; the others have no content yet.
 export const CHIPS=[
  chip('business','사업 전략 (CEO)',['고객과 문제 정하기','시장과 경쟁 서비스 조사하기','수익 모델 정하기','목표와 지표 세우기']),
  chip('planning','웹/앱 기획',['핵심 기능 정하기','사용자 흐름 그리기','화면 목록과 기획서 만들기']),
@@ -20,76 +21,96 @@ export const CHIPS=[
  chip('thread-marketer','Threads 마케팅',['준비사항','업무 하나를 직접 하면서 기록하기','워크플로우 만들라고 하기','업무 가이드, 기록 양식 만들기','스킬, 하네스 만들기','정해진 시간에 업무시작 설정','게시, 성과 측정, 개선하기'],true)
 ];
 
-const keys=(id,from,to)=>Array.from({length:to-from+1},(_,i)=>`${id}:${from+i}`);
-const appPlan=[...keys('business',1,3),...keys('planning',1,3),...keys('uxui-designer',1,4),...keys('development',1,4)];
-export const TEMPLATES=[
- {name:'iOS 모바일 앱 출시하기',grapes:[...appPlan,...keys('ios-release',1,4)]},
- {name:'Android 모바일 앱 출시하기',grapes:[...appPlan,...keys('android-release',1,4)]},
- {name:'웹사이트 완성하기',grapes:[...keys('business',1,2),...keys('planning',1,3),...keys('uxui-designer',1,7)]},
- {name:'출시한 웹사이트 개선하기',grapes:keys('uxui-designer',8,10)},
- {name:'상품 상세 페이지 만들기',grapes:keys('detail-page-designer',1,7)},
- {name:'콘텐츠 디자인 포트폴리오 완성하기',grapes:[...keys('detail-page-designer',1,7),...keys('pdf-portfolio',1,4)]},
- {name:'UXUI 디자인 포트폴리오 완성하기',grapes:[...keys('uxui-designer',1,4),...keys('pdf-portfolio',1,4)]},
- {name:'Threads 운영 시작하기',grapes:keys('thread-marketer',1,7)}
-];
+// The ready-made goals to pick from. A goal is only a name: there are no steps to follow, any one thing a day counts.
+export const GOALS=['iOS 모바일 앱 출시하기','Android 모바일 앱 출시하기','웹사이트 완성하기','출시한 웹사이트 개선하기','상품 상세 페이지 만들기','콘텐츠 디자인 포트폴리오 완성하기','UXUI 디자인 포트폴리오 완성하기','Threads 운영 시작하기'];
 
 // A goal name can be typed by the visitor. Only ready-made names are sent to analytics,
 // and any other name is hidden (amp-mask) in session recordings.
-const isReadyName=name=>TEMPLATES.some(template=>template.name===name);
-const goalProperties=goal=>({goal_type:isReadyName(goal.name)?goal.name:'직접 만든 목표',grape_count:goal.grapes.length});
+const isReadyName=name=>GOALS.includes(name);
+const goalProperties=goal=>({goal_type:isReadyName(goal.name)?goal.name:'직접 만든 목표',sticker_count:stickerCount(goal)});
 const nameMask=name=>isReadyName(name)?'':' amp-mask';
 // Click autocapture ignores that class and needs this attribute to leave the text out.
 const nameHidden=name=>isReadyName(name)?'':' data-amp-mask';
-export function grapeInfo(key){
- const [id,number]=String(key).split(':'),found=CHIPS.find(item=>item.id===id),step=Number(number);
- if(!found||!found.steps[step-1])return null;
- return {key,chip:found,step,title:found.steps[step-1],href:found.page?`./${id}.html#step-${step}`:null};
-}
-// Grapes are kept in catalog order so a bunch reads in the order the work is done.
-const ALL=CHIPS.flatMap(item=>keys(item.id,1,item.steps.length));
-const tidy=list=>ALL.filter(key=>Array.isArray(list)&&list.includes(key));
 
-export function loadGrapes(storage){
- const data={goals:[],done:[]};
+const DAY=/^\d{4}-\d{2}-\d{2}$/;
+const tidy=list=>[...new Set(Array.isArray(list)?list.filter(day=>typeof day==='string'&&DAY.test(day)):[])].sort();
+// What was put on a day's page: {text,stickers:[{s,x,y}]}. A sticker is one of STICKERS at x,y (percent of the page).
+export const TEXT_MAX=60;
+export const MAX_STICKERS=30;
+export const STICKERS=[{s:'⭐',name:'별'},{s:'❤️',name:'하트'},{s:'👍',name:'좋아요'},{s:'🔥',name:'불꽃'},{s:'🎉',name:'축하'},{s:'💪',name:'힘'},{s:'✅',name:'완료'},{s:'🌈',name:'무지개'},{s:'📌',name:'핀'},{s:'☕',name:'커피'},{s:'💡',name:'전구'},{s:'🚀',name:'로켓'}];
+const stickerName=s=>STICKERS.find(item=>item.s===s)?.name||'';
+// Keep a sticker away from the very edge of the page, where half of it would be cut off.
+const clamp=n=>Math.min(94,Math.max(6,Math.round(Number(n)*10)/10));
+export const tidyEntries=raw=>{
+ const out={};
+ if(raw&&typeof raw==='object')for(const [day,page] of Object.entries(raw)){
+  if(!DAY.test(day)||!page||typeof page!=='object')continue;
+  const text=typeof page.text==='string'?page.text.slice(0,TEXT_MAX):'';
+  const stickers=(Array.isArray(page.stickers)?page.stickers:[]).filter(item=>item&&stickerName(item.s)&&Number.isFinite(Number(item.x))&&Number.isFinite(Number(item.y))).slice(0,MAX_STICKERS).map(item=>({s:item.s,x:clamp(item.x),y:clamp(item.y)}));
+  // Where the words stand on the page (percent). Without a spot they stay at the bottom left.
+  const at=page.textPos&&Number.isFinite(Number(page.textPos.x))&&Number.isFinite(Number(page.textPos.y))?{x:clamp(page.textPos.x),y:clamp(page.textPos.y)}:null;
+  if(text||stickers.length)out[day]={...(text?{text}:{}),...(text&&at?{textPos:at}:{}),...(stickers.length?{stickers}:{})};
+ }
+ return out;
+};
+// The app a card is about: its name and a link to it (http or https only; https:// is added when left out).
+export const normalizeLink=raw=>{
+ const text=String(raw||'').trim().slice(0,300);
+ if(!text)return '';
+ try{const url=new URL(/^[a-z][a-z0-9+.-]*:/i.test(text)?text:`https://${text}`);return /^https?:$/.test(url.protocol)&&url.hostname.includes('.')?url.href:null;}catch{return null;}
+};
+export const tidyApp=raw=>{
+ if(!raw||typeof raw!=='object')return null;
+ const name=typeof raw.name==='string'?raw.name.trim().slice(0,40):'',link=normalizeLink(raw.link)||'';
+ return name||link?{...(name?{name}:{}),...(link?{link}:{})}:null;
+};
+// The stickers a card has earned: one for each day with a sticker, or as many as stand on that day's page.
+export const stickerCount=goal=>goal.days.length;
+
+export function loadDiary(storage){
+ const data={goals:[]};
  try{
-  const saved=JSON.parse(storage.getItem(GRAPE_KEY)||'null');
+  const saved=JSON.parse(storage.getItem(DIARY_KEY)||'null');
   if(!saved)return data;
-  // team: the one class a card belongs to. private: not shown to that class.
-  data.goals=saved.goals.map(goal=>({id:String(goal.id),name:String(goal.name),grapes:tidy(goal.grapes),...(goal.team?{team:String(goal.team)}:{}),...(goal.private?{private:true}:{})})).filter(goal=>goal.name&&goal.grapes.length);
-  data.done=tidy(saved.done);
+  // team: the one class a card belongs to. private: not shown to that class. days: the days that have a sticker.
+  data.goals=saved.goals.map(goal=>({id:String(goal.id),name:String(goal.name),days:tidy(goal.days),entries:tidyEntries(goal.entries),...(tidyApp(goal.app)?{app:tidyApp(goal.app)}:{}),...(goal.team?{team:String(goal.team)}:{}),...(goal.private?{private:true}:{})})).filter(goal=>goal.name);
  }catch{}
  return data;
 }
 // False when the browser refuses to store: the caller must not show the sticker as saved.
-export function saveGrapes(storage,data){
- try{storage.setItem(GRAPE_KEY,JSON.stringify(data));return true;}catch{return false;}
+export function saveDiary(storage,data){
+ try{storage.setItem(DIARY_KEY,JSON.stringify(data));return true;}catch{return false;}
 }
-// A grape is shared: sticking it once fills it in every goal that holds it.
-export function setDone(data,key,on){
- return {...data,done:tidy(on?[...data.done,key]:data.done.filter(value=>value!==key))};
+// The app name and link of one card; empty ones take it off.
+export function setApp(data,id,raw){
+ const app=tidyApp(raw);
+ return {...data,goals:data.goals.map(goal=>{
+  if(goal.id!==id)return goal;
+  const {app:_,...rest}=goal;
+  return app?{...rest,app}:rest;
+ })};
 }
-export function saveGoal(data,{id,name,grapes,team}){
- const goal={id:id||`goal-${data.goals.length+1}-${Date.now()}`,name:name.trim(),grapes:tidy(grapes)};
- if(!goal.name||!goal.grapes.length)return data;
- // Changing a card's goal keeps its class and whether it is private.
- const before=data.goals.find(item=>item.id===goal.id);
+// The words or the stickers of one day's page. A day has a sticker for as long as its page has one.
+export function setEntry(data,id,day,patch){
+ return {...data,goals:data.goals.map(goal=>{
+  if(goal.id!==id)return goal;
+  const entries=tidyEntries({...goal.entries,[day]:{...goal.entries?.[day],...patch}});
+  const days='stickers' in patch?tidy(entries[day]?.stickers?.length?[...goal.days,day]:goal.days.filter(value=>value!==day)):goal.days;
+  return {...goal,entries,days};
+ })};
+}
+export function saveGoal(data,{id,name,team}){
+ const before=data.goals.find(item=>item.id===id);
+ const goal={id:id||`goal-${data.goals.length+1}-${Date.now()}`,name:name.trim(),days:before?.days||[],entries:before?.entries||{}};
+ if(!goal.name)return data;
+ if(before?.app)goal.app=before.app;
+ // Changing a card's goal keeps its class, its stickers and whether it is private.
  if(before?.team||team)goal.team=before?.team||team;
  if(before?.private)goal.private=true;
  return{...data,goals:data.goals.some(item=>item.id===goal.id)?data.goals.map(item=>item.id===goal.id?goal:item):[...data.goals,goal]};
 }
-export const removeGoal=(data,id)=>({...data,goals:data.goals.filter(goal=>goal.id!==id)});
 // MVP: one card per class. An older record with more keeps them stored and shows the first.
 export const teamGoal=(data,team)=>data.goals.find(goal=>goal.team===team);
-// The next grape to work on: the first one that has content and no sticker yet.
-export const nextGrape=(data,goal)=>goal.grapes.map(grapeInfo).find(info=>info.href&&!data.done.includes(info.key))||null;
-
-// Rows from the top, wider first, so the bunch narrows towards the bottom.
-export function bunchRows(count){
- let width=0;while((width+1)*(width+2)/2<=count)width++;
- const rows=Array.from({length:width},(_,i)=>width-i);
- for(let rest=count-width*(width+1)/2,i=width>1?1:0;rest>0;rest--,i=(i+1)%width)rows[i]++;
- return rows;
-}
 
 const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Icons: the vertical ‘더보기’ dots and a check mark (Carbon overflow-menu-vertical, checkmark).
@@ -99,113 +120,110 @@ const check='<svg class="card-menu-check" viewBox="0 0 32 32" aria-hidden="true"
 // Making it public to the class and leaving the class only exist when the card belongs to a class.
 const cardMenu=(goal,team,leaving,closing)=>{
  const item=(role,action,body,extra='')=>`<li role="none"><button type="button" role="${role}" data-menu-action="${action}" data-goal="${goal.id}"${extra}>${body}</button></li>`;
- const items=[item('menuitem','change','목표 변경'),item('menuitem','edit','하위 목표 변경')];
+ const items=[item('menuitem','change','목표 변경')];
  if(team)items.push(item('menuitemcheckbox','public',`<span>팀에 공개</span>${goal.private?'':check}`,` aria-checked="${goal.private?'false':'true'}"`),team.mineLeader?closing?item('menuitem','stay','해체 취소'):item('menuitem','disband','팀 해체'):leaving?item('menuitem','keep','탈퇴 신청 취소'):item('menuitem','leave','팀 탈퇴'));
- return `<div class="card-menu" data-card-menu="${goal.id}"><button type="button" class="card-menu-trigger" aria-haspopup="menu" aria-expanded="false" aria-label="내 카드 메뉴" title="내 카드 메뉴">${dots}</button><ul class="card-menu-list" role="menu" aria-label="내 카드 메뉴" hidden>${items.join('')}</ul></div>`;
+ return `<div class="card-menu" data-card-menu="${goal.id}"><button type="button" class="card-menu-trigger" aria-haspopup="menu" aria-expanded="false" aria-label="내 다이어리 메뉴" title="내 다이어리 메뉴">${dots}</button><ul class="card-menu-list" role="menu" aria-label="내 다이어리 메뉴" hidden>${items.join('')}</ul></div>`;
 };
 // Every card starts with whose it is. Mine says so, with the menu at the right; without a class there is no one to tell apart.
-const markMarkup=(goal,team,leave,today)=>{
- if(!team)return `<div class="grape-mark">${cardMenu(goal)}</div>`;
- const key=`${team.id}:mine`,leaving=leave.mine.includes(team.id);
- const due=dueButton(key,dueFor(leave,team),today,{owner:'내 카드',canSet:Boolean(team.mineLeader)});
- return `<div class="grape-mark">${ownerMarkup({name:'내 카드',avatar:'나',leader:team.mineLeader})}${due}${leaving?'<span class="grape-badge" role="status">탈퇴 승인 대기</span>':''}${cardMenu(goal,team,leaving,Boolean(disbandDay(team,leave)))}</div>`;
+const markMarkup=(goal,team,leave)=>{
+ if(!team)return {mark:`<div class="grape-mark">${cardMenu(goal)}</div>`};
+ const leaving=leave.mine.includes(team.id);
+ return {mark:`<div class="grape-mark">${ownerMarkup({name:'내 다이어리',avatar:'나',leader:team.mineLeader})}${leaving?'<span class="grape-badge" role="status">탈퇴 승인 대기</span>':''}${cardMenu(goal,team,leaving,Boolean(disbandDay(team,leave)))}</div>`};
 };
-// A teammate's bunch is for looking only: no links, filled grapes show the progress.
-// The count sits inside the bunch, bottom left: only the stuck number is bold.
-const countMarkup=(done,total)=>`<p class="grape-count"><strong>${done}</strong> / ${total}</p>`;
-const teamCluster=(done,total,stuck)=>{let index=0;return `<div class="grape-cluster">${bunchRows(total).map(width=>`<span class="grape-row" aria-hidden="true">${Array.from({length:width},()=>{const on=stuck?stuck[index]:index<done;return `<span class="grape${on?' is-done':''}">${++index}</span>`;}).join('')}</span>`).join('')}${countMarkup(done,total)}</div>`;};
-// One card for everyone: mine and the teammates' have the same parts in the same order.
-// view: a teammate's card, for looking only: no links to the step pages.
-function cardMarkup(data,goal,{mark,cls,view=false}){
- const infos=goal.grapes.map(grapeInfo),done=infos.filter(info=>data.done.includes(info.key)),next=nextGrape(data,goal);
- let index=0;
- const rows=bunchRows(infos.length).map(width=>`<span class="grape-row">${Array.from({length:width},()=>{
-  const info=infos[index++],on=data.done.includes(info.key),now=info.key===next?.key,label=`${index}. ${info.chip.title} Step ${info.step} ${info.title}, ${info.href?(on?'포도알 붙임':now?'지금 할 차례':'아직'):'준비 중'}`;
-  if(view)return `<span class="grape${on?' is-done':now?' is-next':info.href?'':' is-disabled'}" role="img" title="${escape(label)}" aria-label="${escape(label)}">${index}</span>`;
-  return info.href?`<a class="grape${on?' is-done':now?' is-next':''}"href="${info.href}" title="${escape(label)}" aria-label="${escape(label)}">${index}</a>`:`<span class="grape is-disabled" role="img" title="${escape(label)}" aria-label="${escape(label)}">${index}</span>`;
- }).join('')}</span>`).join('');
- // Nothing to press on finishing: the card says so by itself once every grape is stuck.
- const complete=done.length===infos.length;
- // Two lines under the bunch: the grape in progress and the one after it. Each starts with a circle in that grape's own color
- // and number, so it can be matched with the grape in the bunch at a glance.
- const at=next?goal.grapes.indexOf(next.key):-1,after=at>=0?infos[at+1]:null;
- const mini=(info,index)=>`<span class="grape grape-mini${data.done.includes(info.key)?' is-done':info.key===next?.key?' is-next':info.href?'':' is-disabled'}">${index+1}</span>`;
- // The ‘더보기’ button starts with the circle of the next grape after those two, so its text lines up with the lines above.
- // With no grape left it keeps the same room, empty.
- const further=at>=0?infos[at+2]:null;
- const more=`<span class="grape-mini-slot"${further?'':' aria-hidden="true"'}>${further?mini(further,at+2):''}</span>`;
- // A line opens its step page, like the grape in the bunch; a grape still being prepared has no page, so its line is plain text.
- const line=(info,index)=>{
-  const body=`${mini(info,index)}<span class="grape-step-text">${escape(info.chip.title)} Step ${info.step}. ${escape(info.title)}</span>`;
-  return `<p class="grape-step-line">${info.href&&!view?`<a class="grape-step-link" href="${info.href}" aria-label="${index+1}번 포도알 시작하기: ${escape(info.chip.title)} Step ${info.step}. ${escape(info.title)}">${body}</a>`:body}</p>`;
- };
- const status=next?line(next,at)+(after?line(after,at+1):''):`<p class="grape-step-line">${complete?'🎉 다 완료했어요! 포도알을 모두 채웠어요.':'지금 열 수 있는 포도알은 다 붙였어요.'}</p>`;
- return `<li class="card grape-bunch ${cls}${complete?' is-complete':''}"${view?` data-member="${goal.id.split(':').at(-1)}" tabindex="-1"`:` data-bunch="${goal.id}"`}>${mark}<div class="grape-bunch-head"><h3 class="grape-title${nameMask(goal.name)}"${nameHidden(goal.name)}>${escape(goal.name)}</h3></div><div class="grape-cluster">${rows}${countMarkup(done.length,infos.length)}</div><div class="grape-next"${complete?' role="status"':''}>${status}</div><div class="grape-summary">${complete?'<span class="grape-badge">완료</span>':''}<button type="button" class="grape-detail" data-goal-action="detail" data-goal="${goal.id}" aria-haspopup="dialog" aria-label="포도알 ${infos.length}개 더보기">${more}더보기</button></div></li>`;
-}
-const bunchMarkup=(data,goal,teams,leave,today)=>cardMarkup(data,goal,{mark:markMarkup(goal,teams.find(item=>item.id===goal.team),leave,today),cls:'is-mine'});
-// My card of a closed class, under ‘기타’: the class is gone, so nothing names it and there is nothing to manage.
-const closedCard=(data,goal)=>cardMarkup(data,goal,{mark:`<div class="grape-mark">${ownerMarkup({name:'내 카드',avatar:'나'})}</div>`,cls:'is-mine'});
-const OTHER='other';
-// A teammate's card: only the goal name, the number done and the total are known, so the steps come from the ready-made goal of that name.
-// One that matches none shows the bunch and the count only.
-const memberGoal=(item,id)=>{
- const template=TEMPLATES.find(one=>one.name===item.name&&one.grapes.length===item.total);
- return template?{goal:{id,name:item.name,grapes:template.grapes},data:{done:template.grapes.slice(0,item.done)}}:null;
-};
-const memberCard=({mark,item,id})=>{
- const known=memberGoal(item,id);
- if(known)return cardMarkup(known.data,known.goal,{mark,cls:'team-card',view:true});
- const complete=item.total>0&&item.done===item.total;
- return `<li class="card grape-bunch team-card${complete?' is-complete':''}" data-member="${id.split(':').at(-1)}" tabindex="-1">${mark}<div class="grape-bunch-head"><h3 class="grape-title${nameMask(item.name)}"${nameHidden(item.name)}>${escape(item.name)}</h3></div>${teamCluster(item.done,item.total)}<div class="grape-next"></div><div class="grape-summary">${complete?'<span class="grape-badge">완료</span>':''}</div></li>`;
-};
-const closeButton='<button type="button" class="goal-close" data-goal-action="cancel" aria-label="닫기" title="닫기"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M24 9.4 22.6 8 16 14.6 9.4 8 8 9.4l6.6 6.6L8 22.6 9.4 24l6.6-6.6 6.6 6.6 1.4-1.4-6.6-6.6z"/></svg></button>';
-// Every grape of one goal, with where each stands.
-function detailMarkup(data,goal,links=true){
- const next=nextGrape(data,goal);
- const items=goal.grapes.map(grapeInfo).map((info,i)=>{
-  const text=escape(`${info.chip.title} · Step ${info.step}. ${info.title}`),state=!info.href?'준비 중':data.done.includes(info.key)?'완료 ✓':info.key===next?.key?'지금 할 차례':'아직';
-  return `<li${info.href?'':' class="is-disabled"'}><span class="grape-number">${i+1}</span>${info.href&&links?`<a href="${info.href}">${text}</a>`:`<span>${text}</span>`}<span class="grape-state">${state}</span></li>`;
+
+// Today's page of a diary card: a space to stick stickers on, with the date at the top left and, once written, the
+// few words at the bottom. On my card stickers are dropped on it from the sticker card and moved about; a sticker or
+// the words are taken off by dragging them back onto the sticker card. On the others it is only to look at.
+const posStyle=item=>`left:${item.x}%;top:${item.y}%`;
+function pageMarkup(goal,{today,editable,writing=false}){
+ const now=dateKey(today),[,m,d]=now.split('-').map(Number),weekday=WEEK[today.getDay()];
+ const entry=goal.entries?.[now]||{},stickers=entry.stickers||[];
+ const date=`<span class="diary-date"><span class="sr-only">${m}월 </span>${d}<span class="sr-only">일 ${weekday}요일, 오늘</span></span>`;
+ const hint=editable&&!stickers.length?'<p class="diary-hint">스티커를 드래그앤드롭해서 붙여 보세요.</p>':'';
+ const placed=stickers.map((item,i)=>{
+  const name=stickerName(item.s);
+  return editable
+   ?`<span class="placed" style="${posStyle(item)}"><button type="button" class="placed-sticker" data-sticker="${item.s}" data-index="${i}" aria-label="${name} 스티커, 옮기려면 끌고 떼려면 Delete 키">${item.s}</button></span>`
+   :`<span class="placed" style="${posStyle(item)}"><span class="placed-sticker" role="img" aria-label="${name} 스티커">${item.s}</span></span>`;
  }).join('');
- return `<div class="goal-dialog-head"><h3 id="goal-dialog-title" class="${nameMask(goal.name).trim()}"${nameHidden(goal.name)}>${escape(goal.name)}</h3>${closeButton}</div><ol class="grape-list">${items}</ol>`;
+ // The words can be written once. Then they can only be taken off (dragged onto the sticker card, or Delete).
+ const caption=editable&&writing
+  ?`<input type="text" class="diary-caption-input amp-mask" data-amp-mask data-diary-note="${goal.id}" maxlength="${TEXT_MAX}" placeholder="문구는 한 번만 쓸 수 있어요 (Enter)" aria-label="스티커 영역에 넣을 문구, 한 번만 쓸 수 있어요">`
+  :entry.text?`<p class="diary-caption amp-mask${entry.textPos?' is-placed':''}" data-amp-mask${entry.textPos?` style="${posStyle(entry.textPos)}"`:''}${editable?' tabindex="0" aria-label="문구, 옮기려면 끌고 지우려면 스티커 카드로 끌거나 Delete 키"':''}>${escape(entry.text)}</p>`:'';
+ return `<div class="diary-page"><div class="diary-frame"${editable?` data-drop="${goal.id}"`:''}>${date}${hint}${placed}${caption}</div></div>`;
 }
+// One card for everyone: mine and the teammates' have the same parts in the same order.
+// editable: my card, where stickers are put on and the words are written. Otherwise it is for looking only.
+// The title line: the goal. A goal that starts with Android or iOS shows that logo instead of the word.
+const androidLogo='<span class="goal-icon" role="img" aria-label="Android"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18c0 .55.45 1 1 1h1v3.5a1.5 1.5 0 0 0 3 0V19h2v3.5a1.5 1.5 0 0 0 3 0V19h1c.55 0 1-.45 1-1V8H6v10zM3.5 8A1.5 1.5 0 0 0 2 9.5v7a1.5 1.5 0 0 0 3 0v-7A1.5 1.5 0 0 0 3.5 8zm17 0A1.5 1.5 0 0 0 19 9.5v7a1.5 1.5 0 0 0 3 0v-7A1.5 1.5 0 0 0 20.5 8zm-4.97-5.84 1.3-1.3a.5.5 0 0 0-.7-.7l-1.48 1.48A5.9 5.9 0 0 0 12 1c-.96 0-1.86.23-2.66.63L7.85.15a.5.5 0 0 0-.7.7l1.31 1.31A5.98 5.98 0 0 0 6 7h12a5.98 5.98 0 0 0-2.47-4.84zM10 5H9V4h1v1zm5 0h-1V4h1v1z"/></svg></span>';
+const iosLogo=`<span class="goal-icon is-ios" role="img" aria-label="iOS"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701z"/></svg></span>`;
+const LOGOS=[['Android ',androidLogo],['iOS ',iosLogo]];
+const titleMarkup=name=>{
+ const logo=LOGOS.find(([word])=>name.startsWith(word));
+ return logo?`${logo[1]}${escape(name.slice(logo[0].length))}`:escape(name);
+};
+// The app of the card, under the count: its name, with a link icon and a new-window link when it has one. Mine also has the button to write it.
+const linkIcon='<svg class="card-app-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M29.25 6.76a6 6 0 0 0-8.5 0l1.42 1.42a4 4 0 1 1 5.67 5.67l-8 8a4 4 0 1 1-5.67-5.66l1.41-1.42-1.41-1.42-1.42 1.42a6 6 0 0 0 0 8.5A6 6 0 0 0 17 25a6 6 0 0 0 4.27-1.76l8-8a6 6 0 0 0-.02-8.48Z"/><path d="M4.19 24.82a4 4 0 0 1 0-5.67l8-8a4 4 0 0 1 5.67 0A3.94 3.94 0 0 1 19 14a4 4 0 0 1-1.17 2.85L15.71 19l1.42 1.42 2.12-2.12a6 6 0 0 0-8.51-8.51l-8 8a6 6 0 0 0 0 8.51A6 6 0 0 0 7 28a6.07 6.07 0 0 0 4.28-1.76l-1.42-1.42a4 4 0 0 1-5.67 0Z"/></svg>';
+const appMarkup=(goal,editable)=>{
+ const app=goal.app;
+ if(!app&&!editable)return '';
+ const label=app?.name||(app?.link?new URL(app.link).hostname:'');
+ const shown=!app?'':app.link?`<a class="card-app-link amp-mask" data-amp-mask href="${escape(app.link)}" target="_blank" rel="noopener noreferrer">${linkIcon}<span>${escape(label)}</span><span class="sr-only">(새 창에서 열기)</span></a>`:`<span class="card-app-name amp-mask" data-amp-mask>${escape(label)}</span>`;
+ const edit=editable?`<button type="button" class="card-app-edit" data-goal-action="app" data-goal="${goal.id}">${app?'앱 정보 고치기':`${linkIcon}<span>내 앱 이름·링크 적기</span>`}</button>`:'';
+ // Before anything is written the whole row is faint, to tell it from a written one.
+ return `<div class="card-app${app?'':' is-empty'}">${shown}${edit}</div>`;
+};
+function cardMarkup(goal,{mark,cls,editable=false,today,attr,writing}){
+ const count=stickerCount(goal);
+ return `<li class="card grape-bunch ${cls}"${attr}>${mark}<div class="grape-bunch-head"><h3 class="grape-title${nameMask(goal.name)}"${nameHidden(goal.name)}>${titleMarkup(goal.name)}</h3></div>${pageMarkup(goal,{today,editable,writing})}<div class="grape-summary"><p class="grape-count" aria-label="스티커 ${count}종 획득">스티커 <strong>${count}</strong>종 획득</p>${appMarkup(goal,editable)}</div></li>`;
+}
+// The sticker card, right after my card: the stickers to stick (a press sticks one, dragging puts it where it is dropped),
+// the 'T' button that opens a line for a few words (once), and the place to drag things back to take them off my card.
+function trayMarkup(goal,{today,writing=false}){
+ const items=STICKERS.map(({s,name})=>`<li><button type="button" class="tray-sticker" data-sticker="${s}" aria-label="${name} 스티커 붙이기">${s}</button></li>`).join('');
+ const written=Boolean(goal.entries?.[dateKey(today)]?.text);
+ const toggle=`<button type="button" class="diary-text-toggle" data-goal-action="text-toggle" data-goal="${goal.id}" aria-pressed="${writing}"${written?' disabled':''} aria-label="${written?'문구는 한 번만 쓸 수 있어요. 지우려면 문구를 이 카드로 끌어 오세요':'문구 쓰기, 한 번만 쓸 수 있어요'}"><span aria-hidden="true">T</span></button>`;
+ return `<li class="card grape-bunch sticker-tray"><div class="grape-mark">${ownerMarkup({name:'스티커 카드',avatar:'스'})}</div><div class="grape-bunch-head"><h3 class="grape-title">붙일 스티커</h3></div><div class="diary-page"><div class="diary-frame"><ul class="tray-grid">${items}</ul></div></div><div class="grape-summary"><p class="tray-help">지울 땐 여기로 끌어 오세요.</p>${toggle}</div></li>`;
+}
+
+const OTHER='other';
+
+const closeButton='<button type="button" class="goal-close" data-goal-action="cancel" aria-label="닫기" title="닫기"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M24 9.4 22.6 8 16 14.6 9.4 8 8 9.4l6.6 6.6L8 22.6 9.4 24l6.6-6.6 6.6 6.6 1.4-1.4-6.6-6.6z"/></svg></button>';
 // ‘목표 변경’ from the card menu: the ready-made goals, the current one marked.
+// The popup to write the app name and its link.
+function appFormMarkup(goal){
+ const app=goal.app||{};
+ return `<div class="goal-dialog-head"><h3 id="goal-dialog-title">내 앱</h3>${closeButton}</div><form class="app-form" novalidate><label>앱 이름<input type="text" name="name" maxlength="40" autocomplete="off" class="amp-mask" data-amp-mask placeholder="예: 앱모아" value="${escape(app.name||'')}"></label><label>링크 주소<input type="text" name="link" inputmode="url" maxlength="300" autocomplete="off" class="amp-mask" data-amp-mask placeholder="예: https://example.com" value="${escape(app.link||'')}"></label><p class="field-error" role="alert"></p><div class="grape-actions"><button type="submit" class="btn primary">저장</button><button type="button" class="btn secondary" data-goal-action="cancel">취소</button></div></form>`;
+}
 function changeMarkup(goal){
- const known=TEMPLATES.some(template=>template.name===goal.name);
  const option=(value,label,current)=>`<li><button type="button" class="${nameMask(label).trim()}"${nameHidden(label)} data-goal-option="${value}"${current?' aria-current="true"':''}><span>${escape(label)}</span>${current?check:''}</button></li>`;
- return `<div class="goal-dialog-head"><h3 id="goal-dialog-title">목표 변경</h3>${closeButton}</div><ul class="goal-choices" aria-label="목표 선택">${(known?'':option('keep',goal.name,true))+TEMPLATES.map((template,i)=>option(i,template.name,goal.name===template.name)).join('')}</ul>`;
+ return `<div class="goal-dialog-head"><h3 id="goal-dialog-title">목표 변경</h3>${closeButton}</div><ul class="goal-choices" aria-label="목표 선택">${(isReadyName(goal.name)?'':option('keep',goal.name,true))+GOALS.map((name,i)=>option(i,name,goal.name===name)).join('')}</ul>`;
 }
 // ‘팀 탈퇴’ from the card menu only asks; the leader decides.
 function leaveMarkup(team){
- return `<div class="goal-dialog-head"><h3 id="goal-dialog-title">팀 탈퇴</h3>${closeButton}</div><p class="team-message">‘${escape(team.name)}’ 탈퇴를 신청할까요? 팀장이 승인하면 이 반의 내 카드와 진행 기록이 바로 지워지고 되살릴 수 없어요. 승인 전에는 계속 팀원이고, 신청을 취소할 수 있어요.</p><div class="grape-actions"><button type="button" class="btn primary" data-goal-action="ask-leave">탈퇴 신청</button><button type="button" class="btn secondary" data-goal-action="cancel">취소</button></div>`;
+ return `<div class="goal-dialog-head"><h3 id="goal-dialog-title">팀 탈퇴</h3>${closeButton}</div><p class="team-message">‘${escape(team.name)}’ 탈퇴를 신청할까요? 팀장이 승인하면 이 반의 내 다이어리와 기록이 바로 지워지고 되살릴 수 없어요. 승인 전에는 계속 팀원이고, 신청을 취소할 수 있어요.</p><div class="grape-actions"><button type="button" class="btn primary" data-goal-action="ask-leave">탈퇴 신청</button><button type="button" class="btn secondary" data-goal-action="cancel">취소</button></div>`;
 }
 // The leader’s ‘팀 해체’: it takes effect a week later and cannot be undone after that.
 function disbandMarkup(team,day){
- return `<div class="goal-dialog-head"><h3 id="goal-dialog-title">팀 해체</h3>${closeButton}</div><p class="team-message">‘${escape(team.name)}’을 해체할까요? ${DISBAND_DAYS}일 뒤인 ${longDate(day)}에 해체돼요. 팀원 ${team.members.length}명도 이 반을 더 이상 볼 수 없어요. 그 전에는 취소할 수 있고, 해체한 뒤에는 되돌릴 수 없어요. 각자의 포도알 기록은 남아요.</p><div class="grape-actions"><button type="button" class="btn primary" data-goal-action="confirm-disband">해체하기</button><button type="button" class="btn secondary" data-goal-action="cancel">취소</button></div>`;
+ return `<div class="goal-dialog-head"><h3 id="goal-dialog-title">팀 해체</h3>${closeButton}</div><p class="team-message">‘${escape(team.name)}’을 해체할까요? ${DISBAND_DAYS}일 뒤인 ${longDate(day)}에 해체돼요. 팀원 ${team.members.length}명도 이 반을 더 이상 볼 수 없어요. 그 전에는 취소할 수 있고, 해체한 뒤에는 되돌릴 수 없어요. 각자의 스티커 기록은 남아요.</p><div class="grape-actions"><button type="button" class="btn primary" data-goal-action="confirm-disband">해체하기</button><button type="button" class="btn secondary" data-goal-action="cancel">취소</button></div>`;
 }
 // The leader's answer to a teammate's request.
 function reviewMarkup(team,member){
- return `<div class="goal-dialog-head"><h3 id="goal-dialog-title">탈퇴 신청</h3>${closeButton}</div><p class="team-message">‘${escape(member.nickname)}’ 님이 ‘${escape(team.name)}’ 탈퇴를 신청했어요. 승인하면 이 반의 카드와 진행 기록이 바로 지워지고 되살릴 수 없어요.</p><div class="grape-actions"><button type="button" class="btn primary" data-goal-action="approve">승인</button><button type="button" class="btn secondary" data-goal-action="reject">거절</button></div>`;
+ return `<div class="goal-dialog-head"><h3 id="goal-dialog-title">탈퇴 신청</h3>${closeButton}</div><p class="team-message">‘${escape(member.nickname)}’ 님이 ‘${escape(team.name)}’ 탈퇴를 신청했어요. 승인하면 이 반의 다이어리와 기록이 바로 지워지고 되살릴 수 없어요.</p><div class="grape-actions"><button type="button" class="btn primary" data-goal-action="approve">승인</button><button type="button" class="btn secondary" data-goal-action="reject">거절</button></div>`;
 }
-const cancelButton='<button type="button" class="btn secondary" data-goal-action="cancel">취소</button>';
 // Every card starts with this goal already chosen: a first visit, and each class that has none of mine.
-export const DEFAULT_GOAL=TEMPLATES.find(template=>template.name.startsWith('Android'));
-const withDefault=data=>data.goals.length?data:saveGoal(data,{id:'goal-default',...DEFAULT_GOAL});
-function editorMarkup(draft){
- const groups=CHIPS.map(item=>{
-  const picked=keys(item.id,1,item.steps.length).filter(key=>draft.grapes.has(key)).length;
-  return `<details class="grape-pick" data-chip="${item.id}"${picked?' open':''}><summary>${escape(item.title)}${item.page?'':'<span class="grape-tag">준비 중</span>'}<span class="grape-picked">${picked} / ${item.steps.length}</span></summary>${item.steps.map((title,i)=>`<label><input type="checkbox" value="${item.id}:${i+1}"${draft.grapes.has(`${item.id}:${i+1}`)?' checked':''}> Step ${i+1}. ${escape(title)}</label>`).join('')}</details>`;
- }).join('');
- return `<form class="goal-editor" novalidate><h3 class="ai-group-title" id="goal-dialog-title">${draft.id?'하위 목표 변경':'직접 만들기'}</h3><label class="goal-name">목표 이름 (비워도 돼요)<input type="text" maxlength="60" value="${escape(draft.name)}" placeholder="예: 내 모바일 앱 출시하기"></label><p class="goal-step">포도알(Step)을 골라요. 필요한 것만 남겨도 돼요.</p>${groups}<div class="goal-editor-foot"><p class="goal-error" role="alert"></p><div class="grape-actions"><button type="submit" class="btn primary"><span>${draft.id?'저장하기':'만들기'}(<span class="goal-total">${draft.grapes.size}</span>알)</span></button>${cancelButton}</div></div></form>`;
-}
+export const DEFAULT_GOAL=GOALS.find(name=>name.startsWith('Android'));
+const withDefault=data=>data.goals.length?data:saveGoal(data,{id:'goal-default',name:DEFAULT_GOAL});
 
 // Draws the 목표 board inside root and keeps it up to date.
 // open: {team,member} shows that class first and moves to that teammate's card.
 export function mountGoalBoard(root,window,{teams=teamsFor(window.location?.hostname),open,today=new Date()}={}){
  const storage=()=>{try{return window.localStorage;}catch{return null;}};
- // draft: the goal being built; detail: the goal whose grapes are listed. Either one opens a popup.
+ // panel: a popup opened from a card, {kind:'change'|'leave'|'review'|'due'|'disband',id}.
  // activeTeam: the class on screen.
- // panel: a popup opened from a card, {kind:'change'|'leave'|'review',id}.
- let data=withDefault(loadGrapes(storage())),draft=null,detail=null,panel=null,activeTeam=open?.team||null;
+ let data=withDefault(loadDiary(storage())),panel=null,activeTeam=open?.team||null;
+ // writing: the line for the words of today's page is open.
+ let writing=false,sortBy='count-desc';
  // A card joins a class by itself, the class the visitor was invited into (teams come oldest first):
  // the newest class that has none of their cards yet, otherwise the newest one.
  // Every class then has a card: one that has none gets the default goal, so there is no empty card.
@@ -223,7 +241,7 @@ export function mountGoalBoard(root,window,{teams=teamsFor(window.location?.host
    const team=(joined.findLast(item=>!taken.has(item.id))||joined.at(-1)).id;
    taken.add(team);return {...goal,team};
   })};
-  return mineIn.filter(team=>!teamGoal(placed,team.id)).reduce((all,team)=>saveGoal(all,{id:`goal-default-${team.id}`,team:team.id,...DEFAULT_GOAL}),placed);
+  return mineIn.filter(team=>!teamGoal(placed,team.id)).reduce((all,team)=>saveGoal(all,{id:`goal-default-${team.id}`,team:team.id,name:DEFAULT_GOAL}),placed);
  };
  data=place(data);
  // The tabs: classes still open, and ‘기타’ at the very end once one has closed.
@@ -234,25 +252,20 @@ export function mountGoalBoard(root,window,{teams=teamsFor(window.location?.host
   if(!list.some(team=>team.id===activeTeam))activeTeam=(joined.find(team=>teamGoal(data,team.id))||joined[0]||list[0])?.id;
   return list.find(team=>team.id===activeTeam);
  };
- // The grapes popup of my card, or of a teammate's (id ‘member:<class>:<n>’), which only lists them.
- const detailFor=id=>{
-  const [,classId,at]=/^member:(.*):(\d+)$/.exec(id)||[];
-  if(classId===undefined)return detailMarkup(data,data.goals.find(goal=>goal.id===id));
-  const known=memberGoal(teams.find(item=>item.id===classId).members[Number(at)].card,id);
-  return detailMarkup(known.data,known.goal,false);
- };
+ // My card of a closed class, under ‘기타’: there is nothing to manage. A line at the bottom of the card names the class it came from.
+ const closedCard=(goal,team)=>cardMarkup(goal,{mark:`<div class="grape-mark">${ownerMarkup({name:'내 다이어리',avatar:'나'})}</div>`,cls:'is-mine',today,attr:` data-bunch="${goal.id}"`}).replace(/<\/li>$/,`<p class="grape-origin">해체된 ‘${escape(team.name)}’에 있던 다이어리예요.</p></li>`);
+ // A teammate's card: only the goal name and the days with a sticker are known.
+ const memberCard=({mark,item,id})=>cardMarkup({id,name:item.name,days:tidy(item.days),entries:tidyEntries(item.entries),app:tidyApp(item.app)||undefined},{mark,cls:'team-card',today,attr:` data-member="${id.split(':').at(-1)}" tabindex="-1"`});
  // The class of the card pressed (‘<class>:mine’ or ‘<class>:<n>’). The leader sets its deadline on their own card.
  const dueCard=key=>{
   const [classId,at]=key.split(':'),team=teams.find(item=>item.id===classId),canSet=at==='mine'&&Boolean(team.mineLeader);
-  const note=canSet?'반 전체에 똑같이 적용돼요.':team.mineLeader?'마감일은 내 카드에서 정해요.':'마감일은 팀장만 정할 수 있어요.';
+  const note=canSet?'반 전체에 똑같이 적용돼요.':'마감일은 팀장만 정할 수 있어요.';
   return {team,due:dueFor(leave,team),canSet,note};
  };
- // What everyone in a class is told about it closing: the day ahead of time, and once after it has closed.
+ // What everyone in a class is told about it closing: the day ahead of time.
  const notices=team=>{
   const soon=team&&joined.includes(team)&&disbandDay(team,leave);
-  const gone=closed.filter(item=>!leave.seen.includes(item.id));
-  return (soon?`<p class="team-notice" role="status">‘${escape(team.name)}’은 ${longDate(soon)}에 해체돼요.</p>`:'')
-   +gone.map(item=>`<div class="team-notice" role="status"><p>‘${escape(item.name)}’이 해체됐어요. 내 카드는 ‘기타’에 있어요.</p><button type="button" class="btn secondary" data-goal-action="seen" data-class="${escape(item.id)}">확인</button></div>`).join('');
+  return soon?`<p class="team-notice" role="status">‘${escape(team.name)}’은 ${longDate(soon)}에 해체돼요.</p>`:'';
  };
  const panelMarkup=()=>{
   if(panel.kind==='review'){
@@ -264,6 +277,7 @@ export function mountGoalBoard(root,window,{teams=teamsFor(window.location?.host
    return `<div class="goal-dialog-head"><h3 id="goal-dialog-title">${escape(card.team.name)} 마감일</h3>${closeButton}</div>${calendarMarkup({month:panel.month,due:card.due,today,canSet:card.canSet,note:card.note})}`;
   }
   const goal=data.goals.find(item=>item.id===panel.id);
+  if(panel.kind==='app')return appFormMarkup(goal);
   if(panel.kind==='disband')return disbandMarkup(joined.find(item=>item.id===goal.team),addDays(today,DISBAND_DAYS));
   return panel.kind==='change'?changeMarkup(goal):leaveMarkup(joined.find(item=>item.id===goal.team));
  };
@@ -271,30 +285,34 @@ export function mountGoalBoard(root,window,{teams=teamsFor(window.location?.host
   const team=current(),member=team?.status==='member';
   // One card per class, the class on screen; without a class, one card in all. A class still waiting shows no card of mine.
   const goal=member?teamGoal(data,team.id):data.goals[0];
-  const bunches=team?.id===OTHER?closed.map(item=>closedCard(data,teamGoal(data,item.id))).join(''):team&&!member&&mineIn.length||!goal?'':bunchMarkup(data,goal,joined,leave,today);
+  const bunch=cardGoal=>cardMarkup(cardGoal,{today,...markMarkup(cardGoal,joined.find(item=>item.id===cardGoal.team),leave),cls:'is-mine',editable:true,writing,attr:` data-bunch="${cardGoal.id}"`});
+  const bunches=team?.id===OTHER?closed.map(item=>closedCard(teamGoal(data,item.id),item)).join(''):team&&!member&&mineIn.length||!goal?'':bunch(goal);
   // My card and the classmates' cards share one list, mine first: only with my card shown to the class can I see theirs.
-  const people=!team?{cards:'',note:''}:member?membersMarkup(team,{mine:goal?.private?'private':'ok',card:memberCard,leave,today}):{cards:'',note:team.id===OTHER?'':pendingMessage()};
-  const classes=tabs().length>1?switcher('반 고르기',tabs(),activeTeam,'data-team-tab'):'';
-  root.innerHTML=`<div class="panel-heading"><h2 id="menu-page-title"><span aria-hidden="true">🍇 </span>프로젝트 <strong>목표</strong></h2><p class="muted">하위 목표 하나를 끝낼 때마다 포도알 스티커를 하나씩 붙여드릴게요.</p></div>${classes}${team?sampleNote(team):''}${notices(team)}<ul class="grape-bunches" style="--grape-rows:${Math.max(...[10,...data.goals.map(goal=>goal.grapes.length)].map(count=>bunchRows(count).length),...TEMPLATES.map(template=>bunchRows(template.grapes.length).length))}">${bunches}${people.cards}</ul>${people.note}${draft||detail||panel?`<dialog class="goal-dialog" aria-labelledby="goal-dialog-title">${draft?editorMarkup(draft):panel?panelMarkup():detailFor(detail)}</dialog>`:''}`;
+  const people=!team?{cards:'',note:''}:member?membersMarkup(team,{mine:goal?.private?'private':'ok',card:memberCard,leave,today,order:sortBy}):{cards:'',note:team.id===OTHER?'':pendingMessage()};
+  // The deadline is the class's, so it sits inside the class's tab, right after its name (not on each card).
+  const due=team&&joined.includes(team)?dueButton(`${team.id}:mine`,dueFor(leave,team),today,{owner:team.name,canSet:Boolean(team.mineLeader)}):'';
+  // The sort order of the teammates sits at the far right end of the tab bar.
+  const classes=tabs().length?`<div class="team-bar">${switcher('반 고르기',tabs().map(item=>item.id===activeTeam?{...item,after:due}:item),activeTeam,'data-team-tab')}${team?.id!==OTHER&&!goal?.private?sortMarkup(sortBy):''}</div>`:'';
+  root.innerHTML=`<div class="panel-heading"><h2 id="menu-page-title"><span aria-hidden="true">📔 </span>우리 팀 <strong>다이어리</strong></h2><p class="muted">과제를 하나라도 하면 다꾸 스티커를 하나 드려요. 팀원의 다이어리도 함께 볼 수 있어요.</p></div>${classes}${notices(team)}<ul class="grape-bunches">${bunches}${bunches&&team?.id!==OTHER?trayMarkup(goal,{today,writing}):''}${people.cards}</ul>${people.note}${panel?`<dialog class="goal-dialog" aria-labelledby="goal-dialog-title">${panelMarkup()}</dialog>`:''}`;
   const dialog=root.querySelector('.goal-dialog');
   if(dialog){
    dialog.showModal?.();
    // Escape closes it the same way the button does.
    dialog.addEventListener('cancel',ev=>{ev.preventDefault();close();});
    // A press on the dimmed background lands on the dialog itself.
-   dialog.addEventListener('click',ev=>{if(ev.target===dialog&&(detail||panel))close();});
+   dialog.addEventListener('click',ev=>{if(ev.target===dialog&&panel)close();});
   }
  };
  const close=()=>{
-  const back=panel?panel.kind==='due'?`[data-due-key="${panel.id}"]`:panel.kind==='review'?`[data-member-key="${panel.id}"]`:`[data-card-menu="${panel.id}"] .card-menu-trigger`:detail?`[data-goal-action="detail"][data-goal="${detail}"]`:`[data-card-menu="${draft.id}"] .card-menu-trigger`;
-  draft=detail=panel=null;paint();focus(back);
+  const back=panel.kind==='app'?`[data-goal-action="app"]`:panel.kind==='due'?`[data-due-key="${panel.id}"]`:panel.kind==='review'?`[data-member-key="${panel.id}"]`:`[data-card-menu="${panel.id}"] .card-menu-trigger`;
+  panel=null;paint();focus(back);
  };
- // Coming back from a step page with the browser's back button must show the new grapes.
- window.addEventListener('pageshow',ev=>{if(ev.persisted&&root.isConnected){data=place(withDefault(loadGrapes(storage())));paint();}});
+ // Coming back to the page with the browser's back button must show the stickers kept meanwhile.
+ window.addEventListener('pageshow',ev=>{if(ev.persisted&&root.isConnected){data=place(withDefault(loadDiary(storage())));paint();}});
  const focus=selector=>root.querySelector(selector)?.focus({preventScroll:true});
  const keep=next=>{
   const placed=place(next);
-  if(!saveGrapes(storage(),placed)){window.alert('이 브라우저에 저장할 수 없어요.');return false;}
+  if(!saveDiary(storage(),placed)){window.alert('이 브라우저에 저장할 수 없어요.');return false;}
   data=placed;return true;
  };
  // Kept in this browser; false when it refuses.
@@ -314,7 +332,7 @@ export function mountGoalBoard(root,window,{teams=teamsFor(window.location?.host
   if(!control)return;
   const {goalAction:action,goal:id}=control.dataset;
   if(action==='cancel')return close();
-  if(action==='detail'){detail=id;paint();return;}
+  if(action==='app'){panel={kind:'app',id};paint();return;}
   if(action==='review'){panel={kind:'review',id:control.dataset.memberKey};paint();return;}
   if(action==='due'){
    const key=control.dataset.dueKey;
@@ -324,13 +342,17 @@ export function mountGoalBoard(root,window,{teams=teamsFor(window.location?.host
    const {step}=control.dataset;
    panel.month=shiftMonth(panel.month,Number(step));paint();return focus(`[data-goal-action="month"][data-step="${step}"]`);
   }
+  // The T button on the sticker card opens the line for the words (only while nothing is written).
+  if(action==='text-toggle'){
+   if(todayEntry(id).text)return;
+   writing=!writing;paint();return focus(writing?'.diary-caption-input':'.diary-text-toggle');
+  }
   // Only the leader’s calendar has these two.
   if((action==='pick-day'||action==='clear-due')&&dueCard(panel.id).canSet)return answerDue(action==='pick-day'?control.dataset.day:'');
   if(action==='confirm-disband'){
    const {team}=data.goals.find(goal=>goal.id===panel.id);
    answer({...leave,disband:{...leave.disband,[team]:addDays(today,DISBAND_DAYS)}});
   }
-  if(action==='seen'){if(remember({...leave,seen:[...leave.seen,control.dataset.class]}))paint();return;}
   if(action==='ask-leave'){
    const {team}=data.goals.find(goal=>goal.id===panel.id);
    answer({...leave,mine:[...leave.mine,team]});
@@ -340,30 +362,150 @@ export function mountGoalBoard(root,window,{teams=teamsFor(window.location?.host
    answer({...leave,[list]:[...leave[list],panel.id]});
   }
  });
+ // Today's page of my card. todayEntry: what is on it. putStickers keeps a new list of stickers and tells analytics.
+ const todayEntry=id=>data.goals.find(item=>item.id===id)?.entries?.[dateKey(today)]||{};
+ const todayStickers=id=>todayEntry(id).stickers||[];
+ const putStickers=(id,list,event)=>{
+  if(!keep(setEntry(data,id,dateKey(today),{stickers:list})))return false;
+  if(event)track(event,goalProperties(data.goals.find(item=>item.id===id)));
+  return true;
+ };
+ const dropId=()=>root.querySelector('[data-drop]')?.dataset.drop;
+ const stick=(id,s,x,y)=>{
+  if(todayStickers(id).length>=MAX_STICKERS)return window.alert(`스티커는 하루에 ${MAX_STICKERS}개까지 붙일 수 있어요.`);
+  putStickers(id,[...todayStickers(id),{s,x,y}],'sticker_added');
+ };
+ // The words are written once: Enter or leaving the line keeps them (an empty line keeps nothing), Escape drops it.
+ // After that the T button is off and the words can only be taken off.
+ const commitText=value=>{
+  if(!writing)return;
+  const id=dropId(),text=value.trim();
+  writing=false;
+  if(id&&text)keep(setEntry(data,id,dateKey(today),{text}));
+  paint();
+  focus(text?'.diary-caption':'.diary-text-toggle');
+ };
+ const removeText=id=>{if(keep(setEntry(data,id,dateKey(today),{text:''}))){paint();focus('.diary-text-toggle');}};
+ let drag=null,suppress=false;
+ // A press (not a drag) on a sticker of the sticker card sticks it, one after another in different places.
+ root.addEventListener('click',ev=>{
+  if(suppress)return;
+  const tray=ev.target.closest('.tray-sticker');
+  if(!tray)return;
+  const id=dropId();
+  if(!id)return;
+  const n=todayStickers(id).length;
+  stick(id,tray.dataset.sticker,30+(n*17)%45,30+(n*23)%40);
+  paint();
+  focus(`.tray-sticker[data-sticker="${tray.dataset.sticker}"]`);
+ });
+ // Drag and drop with pointer events, so a mouse and a finger work the same way.
+ //  - a sticker of the sticker card dropped on the page is stuck there;
+ //  - a sticker already on the page is moved, or taken off when dropped on the sticker card;
+ //  - the words are taken off when dropped on the sticker card.
+ // Dropped anywhere else, nothing changes.
+ const over=(selector,ev)=>{
+  const rect=root.querySelector(selector)?.getBoundingClientRect();
+  return rect&&rect.width>0&&ev.clientX>=rect.left&&ev.clientX<=rect.right&&ev.clientY>=rect.top&&ev.clientY<=rect.bottom?rect:null;
+ };
+ const onMove=ev=>{
+  if(!drag)return;
+  if(!drag.moved&&Math.hypot(ev.clientX-drag.x,ev.clientY-drag.y)>6){
+   drag.moved=true;
+   const ghost=window.document.createElement('div');
+   ghost.className=drag.kind==='text'?'drag-ghost is-text':'drag-ghost';ghost.textContent=drag.s;ghost.setAttribute('aria-hidden','true');
+   window.document.body.append(ghost);drag.ghost=ghost;
+   if(drag.kind!=='tray')drag.el.classList.add('is-dragging');
+  }
+  if(!drag.moved)return;
+  drag.ghost.style.left=`${ev.clientX}px`;drag.ghost.style.top=`${ev.clientY}px`;
+  root.querySelector('[data-drop]')?.classList.toggle('is-over',Boolean(over('[data-drop]',ev)));
+  root.querySelector('.sticker-tray')?.classList.toggle('is-over',drag.kind!=='tray'&&Boolean(over('.sticker-tray',ev)));
+ };
+ const endDrag=()=>{
+  window.removeEventListener('pointermove',onMove);window.removeEventListener('pointerup',onUp);window.removeEventListener('pointercancel',onCancel);
+  drag?.ghost?.remove();
+  root.querySelectorAll('.is-over').forEach(el=>el.classList.remove('is-over'));
+  drag=null;
+ };
+ function onUp(ev){
+  if(!drag)return;
+  const {moved,s,index,kind}=drag,page=moved?over('[data-drop]',ev):null,tray=moved?over('.sticker-tray',ev):null;
+  endDrag();
+  if(!moved)return;
+  suppress=true;window.setTimeout(()=>{suppress=false;},0);
+  const id=dropId();
+  if(id&&kind==='text'&&tray)return removeText(id);
+  if(id&&kind==='placed'&&tray)putStickers(id,todayStickers(id).filter((_,i)=>i!==index),'sticker_removed');
+  else if(id&&page){
+   const x=(ev.clientX-page.left)/page.width*100,y=(ev.clientY-page.top)/page.height*100;
+   if(kind==='text')keep(setEntry(data,id,dateKey(today),{textPos:{x,y}}));
+   else if(kind==='placed')putStickers(id,todayStickers(id).map((item,i)=>i===index?{...item,x,y}:item));
+   else stick(id,s,x,y);
+  }
+  paint();
+ }
+ function onCancel(){endDrag();paint();}
+ root.addEventListener('pointerdown',ev=>{
+  const el=ev.target.closest('.tray-sticker,.placed-sticker[data-index],.diary-caption[tabindex]');
+  if(!el||(ev.button||0)!==0||drag)return;
+  const kind=el.classList.contains('tray-sticker')?'tray':el.classList.contains('diary-caption')?'text':'placed';
+  drag={el,kind,s:kind==='text'?el.textContent:el.dataset.sticker,index:kind==='placed'?Number(el.dataset.index):-1,x:ev.clientX,y:ev.clientY,moved:false,ghost:null};
+  window.addEventListener('pointermove',onMove);window.addEventListener('pointerup',onUp);window.addEventListener('pointercancel',onCancel);
+ });
+ root.addEventListener('keydown',ev=>{
+  // The line for the words closes with Enter (keeps them) or Escape (drops it). Delete takes off the focused sticker or the words.
+  if(ev.target.matches?.('.diary-caption-input')&&(ev.key==='Enter'||ev.key==='Escape')){
+   ev.preventDefault();
+   if(ev.key==='Enter')commitText(ev.target.value);
+   else{writing=false;paint();focus('.diary-text-toggle');}
+   return;
+  }
+  if(ev.key!=='Delete'&&ev.key!=='Backspace')return;
+  const id=dropId();
+  if(!id)return;
+  if(ev.target.matches?.('.placed-sticker[data-index]')){
+   ev.preventDefault();
+   if(putStickers(id,todayStickers(id).filter((_,n)=>n!==Number(ev.target.dataset.index)),'sticker_removed'))paint();
+  }else if(ev.target.matches?.('.diary-caption[tabindex]')){ev.preventDefault();removeText(id);}
+ });
+ // Leaving the line also keeps the words.
+ root.addEventListener('focusout',ev=>{if(ev.target.matches?.('.diary-caption-input'))commitText(ev.target.value);});
  const answerDue=day=>{if(remember({...leave,due:{...leave.due,[panel.id.split(':')[0]]:day}}))close();};
  // Another class: the same screen seen another way.
  root.addEventListener('click',ev=>{
   const teamTab=ev.target.closest('[data-team-tab]');
   if(teamTab){activeTeam=teamTab.dataset.teamTab;paint();return focus(`[data-team-tab="${activeTeam}"]`);}
  });
- root.addEventListener('input',ev=>{
-  if(!draft)return;
-  if(ev.target.matches('.goal-name input'))draft.name=ev.target.value;
+ // The popup for the app name and link: a link that is not a web address is told and kept open.
+ root.addEventListener('submit',ev=>{
+  const form=ev.target.closest?.('.app-form');
+  if(!form||panel?.kind!=='app')return;
+  ev.preventDefault();
+  const link=normalizeLink(form.elements.link.value);
+  if(link===null){
+   form.querySelector('.field-error').textContent='링크 주소를 확인해 주세요. 예: https://example.com';
+   form.elements.link.focus();
+   return;
+  }
+  if(keep(setApp(data,panel.id,{name:form.elements.name.value,link})))close();
+ });
+ // The sort order of the teammates' cards.
+ root.addEventListener('change',ev=>{
+  const select=ev.target.closest?.('[data-team-sort]');
+  if(!select)return;
+  sortBy=select.value;paint();focus('[data-team-sort]');
  });
  // Picking a goal fills that card with it; the stickers already earned stay.
  const pickGoal=(id,value)=>{
-  const template=TEMPLATES[Number(value)],goal=data.goals.find(item=>item.id===id);
+  const name=GOALS[Number(value)],goal=data.goals.find(item=>item.id===id);
   if(!goal)return;
   // ‘keep’ is the goal as it is: nothing to change.
-  if(!template)return close();
+  if(!name)return close();
   // Another card of the same class already holds it.
-  if(data.goals.some(item=>item!==goal&&item.team===goal.team&&item.name===template.name))return close();
-  // Grapes chosen by hand are lost on a switch, so ask first. A ready goal can be picked again.
-  const edited=!TEMPLATES.some(item=>item.name===goal.name&&item.grapes.length===goal.grapes.length&&item.grapes.every(key=>goal.grapes.includes(key)));
-  if(edited&&!window.confirm(`‘${goal.name}’ 다발을 다른 목표로 바꿀까요? 붙인 포도알 기록은 남아요.`))return;
-  // Pressing the goal already on the card changes nothing.
-  const next=saveGoal(data,{id:goal.id,team:goal.team,...template}),after=next.goals.find(item=>item.id===goal.id);
-  const changed=after.name!==goal.name||after.grapes.join()!==goal.grapes.join();
+  if(data.goals.some(item=>item!==goal&&item.team===goal.team&&item.name===name))return close();
+  const next=saveGoal(data,{id:goal.id,team:goal.team,name}),after=next.goals.find(item=>item.id===goal.id);
+  const changed=after.name!==goal.name;
   if(!keep(next))return;
   if(changed)track('goal_saved',goalProperties(after));
   close();
@@ -402,12 +544,6 @@ export function mountGoalBoard(root,window,{teams=teamsFor(window.location?.host
    if(remember(action==='keep'?{...leave,mine:leave.mine.filter(value=>value!==team)}:{...leave,disband}))paint();
    return focus(`[data-card-menu="${id}"] .card-menu-trigger`);
   }
-  if(action==='edit'){
-   // ‘하위 목표 변경’: pick the grapes (steps) of this card by hand.
-   const goal=data.goals.find(item=>item.id===id);
-   draft={id,name:goal.name,grapes:new Set(goal.grapes)};
-   paint();return focus('.goal-name input');
-  }
   panel={kind:action==='change'||action==='disband'?action:'leave',id};
   paint();
  });
@@ -430,63 +566,7 @@ export function mountGoalBoard(root,window,{teams=teamsFor(window.location?.host
   const menu=ev.target.closest('.card-menu');
   if(menu&&menu.isConnected&&!menu.contains(ev.relatedTarget)&&!menu.querySelector('.card-menu-list').hidden)openMenu(menu,false);
  });
- root.addEventListener('change',ev=>{
-  const box=ev.target;
-  if(!draft||!box.matches('input[type="checkbox"]'))return;
-  draft.grapes[box.checked?'add':'delete'](box.value);
-  root.querySelector('.goal-total').textContent=draft.grapes.size;
-  const group=box.closest('.grape-pick');
-  group.querySelector('.grape-picked').textContent=`${group.querySelectorAll('input:checked').length} / ${group.querySelectorAll('input').length}`;
- });
- root.addEventListener('submit',ev=>{
-  ev.preventDefault();
-  const error=root.querySelector('.goal-error');
-  if(!draft.grapes.size){error.textContent='포도알을 하나 이상 골라주세요.';return;}
-  const {id}=draft;
-  const before=data.goals.find(item=>item.id===id);
-  if(keep(saveGoal(data,{...draft,name:draft.name.trim()||'내 목표',grapes:[...draft.grapes]}))){
-   const after=data.goals.find(item=>item.id===id)||data.goals.at(-1);
-   // Saving without changing anything is not reported.
-   if(after.name!==before?.name||after.grapes.join()!==before.grapes.join())track('goal_saved',goalProperties(after));
-   draft=null;paint();focus(`[data-card-menu="${id||data.goals.at(-1).id}"] .card-menu-trigger`);}
- });
  paint();
  // Later than the app's own scroll to the top of a new screen.
  if(open)window.setTimeout(()=>{const card=root.querySelector(`[data-member="${open.member}"]`);card?.scrollIntoView?.({block:'center'});card?.focus({preventScroll:true});},100);
-}
-
-// A sticker put on or taken off, and every goal that the new sticker completed.
-function trackGrape(data,key,on){
- const info=grapeInfo(key);
- if(!info)return;
- const step={chip_id:info.chip.id,chip:info.chip.title,step:info.step};
- if(!on)return track('grape_removed',step);
- track('grape_added',{...step,sticker_count:data.done.length});
- // A visitor who never changed the goal has none stored: the default one is what they see.
- for(const goal of withDefault(data).goals)
-  if(goal.grapes.includes(key)&&goal.grapes.every(value=>data.done.includes(value)))track('goal_completed',goalProperties(goal));
-}
-
-// Step page buttons ("Step N 다 했어요"), added at build time and hidden until this runs.
-export function initGrapeSteps({document,window}){
- const buttons=[...document.querySelectorAll('[data-grape-key]')];
- const storage=()=>{try{return window.localStorage;}catch{return null;}};
- const paint=()=>{
-  const {done}=loadGrapes(storage());
-  for(const button of buttons){
-   const on=done.includes(button.dataset.grapeKey),step=grapeInfo(button.dataset.grapeKey)?.step;
-   button.setAttribute('aria-pressed',String(on));
-   button.textContent=on?`Step ${step} 포도알을 붙였어요 ✓ (누르면 떼기)`:`Step ${step} 다 했어요 · 포도알 붙이기`;
-   button.closest('[hidden]')?.removeAttribute('hidden');
-  }
- };
- for(const button of buttons)button.addEventListener('click',()=>{
-  const data=loadGrapes(storage()),key=button.dataset.grapeKey,on=!data.done.includes(key),next=setDone(data,key,on);
-  if(!saveGrapes(storage(),next))window.alert('이 브라우저에 저장할 수 없어요.');
-  else trackGrape(next,key,on);
-  paint();
- });
- window.addEventListener('pageshow',paint);
- window.addEventListener('storage',paint);
- paint();
 }
