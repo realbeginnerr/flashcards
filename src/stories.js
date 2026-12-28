@@ -3,8 +3,8 @@
 // A line break starts a new paragraph, and **words** are shown in bold.
 export const TERM_STORIES={
  // 5 Whys (the owner's text of 2026-12-22, rewritten in the site's voice)
- // Source not given, and searching did not find this project: ask the owner for the link before deploying.
- 'glossary-r108':`UX/UI 디자이너 Yerlene Martinez가 대학원 과정에서 13주 동안 진행한 모바일 앱 프로젝트가 있다. 출발점은 아주 일상적인 불편함이었다.
+ // Source not given, and searching did not find this project, so the designer is not named (owner, 2026-12-28).
+ 'glossary-r108':`한 디자이너가 대학원 과정에서 13주 동안 진행한 모바일 앱 프로젝트가 있다. 출발점은 아주 일상적인 불편함이었다.
 "가방에 영수증이 너무 많이 쌓인다."
 디자이너는 5 Whys로 그 이유를 파고들었다. 왜 영수증 관리가 어려울까? 가방에 그냥 넣어 두기 때문이다. 왜 그냥 넣어 둘까? 산 물건과 영수증을 제대로 챙기기 어렵기 때문이다. 그렇다고 버릴 수도 없다. 교환이나 환불에 필요할 수 있어서다. 하지만 모아 두면 자리를 차지하고, 시간이 지나면 쓸모가 없어지기도 한다.
 이후 잠재 사용자 3명을 인터뷰해 실제 행동과 필요를 조사했고, 영수증을 한곳에 모아 관리하는 앱을 기획했다. 와이어프레임(화면의 뼈대 그림)을 만들고 사용성 테스트까지 진행했다.`,
