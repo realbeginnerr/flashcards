@@ -89,7 +89,13 @@ html.header-search-active{overflow:hidden}}
 @media (max-width:960px){:root{--page-pad:var(--space-06)}}
 @media (max-width:760px){:root{--page-pad:var(--space-06)}}
 @media (max-width:360px){:root{--page-pad:var(--space-05)}}
-body .site-header,body main#main,body .blog-layout,body .site-footer{padding-inline:max(var(--page-pad),calc((100% - var(--width-content)) / 2))}
+body .site-header,body .blog-layout,body .site-footer{padding-inline:max(var(--page-pad),calc((100% - var(--width-content)) / 2))}
+/* The body of every screen of the app is 1000px wide. The step pages (.blog-layout, with their side panel) keep their own width. */
+body main#main{padding-inline:max(var(--page-pad),calc((100% - var(--width-body)) / 2))}
+/* The top bar and the footer line up with that body. */
+body:has(main#main) .site-header,body:has(main#main) .site-footer{padding-inline:max(var(--page-pad),calc((100% - var(--width-body)) / 2))}
 body main#main,body .blog-layout{width:100%;max-width:none;margin-inline:0;box-sizing:border-box}
 body .blog-layout{justify-content:start}
 body .site-footer{width:100%;max-width:none;margin-inline:0}
+/* Four menus: keep them and the login inside a narrow phone. */
+@media (max-width:400px){.header-menu{gap:var(--space-04)}.header-actions{gap:var(--space-02)}}

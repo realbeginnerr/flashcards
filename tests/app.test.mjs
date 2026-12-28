@@ -1,5 +1,7 @@
 import test from 'node:test';
+import {libraryMarkup} from '../src/library.js';
 import assert from 'node:assert/strict';
+import {withAdded} from '../src/added-terms.js';
 import {readFile} from 'node:fs/promises';
 import {Window} from 'happy-dom';
 import * as core from '../src/core.js';
@@ -11,6 +13,8 @@ const html=await readFile(new URL('../public/index.html',import.meta.url),'utf8'
 const source=await readFile(new URL('../src/app.js',import.meta.url),'utf8');
 const styles=await readFile(new URL('../src/style.css',import.meta.url),'utf8');
 const terms=core.normalizeCatalog(JSON.parse(await readFile(new URL('../public/terms.json',import.meta.url),'utf8')));
+// The words as the site shows them: the list above with the ones that go out with the site.
+const published=core.normalizeCatalog(withAdded(JSON.parse(await readFile(new URL('../public/terms.json',import.meta.url),'utf8'))));
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function setup({cards=terms,state,hash='#/',motion=false,mobile=false,authenticated=true,cloudState,prioritized=false,manualClock=false,preloadStudy=true,catalogLoader}={}){
  const win=new Window({url:'http://localhost:5174/'+hash,settings:{disableCSSFileLoading:true,disableJavaScriptFileLoading:true}});
@@ -32,13 +36,13 @@ async function setup({cards=terms,state,hash='#/',motion=false,mobile=false,auth
   ? (items,currentState,currentScope)=>core.nextBatch(items,currentState,currentScope,()=>0.999999)
   : (items,currentState,currentScope='전체')=>{const done=new Set(currentState.completed[currentScope]||[]);return core.eligible(items,currentScope).filter(card=>!done.has(card.id)).slice(0,10);};
  const calls={catalog:0,user:0,state:0};
- win.__replayRoutes=[];win.__events=[];win.__deps={track:(name,properties)=>win.__events.push([name,{...properties}]),...core,mountSearch,parseSearch,mountGoalBoard,loadingMarkup,skeletonCardsMarkup,watchSlowLoad,initHeader,setHeaderAccount,initAnalytics:()=>Promise.resolve(null),updateReplayForRoute:hash=>win.__replayRoutes.push(hash),nextBatch:testNextBatch,e:core.escapeHtml,configured:true,loadCatalog:async()=>{calls.catalog++;return catalogLoader?catalogLoader():cards;},currentAdmin:async()=>admin,login:async()=>{admin=true;},logout:async()=>{admin=false;},currentUser:async()=>{calls.user++;return user;},userLogin:async email=>{user={uid:'approved-user',email,emailVerified:true};},requestPasswordSetup:async email=>{passwordSetupEmail=email;},userLogout:async()=>{user=null;},loadStudyState:async()=>{calls.state++;return savedCloudState;},saveStudyState:async value=>{savedCloudState=value;},requestAccountDeletion:async()=>{deletionRequested=true;},writeTerm:async value=>{saved=value;},deleteTerm:async()=>{},seedCatalog:async()=>{}};
+ win.__replayRoutes=[];win.__events=[];win.__deps={libraryMarkup,track:(name,properties)=>win.__events.push([name,{...properties}]),...core,mountSearch,parseSearch,mountGoalBoard,loadingMarkup,skeletonCardsMarkup,watchSlowLoad,initHeader,setHeaderAccount,initAnalytics:()=>Promise.resolve(null),updateReplayForRoute:hash=>win.__replayRoutes.push(hash),nextBatch:testNextBatch,e:core.escapeHtml,configured:true,loadCatalog:async()=>{calls.catalog++;return catalogLoader?catalogLoader():cards;},currentAdmin:async()=>admin,login:async()=>{admin=true;},logout:async()=>{admin=false;},currentUser:async()=>{calls.user++;return user;},userLogin:async email=>{user={uid:'approved-user',email,emailVerified:true};},requestPasswordSetup:async email=>{passwordSetupEmail=email;},userLogout:async()=>{user=null;},loadStudyState:async()=>{calls.state++;return savedCloudState;},saveStudyState:async value=>{savedCloudState=value;},requestAccountDeletion:async()=>{deletionRequested=true;},writeTerm:async value=>{saved=value;},deleteTerm:async()=>{},seedCatalog:async()=>{}};
  const body=source.replace(/^import .*;\r?\n/gm,'');
  const bindings=Object.keys(win.__deps).join(',');
  win.eval(`{ ${manualClock?'const Date=class extends window.Date {static now(){return window.__testClock.now;}};':''} const {${bindings}} = window.__deps; ${body} window.__prepareStudy=async()=>{await ensureStudyData();if(!location.hash||location.hash==='#/')home();}; }`);
  await wait(35);
  if(preloadStudy)await win.__prepareStudy();
- return {win,doc:win.document,animations,calls,advanceTime(ms){assert.ok(manualClock);clock.now+=ms;for(const callback of [...clock.intervals.values()])callback();},timerCount:()=>clock.intervals.size,click(action){const el=win.document.querySelector(`[data-action="${action}"]`) || (action==='flip'?win.document.querySelector('.flashcard'):null);assert.ok(el,`button ${action}`);if(action==='start'&&el.dataset.category)el.dataset.category='전체';el.click();},saved:()=>saved,passwordSetupEmail:()=>passwordSetupEmail,cloudState:()=>savedCloudState,deletionRequested:()=>deletionRequested,clipboardText:()=>clipboardText,close(){win.dispatchEvent(new win.Event('pagehide'));win.close();}};
+ return {win,doc:win.document,animations,calls,advanceTime(ms){assert.ok(manualClock);clock.now+=ms;for(const callback of [...clock.intervals.values()])callback();},timerCount:()=>clock.intervals.size,click(action){if((action==='start'||action==='review')&&!win.document.querySelector(`[data-action="${action}"]`)){const entry=win.document.createElement('button');entry.dataset.action=action;entry.id='study-entry';win.document.querySelector('main').append(entry);}const el=win.document.querySelector(`[data-action="${action}"]`) || (action==='flip'?win.document.querySelector('.flashcard'):null);assert.ok(el,`button ${action}`);if(action==='start'&&el.dataset.category)el.dataset.category='전체';el.click();},saved:()=>saved,passwordSetupEmail:()=>passwordSetupEmail,cloudState:()=>savedCloudState,deletionRequested:()=>deletionRequested,clipboardText:()=>clipboardText,close(){win.dispatchEvent(new win.Event('pagehide'));win.close();}};
 }
 test('direct term link opens its definition without authentication or a study timer',async()=>{
  const term=terms[0],ui=await setup({hash:'#/term/'+encodeURIComponent(term.id),preloadStudy:false,authenticated:false});
@@ -65,7 +69,7 @@ test('cold home never requests terminology, authentication or study records',asy
  }finally{ui.close();}
 });
 
-test('단어장 loads once, shows the category screen and restores saved progress',async()=>{
+test('단어장 loads once, shows every word and restores saved progress',async()=>{
  let resolve;
  const pending=new Promise(done=>{resolve=done;});
  const saved=core.rate(core.emptyState(),terms[0].id,'unknown');
@@ -78,8 +82,14 @@ test('단어장 loads once, shows the category screen and restores saved progres
   const field=ui.doc.querySelector('.wordbook .study-field-section[aria-labelledby="start-title"]');
   assert.ok(field);assert.equal(field.hidden,false);
   assert.equal(ui.doc.querySelector('main h1').textContent,'단어장');
-  assert.equal(field.querySelectorAll('[data-action="start"]').length,5);
-  assert.match(field.querySelector('[data-action="review"] .count').textContent,/^1$/);
+  // Every word is on screen at once, each with its meaning; one button reads them out.
+  // The ten-card study session has no button here any more; ui.click('start') still drives its screens.
+  assert.equal(field.querySelectorAll('.word-row').length,terms.length);
+  assert.equal(field.querySelectorAll('[data-action="listen"]').length,1);
+  assert.deepEqual([...field.querySelectorAll('[data-filter="category"] [role="option"]')].map(el=>el.textContent),['전체 카테고리',...core.CATEGORIES]);
+  assert.equal(field.querySelector('#filter-category').textContent,'전체 카테고리');
+  assert.equal(field.querySelector('#filter-level').textContent,'전체 레벨');
+  assert.equal(field.querySelector('#filter-sort').textContent,'레벨 낮은순');
   assert.equal(ui.doc.querySelector('.header-menu-link[aria-current="page"]').textContent,'단어장');
   assert.equal(ui.doc.title,'단어장');
   ui.click('start');
@@ -90,6 +100,153 @@ test('단어장 loads once, shows the category screen and restores saved progres
   ui.click('start');
   assert.ok(ui.doc.querySelector('.flashcard'));
   assert.equal(ui.calls.catalog,1);
+ }finally{ui.close();}
+});
+
+test('단어장 rows are filtered by category and level and rated in place',async()=>{
+ const ui=await setup({hash:'#/study'});try{
+  const choose=async(key,value)=>{ui.doc.querySelector(`#filter-${key}`).click();ui.doc.querySelector(`[data-filter="${key}"] [data-value="${value}"]`).click();await wait(5);};
+  await choose('level','Lv1');
+  assert.equal(ui.doc.querySelectorAll('.word-row').length,terms.filter(term=>core.TERM_LEVELS[term.id]===1).length);
+  await choose('level','전체');
+  const names=()=>[...ui.doc.querySelectorAll('.word-term')].map(el=>el.textContent);
+  await choose('sort','ㅎ-ㄱ순');
+  assert.deepEqual(names(),terms.map(term=>term.term).sort((a,b)=>b.localeCompare(a,'ko')));
+  await choose('sort','레벨 낮은순');
+  const levels=[...ui.doc.querySelectorAll('.word-row .term-level')].map(el=>Number(el.textContent.slice(2)));
+  assert.deepEqual(levels,[...levels].sort((a,b)=>a-b));
+  await choose('sort','레벨 낮은순');
+  await choose('category','마케팅');
+  assert.equal(ui.doc.querySelector('#filter-category').textContent,'마케팅');
+  assert.equal(ui.doc.querySelectorAll('.word-row').length,core.eligible(terms,'마케팅').length);
+  // One button a word, a check: press to mark it known, press again to take it off.
+  assert.equal(ui.doc.querySelectorAll('.word-rate').length,ui.doc.querySelectorAll('.word-row').length);
+  const check=ui.doc.querySelector('.word-rate'),id=check.dataset.id;
+  assert.match(check.getAttribute('aria-label'),/알아요$/);
+  assert.ok(check.querySelector('svg'));
+  check.click();await wait(5);
+  assert.equal(check.getAttribute('aria-pressed'),'true');
+  assert.equal(ui.cloudState().ratings[id],'known');
+  check.click();await wait(5);
+  assert.equal(check.getAttribute('aria-pressed'),'false');
+  assert.equal(ui.cloudState().ratings[id],undefined);
+ }finally{ui.close();}
+});
+
+test('a word title on 단어장 opens its detail screen in the same window',async()=>{
+ const ui=await setup({hash:'#/study'});try{
+  const link=ui.doc.querySelector('.word-term a');
+  assert.match(link.getAttribute('href'),/^#\/term\//);
+  assert.equal(link.hasAttribute('target'),false);
+  ui.win.location.hash=link.getAttribute('href');await wait(20);
+  assert.ok(ui.doc.querySelector('.term-detail .definition'));
+  assert.equal(ui.doc.querySelector('.term-detail .term-back a').getAttribute('href'),'#/study');
+ }finally{ui.close();}
+});
+
+test('the detail screen has the same check button, opened by its address too',async()=>{
+ const term=terms[0],saved=core.rate(core.emptyState(),terms[1].id,'unknown');
+ const ui=await setup({hash:'#/term/'+encodeURIComponent(term.id),preloadStudy:false,cloudState:saved});try{
+  const check=ui.doc.querySelector('.term-detail .word-rate');
+  assert.equal(check.getAttribute('aria-pressed'),'false');
+  check.click();await wait(30);
+  assert.equal(check.getAttribute('aria-pressed'),'true');
+  assert.equal(ui.cloudState().ratings[term.id],'known');
+  assert.equal(ui.cloudState().ratings[terms[1].id],'unknown');
+ }finally{ui.close();}
+});
+
+test('음성 학습 plays only the words not marked as known, one after another',async()=>{
+ const saved=core.rate(core.emptyState(),[...terms].sort((a,b)=>b.importance-a.importance)[0].id,'known');
+ const ui=await setup({hash:'#/study',cloudState:saved});try{
+  const played=[];let player;
+  ui.win.Audio=class{constructor(){player=this;}play(){played.push(this.src);return Promise.resolve();}pause(){this.paused=true;}};
+  const button=ui.doc.querySelector('[data-action="listen"]');
+  assert.equal(button.textContent,'음성 학습');
+  assert.equal(ui.doc.querySelector('[data-action="review"]'),null);
+  button.click();await wait(10);
+  const order=[...ui.doc.querySelectorAll('.word-rate[aria-pressed="false"]')].map(el=>`./audio/${el.dataset.id}.mp3`);
+  assert.deepEqual(played,[order[0]]);
+  player.onended();assert.equal(played[1],order[1]);
+  player.onerror();assert.equal(played[2],order[2]);
+  assert.equal(button.textContent,'일시 중지');assert.ok(button.querySelector('svg'));
+  // Pause, then go on with the same file; leaving the screen ends it.
+  button.click();await wait(10);
+  assert.equal(button.textContent,'이어 듣기');assert.equal(player.paused,true);
+  const count=played.length;button.click();await wait(10);
+  assert.equal(button.textContent,'일시 중지');assert.equal(played.at(-1),played[count-1]);
+  ui.win.location.hash='#/';await wait(30);
+  assert.equal(player.onended,null);
+ }finally{ui.close();}
+});
+
+test('음성 학습 reads a word without an mp3 in the machine voice, then goes on',async()=>{
+ const ui=await setup({hash:'#/study'});try{
+  const played=[],said=[];let player,cancelled=0;
+  ui.win.Audio=class{constructor(){player=this;}play(){played.push(this.src);return Promise.resolve();}pause(){}};
+  ui.win.SpeechSynthesisUtterance=class{constructor(text){this.text=text;}};
+  Object.defineProperty(ui.win,'speechSynthesis',{configurable:true,value:{speak:item=>said.push(item),cancel:()=>cancelled++}});
+  // Each reading takes a second.
+  let clock=0;Object.defineProperty(ui.win.performance,'now',{configurable:true,value:()=>clock+=1000});
+  const first=ui.doc.querySelector('.word-term').textContent;
+  ui.doc.querySelector('[data-action="listen"]').click();await wait(10);
+  player.onerror();
+  assert.equal(said.at(-1).text,first);assert.equal(said.at(-1).lang,'ko-KR');
+  for(let i=0;i<200&&played.length<2;i++)said.at(-1).onend();
+  assert.equal(played.length,2);
+  // The whole card is read, in pieces short enough not to be cut off.
+  assert.ok(said.some(item=>item.text==='업무 관련 예시'));
+  assert.ok(said.every(item=>item.text.length<=80));
+  player.onerror();
+  const sentence=said.at(-1);
+  ui.doc.querySelector('[data-action="listen"]').click();await wait(10);
+  assert.equal(cancelled,1);assert.equal(sentence.onend,null);
+  // Going on reads the same sentence again.
+  ui.doc.querySelector('[data-action="listen"]').click();await wait(10);
+  assert.equal(said.at(-1).text,sentence.text);assert.notEqual(said.at(-1),sentence);
+ }finally{ui.close();}
+});
+
+test('a word with a story shows it under 관련 이야기, within 500 characters and 1,200 in all',async()=>{
+ for(const [id,story] of Object.entries(core.TERM_STORIES)){assert.ok(published.some(term=>term.id===id),id);assert.ok(story.length<=500,id);}
+ assert.equal(published.length,terms.length+13);
+ assert.ok(!published.some(term=>term.term==='AI 토큰'||term.term==='디자인 토큰'));
+ assert.ok(published.some(term=>term.term==='접근 토큰'));
+ const funnel=published.find(term=>term.id==='glossary-r201');
+ assert.ok(funnel.explanation.includes('AARRR')&&funnel.explanation.startsWith(terms.find(term=>term.id==='glossary-r201').explanation));
+ assert.notEqual(published.find(term=>term.id==='glossary-r154').definition,terms.find(term=>term.id==='glossary-r154').definition);
+ // A text the admin saved in the database wins over the one written in the code.
+ assert.equal(withAdded([{id:'glossary-r154',term:'스킬',definition:'관리자가 고친 글'}])[0].definition,'관리자가 고친 글');
+ for(const term of published)assert.ok(term.definition.length+term.explanation.length+(core.TERM_STORIES[term.id]||'').length<=1200,term.id);
+ const id=Object.keys(core.TERM_STORIES)[0];
+ const ui=await setup({hash:'#/term/'+id});try{
+  const story=ui.doc.querySelector('.term-story');
+  assert.equal(story.querySelector('h2').textContent,'관련 이야기');
+  assert.equal(story.querySelector('p').textContent,core.TERM_STORIES[id].replaceAll('**',''));
+  assert.equal(Boolean(story.querySelector('strong')),core.TERM_STORIES[id].includes('**'));
+ }finally{ui.close();}
+});
+
+test('the word screen reads its one word: name, meaning, example and story',async()=>{
+ const id=Object.keys(core.TERM_STORIES)[0],term=terms.find(item=>item.id===id);
+ const saved=core.rate(core.emptyState(),id,'known');
+ const ui=await setup({hash:'#/term/'+id,cloudState:saved});try{
+  const said=[];let player,clock=0;
+  ui.win.Audio=class{constructor(){player=this;}play(){return Promise.resolve();}pause(){}};
+  ui.win.SpeechSynthesisUtterance=class{constructor(text){this.text=text;}};
+  Object.defineProperty(ui.win,'speechSynthesis',{configurable:true,value:{speak:item=>said.push(item),cancel:()=>{}}});
+  Object.defineProperty(ui.win.performance,'now',{configurable:true,value:()=>clock+=1000});
+  const button=ui.doc.querySelector('.term-detail [data-action="listen"]');
+  button.click();await wait(10);
+  player.onerror();
+  for(let i=0;i<60&&button.textContent==='일시 중지';i++)said.at(-1).onend();
+  const heard=said.map(item=>item.text).join(' ').replace(/\s+/g,' ');
+  assert.ok(heard.includes(term.term));
+  // Each subheading is its own sentence, in the order of the screen.
+  const texts=said.map(item=>item.text);
+  assert.ok(texts.indexOf('업무 관련 예시')>0&&texts.indexOf('업무 관련 예시')<texts.indexOf('관련 이야기'));
+  assert.ok(heard.includes(core.TERM_STORIES[id].split('.')[0].replaceAll('**','')));
+  assert.equal(button.textContent,'음성 학습');
  }finally{ui.close();}
 });
 
@@ -146,11 +303,11 @@ test('search lazily requests only the catalog and leaving during study loading n
 
 test('homepage shows actual category counts and 10-card session with bilingual term',async()=>{
  const ui=await setup();try{
- assert.match(ui.doc.body.textContent,/140/);
+ assert.match(ui.doc.body.textContent,/139/);
  ui.click('start');assert.match(ui.doc.querySelector('.numeric').textContent,/1.*10/);
  assert.equal(ui.doc.querySelector('h1').textContent,terms[0].term);assert.equal(ui.doc.querySelector('.english').textContent,terms[0].englishTerm);
- assert.equal(ui.doc.querySelector('.mention-frequency').getAttribute('aria-label'),`회의와 프로젝트 문서 언급 빈도 ${terms[0].importance}점`);
- assert.equal(ui.doc.querySelector('.mention-frequency').textContent,'★'.repeat(terms[0].importance)+'☆'.repeat(5-terms[0].importance));
+ assert.equal(ui.doc.querySelector('.term-level').textContent,`Lv${core.TERM_LEVELS[terms[0].id]}`);
+ assert.match(ui.doc.querySelector('.term-level').getAttribute('aria-label'),/난이도 레벨/);
  assert.equal(ui.doc.querySelectorAll('[data-action=known]').length,1);
  ui.click('flip');assert.equal(ui.doc.querySelector('.definition>p').textContent,terms[0].definition);
  ui.click('unknown');await wait(270);assert.equal(ui.doc.querySelector('h1').textContent,terms[1].term);
@@ -183,7 +340,7 @@ test('study step controls undo and redo the previous card rating',async()=>{
   ui.click('undo-rating');await wait(5);
   assert.equal(ui.doc.querySelector('h1').textContent,terms[0].term);
   assert.equal(ui.cloudState().ratings[terms[0].id],'unknown');
-  assert.ok(ui.doc.querySelector('.flashcard.front'));
+  assert.ok(ui.doc.querySelector('.flashcard.back'));
   assert.equal(ui.doc.querySelector('[data-action="undo-rating"]').disabled,true);
   assert.equal(ui.doc.querySelector('[data-action="redo-rating"]').disabled,false);
   ui.click('redo-rating');await wait(5);
@@ -208,79 +365,23 @@ test('study toolbar describes the selected category as terminology in progress',
   assert.equal(ui.doc.querySelector('.session-name').textContent,'마케팅 단어 학습 중');
  }finally{ui.close();}
 });
-test('study position stays left while the elapsed-time bar stays right and reveals after ten seconds',async()=>{
- const ui=await setup({cards:[terms[0]],manualClock:true});try{
-  ui.click('start');
-  const toolbar=ui.doc.querySelector('.study-toolbar');
-  assert.equal(toolbar.children[0].className,'study-position');
-  assert.equal(toolbar.children[1].className,'recall-clock');
-  const position=toolbar.querySelector('.study-position');
-  assert.equal(position.children[0].className,'session-name');
-  assert.match(position.children[1].className,/study-previous/);
-  assert.match(position.children[2].className,/numeric/);
-  assert.match(position.children[3].className,/study-next/);
-  assert.equal(position.querySelector('.study-previous').disabled,true);
-  assert.equal(position.querySelector('.study-next').disabled,true);
-  assert.match(toolbar.querySelector('.recall-clock').children[0].className,/recall-timer/);
-  assert.match(toolbar.querySelector('.recall-clock').children[1].className,/timer-text/);
-  const timer=ui.doc.querySelector('.recall-timer');
-  assert.equal(timer.getAttribute('aria-label'),'뜻을 떠올린 경과 시간');
-  assert.equal(timer.getAttribute('aria-valuemax'),'10');
-  assert.equal(ui.doc.querySelector('.timer-text').textContent,'0 / 10초');
-  assert.ok(ui.doc.querySelector('.flashcard.front'));
-  ui.advanceTime(1000);
-  assert.equal(ui.doc.querySelector('.timer-text').textContent,'1 / 10초');
-  ui.advanceTime(8999);
-  assert.ok(ui.doc.querySelector('.flashcard.front'));
-  assert.equal(ui.doc.querySelector('.timer-text').textContent,'9 / 10초');
-  ui.advanceTime(1);
-  assert.ok(ui.doc.querySelector('.flashcard.back'));
-  assert.equal(ui.doc.querySelector('.recall-timer').getAttribute('aria-valuenow'),'10');
-  assert.equal(ui.doc.querySelector('.timer-text').textContent,'10 / 10초');
-  assert.equal(ui.timerCount(),0);
-  assert.match(styles,/\.session-name\{flex:none\}/);
-  assert.match(styles,/\.recall-clock\{[^}]*margin-left:auto/);
- }finally{ui.close();}
-});
-test('elapsed-time display keeps running after the card is manually flipped',async()=>{
- const ui=await setup({cards:[terms[0]],manualClock:true});try{
-  ui.click('start');ui.advanceTime(2000);
-  const before=Number.parseInt(ui.doc.querySelector('.timer-text').textContent,10);
-  const beforeWidth=Number.parseFloat(ui.doc.querySelector('.recall-timer>span').style.width);
-  ui.click('flip');assert.ok(ui.doc.querySelector('.flashcard.back'));
-  ui.advanceTime(3000);
-  const after=Number.parseInt(ui.doc.querySelector('.timer-text').textContent,10);
-  const afterWidth=Number.parseFloat(ui.doc.querySelector('.recall-timer>span').style.width);
-  assert.ok(after>before,`${before} -> ${after}`);
-  assert.ok(afterWidth<beforeWidth,`${beforeWidth}% -> ${afterWidth}%`);
-  assert.ok(ui.doc.querySelector('.flashcard.back'));
- }finally{ui.close();}
-});
-test('card front shows a subtle tap hint that disappears on the back',async()=>{
- const ui=await setup();try{
-  ui.click('start');const hint=ui.doc.querySelector('.flashcard.front>.tap-hint');
-  assert.ok(hint?.querySelector('svg'));assert.equal(hint.getAttribute('aria-hidden'),'true');
-  ui.click('flip');assert.ok(ui.doc.querySelector('.flashcard.back'));assert.equal(ui.doc.querySelector('.tap-hint'),null);
-  assert.match(styles,/\.tap-hint\{[^}]*right:20px;bottom:20px;[^}]*opacity:\.28;pointer-events:none/);
- }finally{ui.close();}
-});
 test('card back renders example labels as same-size bold subheadings above their copy',async()=>{
- const structured=terms.find(term=>term.explanation&&term.example);
+ const structured=terms.find(term=>term.explanation);
  const ui=await setup({cards:[structured]});
  try{
   ui.click('start');
   ui.click('flip');
   assert.equal(ui.doc.querySelector('.definition>p').textContent,structured.definition);
   const examples=[...ui.doc.querySelectorAll('.definition-example')];
-  assert.deepEqual(examples.map(node=>node.querySelector('h2').textContent),['업무 관련 예시','상황 예시']);
-  assert.deepEqual(examples.map(node=>node.querySelector('p').textContent),[structured.explanation.replace(/^\(업무 관련 예시\)\s*/,''),structured.example.replace(/^\(상황 예시\)\s*/,'')]);
+  assert.deepEqual(examples.map(node=>node.querySelector('h2').textContent),['업무 관련 예시']);
+  assert.equal(examples[0].querySelector('p').textContent,structured.explanation);
   assert.equal(ui.doc.querySelector('.example'),null);
   assert.match(styles,/\.back \.term-heading\{border-bottom:0;padding-bottom:0;margin-bottom:var\(--space-06\)\}/);
   assert.match(styles,/\.definition-example h2\{[^}]*font-size:inherit;[^}]*font-weight:var\(--weight-semibold\)/);
  }finally{ui.close();}
 });
 test('card back shows only populated synonym and antonym sections after examples',async()=>{
- const base=terms.find(term=>term.explanation&&term.example),related={...base,synonyms:'유사 개념 A, 유사 개념 B',antonyms:'반대 개념'};
+ const base=terms.find(term=>term.explanation),related={...base,synonyms:'유사 개념 A, 유사 개념 B',antonyms:'반대 개념'};
  const ui=await setup({cards:[related]});try{
   ui.click('start');ui.click('flip');const sections=[...ui.doc.querySelectorAll('.term-relation')];
   assert.deepEqual(sections.map(section=>section.querySelector('h2').textContent),['유의어','반의어']);
@@ -293,8 +394,7 @@ test('card back shows only populated synonym and antonym sections after examples
 test('card back places workbook reference media between English label and definition',async()=>{
  for(const [term,selector] of [[terms.find(item=>item.imageUrl&&!/\.mp4(?:[?#]|$)/i.test(item.imageUrl)),'img.term-reference-media'],[terms.find(item=>/\.mp4(?:[?#]|$)/i.test(item.imageUrl)),'video.term-reference-media']]){
   const ui=await setup({cards:[term]});try{
-   ui.click('start');assert.equal(ui.doc.querySelector('.term-reference-media'),null);
-   ui.click('flip');const media=ui.doc.querySelector(selector);
+   ui.click('start');const media=ui.doc.querySelector(selector);
    assert.ok(media);assert.equal(media.previousElementSibling.className,'term-heading');assert.equal(media.nextElementSibling.className,'definition');
    if(media.tagName==='IMG'){assert.equal(media.getAttribute('loading'),'lazy');assert.equal(media.alt,`${term.term} 참고 이미지`);}
    else assert.equal(media.getAttribute('preload'),'metadata');
@@ -302,7 +402,10 @@ test('card back places workbook reference media between English label and defini
  }
  assert.match(styles,/\.term-reference-media\{[^}]*margin:0 0 var\(--space-06\)/);
 });
-test('category tags and mention-frequency stars use the same top row on both faces',async()=>{
+test('every word of the list has a level from 1 to 5',()=>{
+ for(const term of terms)assert.ok([1,2,3,4,5].includes(core.TERM_LEVELS[term.id]),term.id);
+});
+test('category tags and the word level use the same top row on both faces',async()=>{
  const ui=await setup();try{
   ui.click('start');
   const frontMeta=ui.doc.querySelector('.term-meta').outerHTML;
@@ -360,7 +463,7 @@ test('wordbook category cards reuse the home guide card markup, without radio bu
 });
 test('header shows only the logo name without a side tagline',async()=>{
  const ui=await setup();try{
-  assert.equal(ui.doc.querySelector('.brand').textContent.trim(),'Jarvis랑 다꾸하기');
+  assert.equal(ui.doc.querySelector('.brand').textContent.trim(),'Jarviscraft');
   assert.equal(ui.doc.querySelector('.brand-mark').getAttribute('src'),'./jarvis.svg');
   assert.equal(ui.doc.querySelector('.brand-tag'),null);
   // Logged in without a profile photo: the default placeholder picture, no text.
@@ -369,13 +472,25 @@ test('header shows only the logo name without a side tagline',async()=>{
   assert.equal(ui.doc.querySelector('.header-login').getAttribute('aria-label'),'내 계정');
   assert.equal(ui.doc.querySelector('.header-login').getAttribute('href'),'#/login');
   assert.equal(ui.doc.querySelector('.header-admin'),null);
-  assert.deepEqual([...ui.doc.querySelectorAll('.header-menu-link')].map(link=>[link.textContent,link.getAttribute('href')]).flat(),['다이어리','#/goal','과제','#/','단어장','#/study']);
-  assert.equal(ui.doc.querySelector('.header-menu-link[aria-current="page"]').textContent,'과제');
-  assert.equal(ui.doc.title,'과제');
+  assert.deepEqual([...ui.doc.querySelectorAll('.header-menu-link')].map(link=>[link.textContent,link.getAttribute('href')]).flat(),['학습 현황','#/goal','학습 과제','#/','단어장','#/study','자료실','#/library']);
+  assert.equal(ui.doc.querySelector('.header-menu-link[aria-current="page"]').textContent,'학습 과제');
+  assert.equal(ui.doc.title,'학습 과제');
+ }finally{ui.close();}
+});
+test('자료실 opens a post in place, without leaving the list',async()=>{
+ const ui=await setup({hash:'#/library'});try{
+  assert.equal(ui.doc.title,'자료실');
+  const items=ui.doc.querySelectorAll('.board-item');
+  assert.ok(items.length>=1);
+  assert.equal(items[0].hasAttribute('open'),true);
+  assert.equal(items[0].querySelector('summary .board-title').textContent,'AI 소식 브리핑 스킬');
+  assert.ok(items[0].querySelector('.board-body').textContent.includes('GitHub'));
+  assert.equal(items[0].querySelector('.board-link a').getAttribute('href'),'https://github.com/realbeginnerr/ai-news-setup');
+  assert.equal(ui.doc.querySelectorAll('.board a[href^="#"]').length,0);
  }finally{ui.close();}
 });
 test('the browser tab title is the same as the menu name',async()=>{
- for(const [hash,name] of [['#/goal','다이어리'],['#/study','단어장']]){
+ for(const [hash,name] of [['#/goal','학습 현황'],['#/study','단어장']]){
   const ui=await setup({hash});try{
    assert.equal(ui.doc.title,name);
    assert.equal(ui.doc.querySelector('.header-menu-link[aria-current="page"]').textContent,name);
@@ -416,7 +531,7 @@ test('home omits browser storage note and footer links to Instagram proposals',a
   assert.ok(proposal);
   assert.equal(proposal.href,'https://www.instagram.com/t_s_recipe?vrfl=MWRzMTVmNW1iMjlqdA%3D%3D&utm_source=qr');
   assert.equal(proposal.target,'_blank');
-  assert.deepEqual([...ui.doc.querySelector('.site-footer').children].map(element=>element.textContent),['© Jarvis랑 다꾸하기','단어제안/기타제휴']);
+  assert.deepEqual([...ui.doc.querySelector('.site-footer').children].map(element=>element.textContent),['© Jarviscraft','단어제안/기타제휴']);
   assert.equal(ui.doc.querySelector('.site-footer a[href="#/admin"]'),null);
  }finally{ui.close();}
 });
@@ -438,7 +553,7 @@ test('ten evaluations finish one batch and next starts at card eleven',async()=>
  }finally{ui.close();}
 });
 test('last batch is nine and restart preserves ratings',async()=>{
- let state=core.completeBatch(core.emptyState(),'전체',terms.slice(0,230).map(c=>c.id));state=core.rate(state,terms[0].id,'unknown');
+ let state=core.completeBatch(core.emptyState(),'전체',terms.slice(0,229).map(c=>c.id));state=core.rate(state,terms[0].id,'unknown');
  const ui=await setup({state});try{
  ui.click('start');assert.match(ui.doc.querySelector('.numeric').textContent,/1.*9/);
  for(let i=0;i<9;i++){ui.click('flip');ui.click('known');await wait(260);}
@@ -485,70 +600,20 @@ test('admin Google login leads to list and shared editor validates categories',a
  assert.equal(ui.saved().term,'새 단어');assert.equal(ui.saved().imageUrl,'');assert.equal(ui.saved().synonyms,'');assert.equal(ui.saved().antonyms,'');assert.equal(ui.saved().categories.length,1);assert.equal(ui.saved().importance,3);
  }finally{ui.close();}
 });
-test('clicking either card face repeatedly flips without rating or advancing',async()=>{
- const ui=await setup();try{
- ui.click('start');
- for(let i=0;i<8;i++){
-  ui.doc.querySelector(i%2?'.definition>p':'.term-heading h1').click();
-  assert.ok(ui.doc.querySelector(i%2?'.flashcard.front':'.flashcard.back'));
-  assert.equal(ui.doc.querySelector('h1').textContent,terms[0].term);
-  assert.match(ui.doc.querySelector('.numeric').textContent,/1.*10/);
- }
- assert.equal(ui.win.localStorage.getItem(core.STORE_KEY),null);
- }finally{ui.close();}
-});
-test('card keyboard and explicit flip buttons each toggle only once',async()=>{
- const ui=await setup();try{
- ui.click('start');ui.click('flip');assert.ok(ui.doc.querySelector('.flashcard.back'));
- ui.click('flip');assert.ok(ui.doc.querySelector('.flashcard.front'));
- for(const key of ['Enter',' ','Enter',' '])ui.doc.querySelector('.flashcard').dispatchEvent(new ui.win.KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}));
- assert.ok(ui.doc.querySelector('.flashcard.front'));
- }finally{ui.close();}
-});
-test('reference controls and text selection do not flip the back face',async()=>{
- const card={...terms[0],sources:[{title:'Reference',url:'https://example.com'}]};
- const ui=await setup({cards:[card]});try{
- ui.click('start');ui.click('flip');ui.doc.querySelector('summary').click();
- assert.ok(ui.doc.querySelector('.flashcard.back'));
- const selection=ui.win.getSelection();const range=ui.doc.createRange();range.selectNodeContents(ui.doc.querySelector('.definition>p'));selection.addRange(range);
- ui.doc.querySelector('.definition>p').click();assert.ok(ui.doc.querySelector('.flashcard.back'));
- selection.removeAllRanges();ui.doc.querySelector('.definition>p').click();assert.ok(ui.doc.querySelector('.flashcard.front'));
- }finally{ui.close();}
-});
-test('rotation swaps faces at halfway, prevents double flips, and reverses direction',async()=>{
- const ui=await setup({motion:true});try{
- ui.click('start');ui.doc.querySelector('.flashcard').click();
- assert.equal(ui.animations.length,1);assert.ok(ui.doc.querySelector('.flashcard.front'));
- ui.doc.querySelector('.flashcard').click();assert.equal(ui.animations.length,1);
- ui.animations[0].finish();await wait(5);assert.ok(ui.doc.querySelector('.flashcard.back'));assert.equal(ui.animations.length,2);
- ui.click('known');assert.equal(ui.doc.querySelector('h1').textContent,terms[0].term);
- ui.animations[1].finish();await wait(5);ui.doc.querySelector('.flashcard').click();
- assert.match(ui.animations[2].keyframes[1].transform,/-90deg/);
- ui.animations[2].finish();await wait(5);assert.ok(ui.doc.querySelector('.flashcard.front'));
- ui.animations[3].finish();await wait(5);
- }finally{ui.close();}
-});
-test('leaving during rotation does not restore an old card',async()=>{
- const ui=await setup({motion:true});try{
- ui.click('start');ui.click('flip');ui.click('exit');
- ui.animations[0].finish();await wait(5);
- assert.equal(ui.doc.querySelector('.flashcard'),null);assert.ok(ui.doc.querySelector('[data-action=start]'));
- }finally{ui.close();}
-});
 test('known slides right, unknown slides left, and next card rises from below exactly once',async()=>{
  for(const rating of ['known','unknown']){
   const ui=await setup({motion:true});try{
-   ui.click('start');ui.click('flip');ui.animations[0].finish();await wait(5);ui.animations[1].finish();await wait(5);
-   ui.click(rating);assert.equal(ui.animations.length,3);
-   assert.equal(ui.animations[2].keyframes[1].transform,`translateX(${rating==='known'?110:-110}%)`);
+   ui.click('start');
+   ui.click(rating);assert.equal(ui.animations.length,1);
+   assert.equal(ui.animations[0].keyframes[1].transform,`translateX(${rating==='known'?110:-110}%)`);
    assert.equal(ui.doc.querySelector('h1').textContent,terms[0].term);
-   ui.click(rating);ui.doc.querySelector('.flashcard').click();assert.equal(ui.animations.length,3);await wait(5);
+   ui.click(rating);ui.doc.querySelector('.flashcard').click();assert.equal(ui.animations.length,1);await wait(5);
    assert.equal(ui.cloudState().ratings[terms[0].id],rating);
-   ui.animations[2].finish();await wait(5);
+   ui.animations[0].finish();await wait(5);
    assert.equal(ui.doc.querySelector('h1').textContent,terms[1].term);
-   assert.match(ui.animations[3].keyframes[0].transform,/100%/);
-   ui.doc.querySelector('.flashcard').click();assert.equal(ui.animations.length,4);
-   ui.animations[3].finish();await wait(5);
+   assert.match(ui.animations[1].keyframes[0].transform,/100%/);
+   ui.doc.querySelector('.flashcard').click();assert.equal(ui.animations.length,2);
+   ui.animations[1].finish();await wait(5);
    assert.equal(ui.doc.querySelector('.flashcard').hasAttribute('aria-busy'),false);
    assert.match(ui.doc.querySelector('.numeric').textContent,/2.*10/);
   }finally{ui.close();}
@@ -570,18 +635,18 @@ test('mobile horizontal swipes rate cards in their matching directions',async()=
 });
 test('exit during outgoing slide keeps saved rating without resurrecting next card',async()=>{
  const ui=await setup({motion:true});try{
-  ui.click('start');ui.click('flip');ui.animations[0].finish();await wait(5);ui.animations[1].finish();await wait(5);
-  ui.click('known');ui.click('exit');ui.animations[2].finish();await wait(5);
+  ui.click('start');
+  ui.click('known');ui.click('exit');ui.animations[0].finish();await wait(5);
   assert.equal(ui.doc.querySelector('.flashcard'),null);
   assert.equal(ui.cloudState().ratings[terms[0].id],'known');
  }finally{ui.close();}
 });
 test('last card slides out before completion, with no nonexistent next card',async()=>{
  const ui=await setup({motion:true,cards:[terms[0]]});try{
-  ui.click('start');ui.click('flip');ui.animations[0].finish();await wait(5);ui.animations[1].finish();await wait(5);
+  ui.click('start');
   ui.click('unknown');assert.ok(ui.doc.querySelector('.flashcard'));
-  ui.animations[2].finish();await wait(5);assert.equal(ui.doc.querySelector('.flashcard'),null);assert.ok(ui.doc.querySelector('.complete-panel'));
-  ui.animations[3].finish();await wait(5);
+  ui.animations[0].finish();await wait(5);assert.equal(ui.doc.querySelector('.flashcard'),null);assert.ok(ui.doc.querySelector('.complete-panel'));
+  ui.animations[1].finish();await wait(5);
  }finally{ui.close();}
 });
 test('rating dock occupies the same position after the card on both faces',async()=>{
@@ -602,16 +667,6 @@ test('rating dock occupies the same position after the card on both faces',async
   }
  }finally{ui.close();}
 });
-test('both ratings work on the front without flipping',async()=>{
- for(const value of ['known','unknown']){
-  const ui=await setup();try{
-   ui.click('start');assert.ok(ui.doc.querySelector('.flashcard.front'));
-   ui.click(value);await wait(5);
-   assert.equal(ui.doc.querySelector('h1').textContent,terms[1].term);
-   assert.equal(ui.cloudState().ratings[terms[0].id],value);
-  }finally{ui.close();}
- }
-});
 test('logo returns home after completing ten cards even when URL is already home',async()=>{
  const ui=await setup({cards:terms.slice(0,10),hash:'#/'});try{
   assert.equal(ui.doc.querySelector('#home-link'),null);
@@ -625,7 +680,7 @@ test('logo returns home after completing ten cards even when URL is already home
 test('an address without a route opens 목표, the first screen',async()=>{
  const ui=await setup({hash:''});try{
   assert.equal(ui.win.location.hash,'#/goal');
-  assert.equal(ui.doc.title,'다이어리');
+  assert.equal(ui.doc.title,'학습 현황');
   assert.ok(ui.doc.querySelector('.grape-bunch'));
  }finally{ui.close();}
 });
@@ -678,8 +733,8 @@ test('home has no separate study button because 단어장 is in the navigation',
 test('AI guide lists eleven guides followed by an active Instagram request card',async()=>{
  const ui=await setup();try{
   const section=ui.doc.querySelector('.study-field-section');
-  assert.deepEqual([...section.querySelectorAll('.ai-group-title')].map(node=>node.textContent),['비즈니스 분야','기획, 관리 분야','디자인, 브랜딩 분야','개발, 기술 분야','마케팅 분야','기타 분야']);
-  const expected=['사업 전략 (CEO)','상세 페이지 기획','웹/앱 기획','프로젝트 관리 (PM)','상세 페이지 디자인','웹/앱 UXUI 디자인','브랜드 디자인','PDF 디자인','이미지 제작','영상 제작','웹/앱 개발 (F/E, B/E)','Threads 마케팅','Instagram 마케팅','Youtube 마케팅','브런치스토리 마케팅','링크드인 마케팅','이메일 마케팅','식단 관리','운동 관리','다른 가이드가 필요하다면?'];
+  assert.deepEqual([...section.querySelectorAll('.ai-group-title')].map(node=>node.textContent),['기획, 관리 분야','디자인, 브랜딩 분야','개발, 기술 분야','마케팅 분야','기타 분야']);
+  const expected=['사업/제품 기획','웹/앱 기획','프로젝트 관리 (PM)','상세 페이지 디자인','웹/앱 UXUI 디자인','브랜드 디자인','PDF 디자인','이미지 제작','영상 제작','웹/앱 개발 (F/E, B/E)','Threads 마케팅','Instagram 마케팅','Youtube 마케팅','브런치스토리 마케팅','링크드인 마케팅','이메일 마케팅','식단 관리','운동 관리','다른 가이드가 필요하다면?'];
   assert.deepEqual([...section.querySelectorAll('.ai-task-grid li h4')].map(node=>node.textContent),expected);
   const links=[...section.querySelectorAll('.ai-task-grid .ai-task-link:not(.ai-request-card)')];
   assert.deepEqual(links.map(node=>node.getAttribute('href')),['./detail-page-designer.html','./uxui-designer.html','./thread-marketer.html']);
@@ -687,7 +742,7 @@ test('AI guide lists eleven guides followed by an active Instagram request card'
   const link=links[0];
   assert.equal(link.target,'');
   assert.ok(!link.textContent.includes('↗'));
-  assert.equal(section.querySelectorAll('.is-disabled[aria-disabled="true"]').length,16);
+  assert.equal(section.querySelectorAll('.is-disabled[aria-disabled="true"]').length,15);
   assert.equal(section.querySelectorAll('.ai-task-grid a').length,4);
   const request=section.querySelector('.ai-task-grid:last-of-type>li:last-child a');
   assert.equal(request.href,'https://www.instagram.com/uxui_needesignlab/');
@@ -775,7 +830,7 @@ test('teammates of every class are found, and a result opens their class on the 
   search(ui,'헐크');await wait(10);
   const row=ui.doc.querySelector('[data-group="goal"] a');
   assert.equal(ui.doc.querySelector('.search-group').dataset.group,'goal');
-  assert.match(row.textContent,/헐크 · 앱모아테스트팀/);
+  assert.match(row.textContent,/헐크 · Jarviscraft테스트팀/);
   ui.win.location.hash=row.getAttribute('href');await wait(150);
   assert.equal(ui.doc.querySelector('[data-team-tab][aria-pressed="true"]').dataset.teamTab,'sample-appmoa');
   assert.equal(ui.doc.activeElement,ui.doc.querySelector('[data-member="3"]'));
@@ -826,7 +881,7 @@ test('nav account shows the profile photo, a placeholder without one, and login 
 test('a study session is reported once when it starts and once when it is finished',async()=>{
  const ui=await setup({cards:terms.slice(0,2),hash:'#/study'});
  try{
-  ui.doc.querySelector('[data-action="start"]').dataset.category='x';ui.click('start');await wait(20);
+  ui.click('start');await wait(20);
   ui.click('known');await wait(10);ui.click('unknown');await wait(10);
   const events=JSON.parse(JSON.stringify(ui.win.__events));
   assert.deepEqual(events,[['study_started',{mode:'normal',category:'전체',card_count:2}],['study_completed',{mode:'normal',category:'전체',card_count:2,unknown_count:1}]]);

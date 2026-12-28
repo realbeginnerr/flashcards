@@ -3,22 +3,24 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {emptyState,parseState,loadState,saveState,STORE_KEY,eligible,nextBatch,completeBatch,rate,resetScope,unknownCards,normalizeCatalog,bilingual,escapeHtml} from '../src/core.js';
 const terms=normalizeCatalog(JSON.parse(await readFile(new URL('../public/terms.json',import.meta.url),'utf8')));
-test('239 valid cards, stable unique IDs, no deleted IA card',()=>{
- assert.equal(terms.length,239);assert.equal(new Set(terms.map(t=>t.id)).size,239);assert.ok(!terms.some(t=>t.id==='glossary-r151'));
+test('238 valid cards, stable unique IDs, no deleted IA or Bin card',()=>{
+ assert.equal(terms.length,238);assert.equal(new Set(terms.map(t=>t.id)).size,238);assert.ok(!terms.some(t=>t.id==='glossary-r151'||t.id==='glossary-r194'));
  assert.equal(terms.filter(t=>t.id.startsWith('glossary-r011')).length,2);
  assert.ok(terms.every(t=>Number.isInteger(t.importance)&&t.importance>=1&&t.importance<=5));
  assert.equal(terms.filter(t=>t.imageUrl).length,21);assert.ok(terms.every(t=>!t.imageUrl||/^https?:\/\//.test(t.imageUrl)));
  assert.ok(terms.every(t=>typeof t.synonyms==='string'&&typeof t.antonyms==='string'));
 });
 test('review workbook meaning structure and mention frequency are preserved',()=>{
- assert.equal(terms.filter(term=>term.explanation&&term.example).length,221);
- assert.equal(terms.filter(term=>term.explanation&&!term.example).length,5);
- assert.deepEqual(Object.fromEntries([1,2,3,4,5].map(score=>[score,terms.filter(term=>term.importance===score).length])),{1:21,2:30,3:69,4:77,5:42});
+ assert.equal(terms.filter(term=>term.explanation).length,225);
+ assert.ok(terms.every(term=>term.example===''&&!/(업무 관련|상황) 예시\)/.test(term.explanation)));
+ const [old]=normalizeCatalog([{...terms[0],explanation:'(업무 관련 예시) 가',example:'(상황 예시) 나'}]);
+ assert.equal(old.explanation,'가\n\n나');assert.equal(old.example,'');
+ assert.deepEqual(Object.fromEntries([1,2,3,4,5].map(score=>[score,terms.filter(term=>term.importance===score).length])),{1:20,2:30,3:69,4:77,5:42});
 });
-test('all terms proceed in 10-card batches, ending with 9 and no duplicates',()=>{
+test('all terms proceed in 10-card batches, ending with 8 and no duplicates',()=>{
  let state=emptyState();const seen=[];let batch;
- while((batch=nextBatch(terms,state)).length){assert.ok(batch.length<=10);seen.push(...batch.map(t=>t.id));state=completeBatch(state,'전체',batch.map(t=>t.id));if(seen.length===239)assert.equal(batch.length,9);}
- assert.equal(seen.length,239);assert.equal(new Set(seen).size,239);assert.equal(nextBatch(terms,state).length,0);
+ while((batch=nextBatch(terms,state)).length){assert.ok(batch.length<=10);seen.push(...batch.map(t=>t.id));state=completeBatch(state,'전체',batch.map(t=>t.id));if(seen.length===238)assert.equal(batch.length,8);}
+ assert.equal(seen.length,238);assert.equal(new Set(seen).size,238);assert.equal(nextBatch(terms,state).length,0);
 });
 test('new study cards prioritize mention frequency and randomize ties',()=>{
  const cards=[

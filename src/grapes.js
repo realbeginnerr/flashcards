@@ -1,7 +1,7 @@
 // Diary stickers: a goal the user names = one diary card that shows today's page of the diary. On it the visitor sticks
 // stickers on, and writes a few words. The number of stickers is the card's score.
 // Until member accounts exist the record lives only in this browser (localStorage).
-import {DISBAND_DAYS,disbandDay,dueFor,isDisbanded,loadLeave,membersMarkup,ownerMarkup,pendingMessage,saveLeave,sortMarkup,switcher,teamsFor} from './team.js';
+import {DISBAND_DAYS,disbandDay,dueFor,isDisbanded,loadLeave,membersMarkup,ownerMarkup,pendingMessage,saveLeave,sortMarkup,switcher,teamsFor,SORTS} from './team.js';
 import {WEEK,addDays,calendarMarkup,dateKey,dueButton,longDate,shiftMonth} from './deadline.js';
 import {track} from './analytics.js';
 export const DIARY_KEY='jarvis-diary';
@@ -34,8 +34,7 @@ const nameHidden=name=>isReadyName(name)?'':' data-amp-mask';
 
 const DAY=/^\d{4}-\d{2}-\d{2}$/;
 const tidy=list=>[...new Set(Array.isArray(list)?list.filter(day=>typeof day==='string'&&DAY.test(day)):[])].sort();
-// What was put on a day's page: {text,stickers:[{s,x,y}]}. A sticker is one of STICKERS at x,y (percent of the page).
-export const TEXT_MAX=60;
+// What was put on a day's page: {stickers:[{s,x,y}]}. A sticker is one of STICKERS at x,y (percent of the page).
 export const MAX_STICKERS=30;
 export const STICKERS=[{s:'⭐',name:'별'},{s:'❤️',name:'하트'},{s:'👍',name:'좋아요'},{s:'🔥',name:'불꽃'},{s:'🎉',name:'축하'},{s:'💪',name:'힘'},{s:'✅',name:'완료'},{s:'🌈',name:'무지개'},{s:'📌',name:'핀'},{s:'☕',name:'커피'},{s:'💡',name:'전구'},{s:'🚀',name:'로켓'}];
 const stickerName=s=>STICKERS.find(item=>item.s===s)?.name||'';
@@ -45,11 +44,8 @@ export const tidyEntries=raw=>{
  const out={};
  if(raw&&typeof raw==='object')for(const [day,page] of Object.entries(raw)){
   if(!DAY.test(day)||!page||typeof page!=='object')continue;
-  const text=typeof page.text==='string'?page.text.slice(0,TEXT_MAX):'';
   const stickers=(Array.isArray(page.stickers)?page.stickers:[]).filter(item=>item&&stickerName(item.s)&&Number.isFinite(Number(item.x))&&Number.isFinite(Number(item.y))).slice(0,MAX_STICKERS).map(item=>({s:item.s,x:clamp(item.x),y:clamp(item.y)}));
-  // Where the words stand on the page (percent). Without a spot they stay at the bottom left.
-  const at=page.textPos&&Number.isFinite(Number(page.textPos.x))&&Number.isFinite(Number(page.textPos.y))?{x:clamp(page.textPos.x),y:clamp(page.textPos.y)}:null;
-  if(text||stickers.length)out[day]={...(text?{text}:{}),...(text&&at?{textPos:at}:{}),...(stickers.length?{stickers}:{})};
+  if(stickers.length)out[day]={stickers};
  }
  return out;
 };
@@ -64,6 +60,9 @@ export const tidyApp=raw=>{
  const name=typeof raw.name==='string'?raw.name.trim().slice(0,40):'',link=normalizeLink(raw.link)||'';
  return name||link?{...(name?{name}:{}),...(link?{link}:{})}:null;
 };
+// The sticker concept is on hold (2026-12-28): no sticker card and no stickers on any card. The records stay stored;
+// true brings everything back.
+export const STICKERS_ON=false;
 // The stickers a card has earned: one for each day with a sticker, or as many as stand on that day's page.
 export const stickerCount=goal=>goal.days.length;
 
@@ -90,7 +89,7 @@ export function setApp(data,id,raw){
   return app?{...rest,app}:rest;
  })};
 }
-// The words or the stickers of one day's page. A day has a sticker for as long as its page has one.
+// The stickers of one day's page. A day has a sticker for as long as its page has one.
 export function setEntry(data,id,day,patch){
  return {...data,goals:data.goals.map(goal=>{
   if(goal.id!==id)return goal;
@@ -131,29 +130,34 @@ const markMarkup=(goal,team,leave)=>{
  return {mark:`<div class="grape-mark">${ownerMarkup({name:'내 다이어리',avatar:'나',leader:team.mineLeader})}${leaving?'<span class="grape-badge" role="status">탈퇴 승인 대기</span>':''}${cardMenu(goal,team,leaving,Boolean(disbandDay(team,leave)))}</div>`};
 };
 
-// Today's page of a diary card: a space to stick stickers on, with the date at the top left and, once written, the
-// few words at the bottom. On my card stickers are dropped on it from the sticker card and moved about; a sticker or
-// the words are taken off by dragging them back onto the sticker card. On the others it is only to look at.
-const posStyle=item=>`left:${item.x}%;top:${item.y}%`;
-function pageMarkup(goal,{today,editable,writing=false}){
- const now=dateKey(today),[,m,d]=now.split('-').map(Number),weekday=WEEK[today.getDay()];
- const entry=goal.entries?.[now]||{},stickers=entry.stickers||[];
- const date=`<span class="diary-date"><span class="sr-only">${m}월 </span>${d}<span class="sr-only">일 ${weekday}요일, 오늘</span></span>`;
- const hint=editable&&!stickers.length?'<p class="diary-hint">스티커를 드래그앤드롭해서 붙여 보세요.</p>':'';
- const placed=stickers.map((item,i)=>{
-  const name=stickerName(item.s);
-  return editable
-   ?`<span class="placed" style="${posStyle(item)}"><button type="button" class="placed-sticker" data-sticker="${item.s}" data-index="${i}" aria-label="${name} 스티커, 옮기려면 끌고 떼려면 Delete 키">${item.s}</button></span>`
-   :`<span class="placed" style="${posStyle(item)}"><span class="placed-sticker" role="img" aria-label="${name} 스티커">${item.s}</span></span>`;
- }).join('');
- // The words can be written once. Then they can only be taken off (dragged onto the sticker card, or Delete).
- const caption=editable&&writing
-  ?`<input type="text" class="diary-caption-input amp-mask" data-amp-mask data-diary-note="${goal.id}" maxlength="${TEXT_MAX}" placeholder="문구는 한 번만 쓸 수 있어요 (Enter)" aria-label="스티커 영역에 넣을 문구, 한 번만 쓸 수 있어요">`
-  :entry.text?`<p class="diary-caption amp-mask${entry.textPos?' is-placed':''}" data-amp-mask${entry.textPos?` style="${posStyle(entry.textPos)}"`:''}${editable?' tabindex="0" aria-label="문구, 옮기려면 끌고 지우려면 스티커 카드로 끌거나 Delete 키"':''}>${escape(entry.text)}</p>`:'';
- return `<div class="diary-page"><div class="diary-frame"${editable?` data-drop="${goal.id}"`:''}>${date}${hint}${placed}${caption}</div></div>`;
+// Today's page of a diary card: the month. On my card stickers are dropped on it from the sticker card and moved
+// about; one is taken off by dragging it back onto the sticker card. On the others it is only to look at.
+const arrow=path=>`<svg viewBox="0 0 32 32" aria-hidden="true"><path d="${path}"/></svg>`;
+// The month calendar of a card. A day with a sticker shows the one stuck last; a day counted without one is a filled
+// circle. On my card a day up to today is a place to drop a sticker, and its sticker can be dragged or taken off.
+function monthMarkup(goal,{month,today,editable,stickers}){
+ const [y,m]=month.split('-').map(Number),first=new Date(y,m-1,1).getDay(),length=new Date(y,m,0).getDate(),now=dateKey(today),done=new Set(stickers?goal.days:[]);
+ const days=Array.from({length},(_,i)=>{
+  const day=`${month}-${String(i+1).padStart(2,'0')}`,future=day>now,sticker=stickers?goal.entries?.[day]?.stickers?.at(-1)?.s:undefined,on=done.has(day);
+  const cls=`stamp${sticker?' has-sticker':on?' is-done':''}${day===now?' is-today':''}${future?' is-future':''}`;
+  const state=sticker?`${stickerName(sticker)} 스티커`:on?'스티커 받음':future?'아직 안 온 날':stickers?'스티커 없음':'';
+  const label=`${longDate(day)}${day===now?', 오늘':''}${state?`, ${state}`:''}`;
+  const drop=stickers&&editable&&!future?` data-drop-day="${day}"`:'';
+  return editable&&sticker&&!future
+   ?`<button type="button" class="${cls}"${drop} data-sticker="${sticker}" aria-label="${label}, 옮기려면 끌고 떼려면 Delete">${sticker}</button>`
+   :`<span class="${cls}"${drop} role="img" aria-label="${label}">${sticker||i+1}</span>`;
+ });
+ const step=(by,label,path)=>`<button type="button" data-goal-action="cal-month" data-step="${by}" aria-label="${label}">${arrow(path)}</button>`;
+ return `<div class="calendar-head">${step(-1,'이전 달','M10 16 20 6l1.4 1.4-8.6 8.6 8.6 8.6L20 26z')}<strong role="status">${y}년 ${m}월</strong>${step(1,'다음 달','M22 16 12 26l-1.4-1.4 8.6-8.6-8.6-8.6L12 6z')}</div><div class="calendar-grid">${WEEK.map(day=>`<span class="calendar-week" aria-hidden="true">${day}</span>`).join('')}${'<span></span>'.repeat(first)}${days.join('')}</div>`;
+}
+// The diary of a card: the month, and on my card, while the stickers are on, how to put the first one.
+function pageMarkup(goal,{month,today,editable,stickers}){
+ const entry=goal.entries?.[dateKey(today)]||{};
+ const hint=stickers&&editable&&!entry.stickers?.length?'<div class="diary-note"><p class="diary-hint">스티커를 드래그앤드롭해서 붙여 보세요.</p></div>':'';
+ return `<div class="diary-page"><div class="diary"${editable?` data-drop="${goal.id}"`:''}>${monthMarkup(goal,{month,today,editable,stickers})}${hint}</div></div>`;
 }
 // One card for everyone: mine and the teammates' have the same parts in the same order.
-// editable: my card, where stickers are put on and the words are written. Otherwise it is for looking only.
+// editable: my card, where stickers are put on. Otherwise it is for looking only.
 // The title line: the goal. A goal that starts with Android or iOS shows that logo instead of the word.
 const androidLogo='<span class="goal-icon" role="img" aria-label="Android"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18c0 .55.45 1 1 1h1v3.5a1.5 1.5 0 0 0 3 0V19h2v3.5a1.5 1.5 0 0 0 3 0V19h1c.55 0 1-.45 1-1V8H6v10zM3.5 8A1.5 1.5 0 0 0 2 9.5v7a1.5 1.5 0 0 0 3 0v-7A1.5 1.5 0 0 0 3.5 8zm17 0A1.5 1.5 0 0 0 19 9.5v7a1.5 1.5 0 0 0 3 0v-7A1.5 1.5 0 0 0 20.5 8zm-4.97-5.84 1.3-1.3a.5.5 0 0 0-.7-.7l-1.48 1.48A5.9 5.9 0 0 0 12 1c-.96 0-1.86.23-2.66.63L7.85.15a.5.5 0 0 0-.7.7l1.31 1.31A5.98 5.98 0 0 0 6 7h12a5.98 5.98 0 0 0-2.47-4.84zM10 5H9V4h1v1zm5 0h-1V4h1v1z"/></svg></span>';
 const iosLogo=`<span class="goal-icon is-ios" role="img" aria-label="iOS"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701z"/></svg></span>`;
@@ -173,17 +177,16 @@ const appMarkup=(goal,editable)=>{
  // Before anything is written the whole row is faint, to tell it from a written one.
  return `<div class="card-app${app?'':' is-empty'}">${shown}${edit}</div>`;
 };
-function cardMarkup(goal,{mark,cls,editable=false,today,attr,writing}){
+function cardMarkup(goal,{mark,cls,editable=false,month,today,attr,stickers}){
  const count=stickerCount(goal);
- return `<li class="card grape-bunch ${cls}"${attr}>${mark}<div class="grape-bunch-head"><h3 class="grape-title${nameMask(goal.name)}"${nameHidden(goal.name)}>${titleMarkup(goal.name)}</h3></div>${pageMarkup(goal,{today,editable,writing})}<div class="grape-summary"><p class="grape-count" aria-label="스티커 ${count}종 획득">스티커 <strong>${count}</strong>종 획득</p>${appMarkup(goal,editable)}</div></li>`;
+ const earned=stickers?`<p class="grape-count" aria-label="스티커 ${count}종 획득">스티커 <strong>${count}</strong>종 획득</p>`:'',foot=earned+appMarkup(goal,editable);
+ return `<li class="card grape-bunch ${cls}"${attr}>${mark}<div class="grape-bunch-head"><h3 class="grape-title${nameMask(goal.name)}"${nameHidden(goal.name)}>${titleMarkup(goal.name)}</h3></div>${pageMarkup(goal,{month,today,editable,stickers})}${foot?`<div class="grape-summary">${foot}</div>`:''}</li>`;
 }
-// The sticker card, right after my card: the stickers to stick (a press sticks one, dragging puts it where it is dropped),
-// the 'T' button that opens a line for a few words (once), and the place to drag things back to take them off my card.
-function trayMarkup(goal,{today,writing=false}){
+// The sticker card, right after my card: the stickers to stick (a press sticks one, dragging puts it where it is
+// dropped), and the place to drag things back to take them off my card.
+function trayMarkup(){
  const items=STICKERS.map(({s,name})=>`<li><button type="button" class="tray-sticker" data-sticker="${s}" aria-label="${name} 스티커 붙이기">${s}</button></li>`).join('');
- const written=Boolean(goal.entries?.[dateKey(today)]?.text);
- const toggle=`<button type="button" class="diary-text-toggle" data-goal-action="text-toggle" data-goal="${goal.id}" aria-pressed="${writing}"${written?' disabled':''} aria-label="${written?'문구는 한 번만 쓸 수 있어요. 지우려면 문구를 이 카드로 끌어 오세요':'문구 쓰기, 한 번만 쓸 수 있어요'}"><span aria-hidden="true">T</span></button>`;
- return `<li class="card grape-bunch sticker-tray"><div class="grape-mark">${ownerMarkup({name:'스티커 카드',avatar:'스'})}</div><div class="grape-bunch-head"><h3 class="grape-title">붙일 스티커</h3></div><div class="diary-page"><div class="diary-frame"><ul class="tray-grid">${items}</ul></div></div><div class="grape-summary"><p class="tray-help">지울 땐 여기로 끌어 오세요.</p>${toggle}</div></li>`;
+ return `<li class="card grape-bunch sticker-tray"><div class="grape-mark">${ownerMarkup({name:'스티커 카드',avatar:'스'})}</div><div class="grape-bunch-head"><h3 class="grape-title">붙일 스티커</h3></div><div class="diary-page"><div class="diary-frame"><ul class="tray-grid">${items}</ul></div></div><div class="grape-summary"><p class="tray-help">지울 땐 여기로 끌어 오세요.</p></div></li>`;
 }
 
 const OTHER='other';
@@ -193,7 +196,7 @@ const closeButton='<button type="button" class="goal-close" data-goal-action="ca
 // The popup to write the app name and its link.
 function appFormMarkup(goal){
  const app=goal.app||{};
- return `<div class="goal-dialog-head"><h3 id="goal-dialog-title">내 앱</h3>${closeButton}</div><form class="app-form" novalidate><label>앱 이름<input type="text" name="name" maxlength="40" autocomplete="off" class="amp-mask" data-amp-mask placeholder="예: 앱모아" value="${escape(app.name||'')}"></label><label>링크 주소<input type="text" name="link" inputmode="url" maxlength="300" autocomplete="off" class="amp-mask" data-amp-mask placeholder="예: https://example.com" value="${escape(app.link||'')}"></label><p class="field-error" role="alert"></p><div class="grape-actions"><button type="submit" class="btn primary">저장</button><button type="button" class="btn secondary" data-goal-action="cancel">취소</button></div></form>`;
+ return `<div class="goal-dialog-head"><h3 id="goal-dialog-title">내 앱</h3>${closeButton}</div><form class="app-form" novalidate><label>앱 이름<input type="text" name="name" maxlength="40" autocomplete="off" class="amp-mask" data-amp-mask placeholder="예: Jarviscraft" value="${escape(app.name||'')}"></label><label>링크 주소<input type="text" name="link" inputmode="url" maxlength="300" autocomplete="off" class="amp-mask" data-amp-mask placeholder="예: https://example.com" value="${escape(app.link||'')}"></label><p class="field-error" role="alert"></p><div class="grape-actions"><button type="submit" class="btn primary">저장</button><button type="button" class="btn secondary" data-goal-action="cancel">취소</button></div></form>`;
 }
 function changeMarkup(goal){
  const option=(value,label,current)=>`<li><button type="button" class="${nameMask(label).trim()}"${nameHidden(label)} data-goal-option="${value}"${current?' aria-current="true"':''}><span>${escape(label)}</span>${current?check:''}</button></li>`;
@@ -205,7 +208,7 @@ function leaveMarkup(team){
 }
 // The leader’s ‘팀 해체’: it takes effect a week later and cannot be undone after that.
 function disbandMarkup(team,day){
- return `<div class="goal-dialog-head"><h3 id="goal-dialog-title">팀 해체</h3>${closeButton}</div><p class="team-message">‘${escape(team.name)}’을 해체할까요? ${DISBAND_DAYS}일 뒤인 ${longDate(day)}에 해체돼요. 팀원 ${team.members.length}명도 이 반을 더 이상 볼 수 없어요. 그 전에는 취소할 수 있고, 해체한 뒤에는 되돌릴 수 없어요. 각자의 스티커 기록은 남아요.</p><div class="grape-actions"><button type="button" class="btn primary" data-goal-action="confirm-disband">해체하기</button><button type="button" class="btn secondary" data-goal-action="cancel">취소</button></div>`;
+ return `<div class="goal-dialog-head"><h3 id="goal-dialog-title">팀 해체</h3>${closeButton}</div><p class="team-message">‘${escape(team.name)}’을 해체할까요? ${DISBAND_DAYS}일 뒤인 ${longDate(day)}에 해체돼요. 팀원 ${team.members.length}명도 이 반을 더 이상 볼 수 없어요. 그 전에는 취소할 수 있고, 해체한 뒤에는 되돌릴 수 없어요. 각자의 기록은 남아요.</p><div class="grape-actions"><button type="button" class="btn primary" data-goal-action="confirm-disband">해체하기</button><button type="button" class="btn secondary" data-goal-action="cancel">취소</button></div>`;
 }
 // The leader's answer to a teammate's request.
 function reviewMarkup(team,member){
@@ -217,13 +220,14 @@ const withDefault=data=>data.goals.length?data:saveGoal(data,{id:'goal-default',
 
 // Draws the 목표 board inside root and keeps it up to date.
 // open: {team,member} shows that class first and moves to that teammate's card.
-export function mountGoalBoard(root,window,{teams=teamsFor(window.location?.hostname),open,today=new Date()}={}){
+export function mountGoalBoard(root,window,{teams=teamsFor(window.location?.hostname),open,today=new Date(),stickers=STICKERS_ON}={}){
+ const cardOf=(goal,options)=>cardMarkup(goal,{...options,stickers});
  const storage=()=>{try{return window.localStorage;}catch{return null;}};
  // panel: a popup opened from a card, {kind:'change'|'leave'|'review'|'due'|'disband',id}.
  // activeTeam: the class on screen.
  let data=withDefault(loadDiary(storage())),panel=null,activeTeam=open?.team||null;
- // writing: the line for the words of today's page is open.
- let writing=false,sortBy='count-desc';
+ // month: the month every calendar shows (‘YYYY-MM’).
+ let sortBy=stickers?'count-desc':'name-asc',month=dateKey(today).slice(0,7);
  // A card joins a class by itself, the class the visitor was invited into (teams come oldest first):
  // the newest class that has none of their cards yet, otherwise the newest one.
  // Every class then has a card: one that has none gets the default goal, so there is no empty card.
@@ -253,9 +257,9 @@ export function mountGoalBoard(root,window,{teams=teamsFor(window.location?.host
   return list.find(team=>team.id===activeTeam);
  };
  // My card of a closed class, under ‘기타’: there is nothing to manage. A line at the bottom of the card names the class it came from.
- const closedCard=(goal,team)=>cardMarkup(goal,{mark:`<div class="grape-mark">${ownerMarkup({name:'내 다이어리',avatar:'나'})}</div>`,cls:'is-mine',today,attr:` data-bunch="${goal.id}"`}).replace(/<\/li>$/,`<p class="grape-origin">해체된 ‘${escape(team.name)}’에 있던 다이어리예요.</p></li>`);
+ const closedCard=(goal,team)=>cardOf(goal,{mark:`<div class="grape-mark">${ownerMarkup({name:'내 다이어리',avatar:'나'})}</div>`,cls:'is-mine',month,today,attr:` data-bunch="${goal.id}"`}).replace(/<\/li>$/,`<p class="grape-origin">해체된 ‘${escape(team.name)}’에 있던 다이어리예요.</p></li>`);
  // A teammate's card: only the goal name and the days with a sticker are known.
- const memberCard=({mark,item,id})=>cardMarkup({id,name:item.name,days:tidy(item.days),entries:tidyEntries(item.entries),app:tidyApp(item.app)||undefined},{mark,cls:'team-card',today,attr:` data-member="${id.split(':').at(-1)}" tabindex="-1"`});
+ const memberCard=({mark,item,id})=>cardOf({id,name:item.name,days:tidy(item.days),entries:tidyEntries(item.entries),app:tidyApp(item.app)||undefined},{mark,cls:'team-card',month,today,attr:` data-member="${id.split(':').at(-1)}" tabindex="-1"`});
  // The class of the card pressed (‘<class>:mine’ or ‘<class>:<n>’). The leader sets its deadline on their own card.
  const dueCard=key=>{
   const [classId,at]=key.split(':'),team=teams.find(item=>item.id===classId),canSet=at==='mine'&&Boolean(team.mineLeader);
@@ -285,15 +289,15 @@ export function mountGoalBoard(root,window,{teams=teamsFor(window.location?.host
   const team=current(),member=team?.status==='member';
   // One card per class, the class on screen; without a class, one card in all. A class still waiting shows no card of mine.
   const goal=member?teamGoal(data,team.id):data.goals[0];
-  const bunch=cardGoal=>cardMarkup(cardGoal,{today,...markMarkup(cardGoal,joined.find(item=>item.id===cardGoal.team),leave),cls:'is-mine',editable:true,writing,attr:` data-bunch="${cardGoal.id}"`});
+  const bunch=cardGoal=>cardOf(cardGoal,{month,today,...markMarkup(cardGoal,joined.find(item=>item.id===cardGoal.team),leave),cls:'is-mine',editable:true,attr:` data-bunch="${cardGoal.id}"`});
   const bunches=team?.id===OTHER?closed.map(item=>closedCard(teamGoal(data,item.id),item)).join(''):team&&!member&&mineIn.length||!goal?'':bunch(goal);
   // My card and the classmates' cards share one list, mine first: only with my card shown to the class can I see theirs.
   const people=!team?{cards:'',note:''}:member?membersMarkup(team,{mine:goal?.private?'private':'ok',card:memberCard,leave,today,order:sortBy}):{cards:'',note:team.id===OTHER?'':pendingMessage()};
   // The deadline is the class's, so it sits inside the class's tab, right after its name (not on each card).
   const due=team&&joined.includes(team)?dueButton(`${team.id}:mine`,dueFor(leave,team),today,{owner:team.name,canSet:Boolean(team.mineLeader)}):'';
   // The sort order of the teammates sits at the far right end of the tab bar.
-  const classes=tabs().length?`<div class="team-bar">${switcher('반 고르기',tabs().map(item=>item.id===activeTeam?{...item,after:due}:item),activeTeam,'data-team-tab')}${team?.id!==OTHER&&!goal?.private?sortMarkup(sortBy):''}</div>`:'';
-  root.innerHTML=`<div class="panel-heading"><h2 id="menu-page-title"><span aria-hidden="true">📔 </span>우리 팀 <strong>다이어리</strong></h2><p class="muted">과제를 하나라도 하면 다꾸 스티커를 하나 드려요. 팀원의 다이어리도 함께 볼 수 있어요.</p></div>${classes}${notices(team)}<ul class="grape-bunches">${bunches}${bunches&&team?.id!==OTHER?trayMarkup(goal,{today,writing}):''}${people.cards}</ul>${people.note}${panel?`<dialog class="goal-dialog" aria-labelledby="goal-dialog-title">${panelMarkup()}</dialog>`:''}`;
+  const classes=tabs().length?`<div class="team-bar">${switcher('반 고르기',tabs().map(item=>item.id===activeTeam?{...item,after:due}:item),activeTeam,'data-team-tab')}${team?.id!==OTHER&&!goal?.private?sortMarkup(sortBy,stickers?undefined:SORTS.filter(([value])=>value.startsWith('name'))):''}</div>`:'';
+  root.innerHTML=`<div class="panel-heading"><h2 id="menu-page-title"><span aria-hidden="true">📔 </span>우리 팀 <strong>다이어리</strong></h2><p class="muted">${stickers?'과제를 하나라도 하면 다꾸 스티커를 하나 드려요. ':''}팀원의 다이어리도 함께 볼 수 있어요.</p></div>${classes}${notices(team)}<ul class="grape-bunches">${bunches}${stickers&&bunches&&team?.id!==OTHER?trayMarkup():''}${people.cards}</ul>${people.note}${panel?`<dialog class="goal-dialog" aria-labelledby="goal-dialog-title">${panelMarkup()}</dialog>`:''}`;
   const dialog=root.querySelector('.goal-dialog');
   if(dialog){
    dialog.showModal?.();
@@ -342,10 +346,10 @@ export function mountGoalBoard(root,window,{teams=teamsFor(window.location?.host
    const {step}=control.dataset;
    panel.month=shiftMonth(panel.month,Number(step));paint();return focus(`[data-goal-action="month"][data-step="${step}"]`);
   }
-  // The T button on the sticker card opens the line for the words (only while nothing is written).
-  if(action==='text-toggle'){
-   if(todayEntry(id).text)return;
-   writing=!writing;paint();return focus(writing?'.diary-caption-input':'.diary-text-toggle');
+  // The month shown on every card's calendar.
+  if(action==='cal-month'){
+   month=shiftMonth(month,Number(control.dataset.step));paint();
+   return focus(`[data-goal-action="cal-month"][data-step="${control.dataset.step}"]`);
   }
   // Only the leader’s calendar has these two.
   if((action==='pick-day'||action==='clear-due')&&dueCard(panel.id).canSet)return answerDue(action==='pick-day'?control.dataset.day:'');
@@ -362,30 +366,26 @@ export function mountGoalBoard(root,window,{teams=teamsFor(window.location?.host
    answer({...leave,[list]:[...leave[list],panel.id]});
   }
  });
- // Today's page of my card. todayEntry: what is on it. putStickers keeps a new list of stickers and tells analytics.
- const todayEntry=id=>data.goals.find(item=>item.id===id)?.entries?.[dateKey(today)]||{};
- const todayStickers=id=>todayEntry(id).stickers||[];
- const putStickers=(id,list,event)=>{
-  if(!keep(setEntry(data,id,dateKey(today),{stickers:list})))return false;
+ // The days of my card. putStickers keeps a day's new list of stickers and tells analytics.
+ const entryOf=(id,day)=>data.goals.find(item=>item.id===id)?.entries?.[day]||{};
+ const stickersOf=(id,day)=>entryOf(id,day).stickers||[];
+ const putStickers=(id,day,list,event)=>{
+  if(!keep(setEntry(data,id,day,{stickers:list})))return false;
   if(event)track(event,goalProperties(data.goals.find(item=>item.id===id)));
   return true;
  };
  const dropId=()=>root.querySelector('[data-drop]')?.dataset.drop;
- const stick=(id,s,x,y)=>{
-  if(todayStickers(id).length>=MAX_STICKERS)return window.alert(`스티커는 하루에 ${MAX_STICKERS}개까지 붙일 수 있어요.`);
-  putStickers(id,[...todayStickers(id),{s,x,y}],'sticker_added');
+ const stick=(id,day,s)=>{
+  if(stickersOf(id,day).length>=MAX_STICKERS)return window.alert(`스티커는 하루에 ${MAX_STICKERS}개까지 붙일 수 있어요.`);
+  putStickers(id,day,[...stickersOf(id,day),{s,x:50,y:50}],'sticker_added');
  };
- // The words are written once: Enter or leaving the line keeps them (an empty line keeps nothing), Escape drops it.
- // After that the T button is off and the words can only be taken off.
- const commitText=value=>{
-  if(!writing)return;
-  const id=dropId(),text=value.trim();
-  writing=false;
-  if(id&&text)keep(setEntry(data,id,dateKey(today),{text}));
-  paint();
-  focus(text?'.diary-caption':'.diary-text-toggle');
+ // Taking off and moving work on the sticker the day shows, the one stuck last.
+ const takeOff=(id,day)=>putStickers(id,day,stickersOf(id,day).slice(0,-1),'sticker_removed');
+ const move=(id,from,to)=>{
+  const sticker=stickersOf(id,from).at(-1);
+  if(!sticker||from===to||stickersOf(id,to).length>=MAX_STICKERS)return;
+  if(putStickers(id,to,[...stickersOf(id,to),sticker]))putStickers(id,from,stickersOf(id,from).slice(0,-1));
  };
- const removeText=id=>{if(keep(setEntry(data,id,dateKey(today),{text:''}))){paint();focus('.diary-text-toggle');}};
  let drag=null,suppress=false;
  // A press (not a drag) on a sticker of the sticker card sticks it, one after another in different places.
  root.addEventListener('click',ev=>{
@@ -394,32 +394,35 @@ export function mountGoalBoard(root,window,{teams=teamsFor(window.location?.host
   if(!tray)return;
   const id=dropId();
   if(!id)return;
-  const n=todayStickers(id).length;
-  stick(id,tray.dataset.sticker,30+(n*17)%45,30+(n*23)%40);
+  // A press sticks it on today, so the calendar comes back to this month.
+  month=dateKey(today).slice(0,7);
+  stick(id,dateKey(today),tray.dataset.sticker);
   paint();
   focus(`.tray-sticker[data-sticker="${tray.dataset.sticker}"]`);
  });
  // Drag and drop with pointer events, so a mouse and a finger work the same way.
- //  - a sticker of the sticker card dropped on the page is stuck there;
- //  - a sticker already on the page is moved, or taken off when dropped on the sticker card;
- //  - the words are taken off when dropped on the sticker card.
+ //  - a sticker of the sticker card dropped on a day is stuck on it (on the calendar beside the days: on today);
+ //  - a sticker on a day is moved to another day, or taken off when dropped on the sticker card;
  // Dropped anywhere else, nothing changes.
  const over=(selector,ev)=>{
   const rect=root.querySelector(selector)?.getBoundingClientRect();
   return rect&&rect.width>0&&ev.clientX>=rect.left&&ev.clientX<=rect.right&&ev.clientY>=rect.top&&ev.clientY<=rect.bottom?rect:null;
  };
+ // The day under the pointer, or ''.
+ const dayAt=ev=>[...root.querySelectorAll('[data-drop-day]')].find(el=>over(`[data-drop-day="${el.dataset.dropDay}"]`,ev))?.dataset.dropDay||'';
  const onMove=ev=>{
   if(!drag)return;
   if(!drag.moved&&Math.hypot(ev.clientX-drag.x,ev.clientY-drag.y)>6){
    drag.moved=true;
    const ghost=window.document.createElement('div');
-   ghost.className=drag.kind==='text'?'drag-ghost is-text':'drag-ghost';ghost.textContent=drag.s;ghost.setAttribute('aria-hidden','true');
+   ghost.className='drag-ghost';ghost.textContent=drag.s;ghost.setAttribute('aria-hidden','true');
    window.document.body.append(ghost);drag.ghost=ghost;
    if(drag.kind!=='tray')drag.el.classList.add('is-dragging');
   }
   if(!drag.moved)return;
   drag.ghost.style.left=`${ev.clientX}px`;drag.ghost.style.top=`${ev.clientY}px`;
-  root.querySelector('[data-drop]')?.classList.toggle('is-over',Boolean(over('[data-drop]',ev)));
+  const at=dayAt(ev);
+  root.querySelectorAll('[data-drop-day]').forEach(el=>el.classList.toggle('is-over',el.dataset.dropDay===at));
   root.querySelector('.sticker-tray')?.classList.toggle('is-over',drag.kind!=='tray'&&Boolean(over('.sticker-tray',ev)));
  };
  const endDrag=()=>{
@@ -430,47 +433,34 @@ export function mountGoalBoard(root,window,{teams=teamsFor(window.location?.host
  };
  function onUp(ev){
   if(!drag)return;
-  const {moved,s,index,kind}=drag,page=moved?over('[data-drop]',ev):null,tray=moved?over('.sticker-tray',ev):null;
+  const {moved,s,day,kind}=drag,at=moved?dayAt(ev):'',page=moved?over('[data-drop]',ev):null,tray=moved?over('.sticker-tray',ev):null;
   endDrag();
   if(!moved)return;
   suppress=true;window.setTimeout(()=>{suppress=false;},0);
   const id=dropId();
-  if(id&&kind==='text'&&tray)return removeText(id);
-  if(id&&kind==='placed'&&tray)putStickers(id,todayStickers(id).filter((_,i)=>i!==index),'sticker_removed');
-  else if(id&&page){
-   const x=(ev.clientX-page.left)/page.width*100,y=(ev.clientY-page.top)/page.height*100;
-   if(kind==='text')keep(setEntry(data,id,dateKey(today),{textPos:{x,y}}));
-   else if(kind==='placed')putStickers(id,todayStickers(id).map((item,i)=>i===index?{...item,x,y}:item));
-   else stick(id,s,x,y);
-  }
+  if(id&&kind==='placed'&&tray)takeOff(id,day);
+  else if(id&&kind==='placed'&&at)move(id,day,at);
+  else if(id&&kind==='tray'&&(at||page))stick(id,at||dateKey(today),s);
   paint();
  }
  function onCancel(){endDrag();paint();}
  root.addEventListener('pointerdown',ev=>{
-  const el=ev.target.closest('.tray-sticker,.placed-sticker[data-index],.diary-caption[tabindex]');
+  const el=ev.target.closest('.tray-sticker,button.stamp[data-sticker]');
   if(!el||(ev.button||0)!==0||drag)return;
-  const kind=el.classList.contains('tray-sticker')?'tray':el.classList.contains('diary-caption')?'text':'placed';
-  drag={el,kind,s:kind==='text'?el.textContent:el.dataset.sticker,index:kind==='placed'?Number(el.dataset.index):-1,x:ev.clientX,y:ev.clientY,moved:false,ghost:null};
+  const kind=el.classList.contains('tray-sticker')?'tray':'placed';
+  drag={el,kind,s:el.dataset.sticker,day:el.dataset.dropDay||'',x:ev.clientX,y:ev.clientY,moved:false,ghost:null};
   window.addEventListener('pointermove',onMove);window.addEventListener('pointerup',onUp);window.addEventListener('pointercancel',onCancel);
  });
  root.addEventListener('keydown',ev=>{
-  // The line for the words closes with Enter (keeps them) or Escape (drops it). Delete takes off the focused sticker or the words.
-  if(ev.target.matches?.('.diary-caption-input')&&(ev.key==='Enter'||ev.key==='Escape')){
-   ev.preventDefault();
-   if(ev.key==='Enter')commitText(ev.target.value);
-   else{writing=false;paint();focus('.diary-text-toggle');}
-   return;
-  }
+  // Delete takes off the focused sticker.
   if(ev.key!=='Delete'&&ev.key!=='Backspace')return;
   const id=dropId();
   if(!id)return;
-  if(ev.target.matches?.('.placed-sticker[data-index]')){
+  if(ev.target.matches?.('button.stamp[data-sticker]')){
    ev.preventDefault();
-   if(putStickers(id,todayStickers(id).filter((_,n)=>n!==Number(ev.target.dataset.index)),'sticker_removed'))paint();
-  }else if(ev.target.matches?.('.diary-caption[tabindex]')){ev.preventDefault();removeText(id);}
+   if(takeOff(id,ev.target.dataset.dropDay))paint();
+  }
  });
- // Leaving the line also keeps the words.
- root.addEventListener('focusout',ev=>{if(ev.target.matches?.('.diary-caption-input'))commitText(ev.target.value);});
  const answerDue=day=>{if(remember({...leave,due:{...leave.due,[panel.id.split(':')[0]]:day}}))close();};
  // Another class: the same screen seen another way.
  root.addEventListener('click',ev=>{
@@ -490,11 +480,49 @@ export function mountGoalBoard(root,window,{teams=teamsFor(window.location?.host
   }
   if(keep(setApp(data,panel.id,{name:form.elements.name.value,link})))close();
  });
- // The sort order of the teammates' cards.
- root.addEventListener('change',ev=>{
-  const select=ev.target.closest?.('[data-team-sort]');
-  if(!select)return;
-  sortBy=select.value;paint();focus('[data-team-sort]');
+ // The sort order of the teammates' cards: a dropdown. The field opens the list; an option, Enter or Space chooses;
+ // the arrow keys, Home and End move; Esc, Tab or a press elsewhere close it.
+ const dropdown=()=>root.querySelector('[data-dropdown="team-sort"]');
+ const dropOptions=()=>[...(dropdown()?.querySelectorAll('[role="option"]')||[])];
+ const dropOpen=()=>dropdown()?.querySelector('.cds-dropdown-field').getAttribute('aria-expanded')==='true';
+ const dropSet=(open,at)=>{
+  const box=dropdown();
+  if(!box)return;
+  const field=box.querySelector('.cds-dropdown-field'),list=box.querySelector('.cds-dropdown-list'),options=dropOptions();
+  field.setAttribute('aria-expanded',String(open));list.hidden=!open;
+  options.forEach(option=>option.classList.remove('is-active'));
+  if(!open){field.removeAttribute('aria-activedescendant');return;}
+  const active=options[at??Math.max(0,options.findIndex(option=>option.getAttribute('aria-selected')==='true'))];
+  active.classList.add('is-active');field.setAttribute('aria-activedescendant',active.id);
+ };
+ const dropChoose=value=>{sortBy=value;paint();focus('.cds-dropdown-field');};
+ const dropMove=to=>{
+  const options=dropOptions(),now=options.findIndex(option=>option.classList.contains('is-active'));
+  dropSet(true,Math.min(options.length-1,Math.max(0,to(now,options.length))));
+ };
+ root.addEventListener('click',ev=>{
+  const option=ev.target.closest?.('.cds-dropdown [role="option"]');
+  if(option)return dropChoose(option.dataset.value);
+  const field=ev.target.closest?.('.cds-dropdown-field');
+  if(field)return dropSet(!dropOpen());
+  if(dropOpen())dropSet(false);
+ });
+ root.addEventListener('keydown',ev=>{
+  if(!ev.target.matches?.('.cds-dropdown-field'))return;
+  const open=dropOpen(),key=ev.key;
+  if(key==='ArrowDown'||key==='ArrowUp'){
+   ev.preventDefault();
+   if(!open)return dropSet(true);
+   return dropMove((now,count)=>key==='ArrowDown'?now+1:now-1);
+  }
+  if(open&&key==='Home'){ev.preventDefault();return dropMove(()=>0);}
+  if(open&&key==='End'){ev.preventDefault();return dropMove((now,count)=>count-1);}
+  if(key==='Enter'||key===' '){
+   ev.preventDefault();
+   if(!open)return dropSet(true);
+   return dropChoose(dropOptions().find(option=>option.classList.contains('is-active'))?.dataset.value||sortBy);
+  }
+  if(open&&(key==='Escape'||key==='Tab')){if(key==='Escape')ev.preventDefault();dropSet(false);}
  });
  // Picking a goal fills that card with it; the stickers already earned stay.
  const pickGoal=(id,value)=>{

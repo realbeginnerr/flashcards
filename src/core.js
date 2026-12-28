@@ -1,3 +1,5 @@
+export {TERM_LEVELS} from './levels.js';
+export {TERM_STORIES} from './stories.js';
 export const CATEGORIES=['UX/UI 디자인','피그마','개발','AI 툴','마케팅'];
 export const STORE_KEY='boongeok.study.v1';
 export const emptyState=()=>({version:1,ratings:{},completed:{}});
@@ -36,10 +38,15 @@ export function normalizeTerm(term){
  const categories=unique((Array.isArray(term.categories)?term.categories:[]).filter(c=>CATEGORIES.includes(c)));
  const importance=Number.isInteger(term.importance)&&term.importance>=1&&term.importance<=5?term.importance:1;
  const rawImageUrl=text(term.imageUrl,2000),imageUrl=/^https?:\/\//i.test(rawImageUrl)?rawImageUrl:'';
- const result={id:text(term.id,160),term:text(term.term,200),englishTerm:text(term.englishTerm,500),imageUrl,definition:text(term.definition,20000),explanation:text(term.explanation,20000),example:text(term.example,20000),synonyms:text(term.synonyms,5000),antonyms:text(term.antonyms,5000),categories,importance,sources:[]};
+ const result={id:text(term.id,160),term:text(term.term,200),englishTerm:text(term.englishTerm,500),imageUrl,definition:text(term.definition,20000),explanation:joinExamples(term.explanation,term.example),example:'',synonyms:text(term.synonyms,5000),antonyms:text(term.antonyms,5000),categories,importance,sources:[]};
  if(!result.id||!result.term||!result.definition||!categories.length)throw new Error('단어명, 뜻, 분야를 확인해주세요.');
  result.sources=(Array.isArray(term.sources)?term.sources:[]).filter(s=>s&&typeof s.url==='string'&&/^https?:\/\//i.test(s.url)).map(s=>({title:text(s.title,300)||'참고 자료',url:s.url})).slice(0,20);
  return result;
+}
+// A word has one example text, '업무 관련 예시'. Older records kept a second one in 'example'; it is added to the first.
+// 'example' stays as an empty key because the database rules ask for it.
+function joinExamples(...values){
+ return values.map(value=>(typeof value==='string'?value.trim():'').replace(/^\s*\((업무 관련|상황) 예시\)/,'').trim()).filter(Boolean).join('\n\n').slice(0,20000);
 }
 export function normalizeCatalog(data){
  if(!Array.isArray(data))throw new Error('단어 데이터를 읽을 수 없습니다.');

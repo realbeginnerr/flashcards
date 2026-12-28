@@ -1,9 +1,10 @@
 import {initHeader,setHeaderAccount} from './header.js';
+import {libraryMarkup} from './library.js';
 import {mountGoalBoard} from './grapes.js';
 import {mountSearch,parseSearch} from './search.js';
 import {loadingMarkup,skeletonCardsMarkup,watchSlowLoad} from './loading.js';
 import {initAnalytics,updateReplayForRoute,track} from './analytics.js';
-import {CATEGORIES,emptyState,eligible,unknownCards,nextBatch,rate,completeBatch,resetScope,bilingual,escapeHtml as e} from './core.js';
+import {CATEGORIES,emptyState,eligible,unknownCards,nextBatch,rate,completeBatch,resetScope,bilingual,escapeHtml as e,TERM_LEVELS,TERM_STORIES} from './core.js';
 import {loadCatalog,configured,currentAdmin,login,logout,currentUser,userLogin,requestPasswordSetup,userLogout,loadStudyState,saveStudyState,requestAccountDeletion,writeTerm,deleteTerm,seedCatalog} from './cloud.js';
 const main=document.querySelector('#main'),notice=document.querySelector('#notice');
 initAnalytics();
@@ -22,11 +23,16 @@ function ensureStudyData(){
   studyReady=true;
  })().finally(()=>{studyPromise=null;});
 }
-const RECALL_LIMIT_MS=Number(window.__RECALL_LIMIT_MS__)||10000;
 const HOME_CATEGORY_LABELS={'AI 툴':'AI','개발':'개발','UX/UI 디자인':'UXUI 디자인','피그마':'피그마','마케팅':'마케팅, 브랜딩'};
 const button=(text,action,style='primary',extra='')=>`<button class="btn ${style}" type="button" data-action="${action}" ${extra}>${text}</button>`;
-const tags=t=>`<div class="term-meta"><div class="tags">${t.categories.map(c=>`<span>${e(c)}</span>`).join('')}</div><span class="mention-frequency" aria-label="회의와 프로젝트 문서 언급 빈도 ${t.importance}점"><span aria-hidden="true">${'★'.repeat(t.importance)}${'☆'.repeat(5-t.importance)}</span></span></div>`;
-const exampleBlock=(value,label)=>{if(!value)return '';const prefix=`(${label})`,text=value.startsWith(prefix)?value.slice(prefix.length).trim():value;return `<section class="definition-example"><h2>${label}</h2><p class="preserve">${e(text)}</p></section>`;};
+// One mp3 per word, named after the word's id, in public/audio. A word without a file shows no player.
+const audioBlock=term=>`<audio class="term-audio" controls preload="metadata" src="./audio/${encodeURIComponent(term.id)}.mp3" aria-label="${e(term.term)} 듣기"></audio>`;
+const RECALL_LIMIT_MS=Number(window.__RECALL_LIMIT_MS__)||10000;
+// The level of a word: Lv1 is very easy, a higher number is harder.
+const levelBadge=id=>TERM_LEVELS[id]?`<span class="term-level" aria-label="난이도 레벨 ${TERM_LEVELS[id]} (5단계 중)">Lv${TERM_LEVELS[id]}</span>`:'';
+const tags=t=>`<div class="term-meta"><div class="tags">${levelBadge(t.id)}${t.categories.map(c=>`<span>${e(c)}</span>`).join('')}</div></div>`;
+const storyBlock=term=>TERM_STORIES[term.id]?`<section class="definition-example term-story"><h2>관련 이야기</h2><p class="preserve">${e(TERM_STORIES[term.id]).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')}</p></section>`:'';
+const exampleBlock=term=>term.explanation?`<section class="definition-example"><h2>업무 관련 예시</h2><p class="preserve">${e(term.explanation)}</p></section>`:'';
 const relationBlock=(value,label)=>value?`<section class="term-relation"><h2>${label}</h2><p class="preserve">${e(value)}</p></section>`:'';
 const referenceImageOverrides={
  'https://cursor.com/help/ai-features/agent?utm_source=chatgpt.com':'https://cursor.com/docs-static/icon-512x512.png',
@@ -40,7 +46,6 @@ const referenceMedia=term=>{
   : `<img class="term-reference-media" src="${e(url)}" alt="${e(alt)}" loading="lazy" decoding="async">`;
 };
 const arrow='<span aria-hidden="true">↗</span>';
-const tapHint='<span class="tap-hint" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 12V6a2 2 0 0 1 4 0v5-2a2 2 0 0 1 4 0v3-1a2 2 0 0 1 4 0v4c0 4-2.5 7-6 7h-1c-2.1 0-3.7-.9-4.9-2.4l-4-5.1a1.8 1.8 0 0 1 2.8-2.2L9 14.5M6 5 4 3M5 8H2M9 2V0"/></svg></span>';
 const PICKLE_PROMPT=`다음 웹사이트에 로그인해 내 단어 학습 현황을 확인하고, 매주 월~금 저녁 9시에 알림 띄워. 음성으로 단어 암기 테스트를 진행해 줘.
 
 https://realbeginnerr.github.io/flashcards/
@@ -79,13 +84,13 @@ function startRecallTimer(active,index){
   if(session!==active||active.index!==index){clearRecallTimer();return;}
   const elapsed=Math.min(RECALL_LIMIT_MS,Date.now()-active.timerStartedAt),seconds=Math.min(10,Math.floor(elapsed/RECALL_LIMIT_MS*10));
   fill.style.width=`${(1-elapsed/RECALL_LIMIT_MS)*100}%`;text.textContent=`${seconds} / 10초`;timer.setAttribute('aria-valuenow',String(seconds));timer.setAttribute('aria-valuetext',`10초 중 ${seconds}초 경과`);
-  if(elapsed>=RECALL_LIMIT_MS){clearRecallTimer();if(!active.back)flipCard();}
+  if(elapsed>=RECALL_LIMIT_MS)clearRecallTimer();
  };
  tick();if(session===active&&Date.now()-active.timerStartedAt<RECALL_LIMIT_MS)recallInterval=window.setInterval(tick,100);
 }
 // Highlight the header menu item for the current screen: 가이드 = home, 단어장 = #/study.
 // The browser tab title is always the current menu name; screens outside the menu use the site name.
-function markHeaderMenu(){const hash=location.hash||'#/';let title='Jarvis랑 다꾸하기';document.querySelectorAll('.header-menu-link').forEach(link=>{const target=link.getAttribute('href');const on=target==='#/'?hash==='#/':hash===target||hash.startsWith(target+'/');if(on){link.setAttribute('aria-current','page');title=link.textContent;}else link.removeAttribute('aria-current');});document.title=title;}
+function markHeaderMenu(){const hash=location.hash||'#/';let title='Jarviscraft';document.querySelectorAll('.header-menu-link').forEach(link=>{const target=link.getAttribute('href');const on=target==='#/'?hash==='#/':hash===target||hash.startsWith(target+'/');if(on){link.setAttribute('aria-current','page');title=link.textContent;}else link.removeAttribute('aria-current');});document.title=title;}
 function render(content,{wide=false}={}){clearRecallTimer();updateReplayForRoute(location.hash);markHeaderMenu();main.className=wide?'wide':'';main.innerHTML=content;document.querySelector('.site-footer').hidden=Boolean(session&&!session.done);focusTitle();}
 function categoryProgress(category){
  const categoryTerms=eligible(terms,category),known=categoryTerms.filter(term=>state.ratings[term.id]==='known').length;
@@ -93,7 +98,7 @@ function categoryProgress(category){
 }
 // Same icon box as the guide cards on the home screen.
 // Field group names shared by the home cards and 단어장.
-const FIELD_GROUPS={business:'비즈니스 분야',planning:'기획, 관리 분야',design:'디자인, 브랜딩 분야',development:'개발, 기술 분야',marketing:'마케팅 분야',etc:'기타 분야'};
+const FIELD_GROUPS={planning:'기획, 관리 분야',design:'디자인, 브랜딩 분야',development:'개발, 기술 분야',marketing:'마케팅 분야',etc:'기타 분야'};
 const CATEGORY_ICONS={'AI 툴':'M12 3l3 6 6 3-6 3-3 6-3-6-6-3 6-3z','개발':'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16','UX/UI 디자인':'M3 4h18v16H3zM3 9h18M9 9v11','피그마':'M5 3l14 7-6 2-2 6z','마케팅':'M3 10v4h4l9 5V5l-9 5H3M19 9v6','디자인 시스템':'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM16.5 13l3.5 3.5-3.5 3.5-3.5-3.5z'};
 // 단어장 cards share the home guide card markup; pressing a card starts that category right away.
 function categoryCard(category){
@@ -111,6 +116,197 @@ function studyFieldSection(hidden){
  const unknown=unknownCards(terms,state).length;
  return `<section class="study-field-section" aria-labelledby="start-title"${hidden?' hidden':''}><div class="start-panel"><div class="panel-heading">${STUDY_HEADING}</div>${categoryGroupsMarkup((categories,name)=>`<ul class="ai-task-grid category-list" aria-label="${name}">${categories.map(categoryCard).join('')}</ul>`)}<div class="start-actions">${button(`<span class="review-copy">틀린 단어 복습 <span class="count">${unknown}</span></span>${arrow}`,'review','secondary')}</div></div></section>`;
 }
+// 단어장 (#/study): every word on screen at once, one a row, the important ones first.
+// wordFilter, wordLevel: the category and the level chosen in the two filters above the list.
+// wordScroll: where the list was when a word was opened, to come back to the same place.
+let wordFilter='전체',wordLevel='전체',wordSort='레벨 낮은순',audioWatch=null,wordScroll=0;
+// One button a word: the check marks it as known.
+const checkIcon='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M13 24l-9-9 1.414-1.414L13 21.171 26.586 7.586 28 9 13 24z"/></svg>';
+// The sort orders of the list. Words of the same level go by name.
+const byName=(a,b)=>a.term.localeCompare(b.term,'ko');
+const levelOf=t=>TERM_LEVELS[t.id]??6;
+const WORD_SORTS={
+ 'ㄱ-ㅎ순':byName,
+ 'ㅎ-ㄱ순':(a,b)=>byName(b,a),
+ '레벨 낮은순':(a,b)=>levelOf(a)-levelOf(b)||byName(a,b),
+ '레벨 높은순':(a,b)=>(TERM_LEVELS[b.id]??0)-(TERM_LEVELS[a.id]??0)||byName(a,b),
+};
+const listed=()=>eligible(terms,wordFilter).filter(t=>wordLevel==='전체'||`Lv${TERM_LEVELS[t.id]}`===wordLevel).sort(WORD_SORTS[wordSort]);
+const checkButton=t=>`<button type="button" class="word-rate" data-action="word-rate" data-id="${e(t.id)}" data-value="known" aria-pressed="${state.ratings[t.id]==='known'}" aria-label="${e(t.term)} 알아요" title="알아요">${checkIcon}</button>`;
+const wordRow=t=>{
+ const english=bilingual(t);
+ // Only what is written opens the detail screen. The title is the one link for the keyboard; these repeat it for the mouse.
+ const open=inner=>`<a class="word-link" tabindex="-1" href="#/term/${encodeURIComponent(t.id)}">${inner}</a>`;
+ return `<li class="word-row"><div class="word-text">${open(tags(t))}<h3 class="word-term"><a href="#/term/${encodeURIComponent(t.id)}">${e(t.term)}</a></h3>${english?`<p class="english">${open(e(english))}</p>`:''}<p class="preserve">${open(e(t.definition))}</p><audio class="term-audio" controls preload="none" hidden data-src="./audio/${encodeURIComponent(t.id)}.mp3" aria-label="${e(t.term)} 듣기"></audio></div>${checkButton(t)}</li>`;
+};
+// A list filter: a Carbon dropdown (a field with a chevron that opens a list of options).
+const filterChevron='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 11 3 6l.7-.7L8 9.6l4.3-4.3.7.7z"/></svg>';
+// The name of a filter is for screen readers only; what is chosen says which filter it is.
+const filterMarkup=(key,label,values,now,shown=value=>value)=>`<div class="word-filter"><span class="sr-only" id="filter-${key}-label">${label}</span><div class="cds-dropdown" data-filter="${key}"><button type="button" class="cds-dropdown-field" id="filter-${key}" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="filter-${key}-list" aria-labelledby="filter-${key}-label filter-${key}"><span>${e(shown(now))}</span>${filterChevron}</button><ul class="cds-dropdown-list" id="filter-${key}-list" role="listbox" aria-labelledby="filter-${key}-label" hidden>${values.map((value,i)=>`<li role="option" id="filter-${key}-${i}" data-value="${e(value)}" aria-selected="${value===now}">${e(shown(value))}${value===now?checkIcon.replace('<svg','<svg class="cds-dropdown-check"'):''}</li>`).join('')}</ul></div></div>`;
+function filterOpen(box,open,at){
+ const field=box.querySelector('.cds-dropdown-field'),options=[...box.querySelectorAll('[role="option"]')];
+ field.setAttribute('aria-expanded',String(open));box.querySelector('.cds-dropdown-list').hidden=!open;
+ options.forEach(option=>option.classList.remove('is-active'));
+ if(!open){field.removeAttribute('aria-activedescendant');return;}
+ const active=options[Math.min(options.length-1,Math.max(0,at??options.findIndex(option=>option.getAttribute('aria-selected')==='true')))];
+ active.classList.add('is-active');field.setAttribute('aria-activedescendant',active.id);
+}
+function filterChoose(box,value){
+ const key=box.dataset.filter;
+ if(key==='category')wordFilter=value;else if(key==='level')wordLevel=value;else wordSort=value;
+ stopListening();showWordbook();main.querySelector(`#filter-${key}`)?.focus({preventScroll:true});
+}
+// An option, Enter or Space chooses; the arrow keys, Home and End move; Esc, Tab or a press elsewhere close the list.
+document.addEventListener('click',ev=>{
+ const box=ev.target.closest?.('[data-filter]');
+ main.querySelectorAll('[data-filter]').forEach(other=>{if(other!==box)filterOpen(other,false);});
+ if(!box)return;
+ const option=ev.target.closest('[role="option"]');
+ if(option)return filterChoose(box,option.dataset.value);
+ const field=ev.target.closest('.cds-dropdown-field');
+ if(field)filterOpen(box,field.getAttribute('aria-expanded')!=='true');
+});
+document.addEventListener('keydown',ev=>{
+ const box=ev.target.matches?.('[data-filter] .cds-dropdown-field')&&ev.target.closest('[data-filter]');
+ if(!box)return;
+ const open=ev.target.getAttribute('aria-expanded')==='true',options=[...box.querySelectorAll('[role="option"]')],now=options.findIndex(option=>option.classList.contains('is-active')),key=ev.key;
+ const to={ArrowDown:now+1,ArrowUp:now-1,Home:0,End:options.length-1}[key];
+ if(key==='ArrowDown'||key==='ArrowUp'){ev.preventDefault();return filterOpen(box,true,open?to:undefined);}
+ if(open&&(key==='Home'||key==='End')){ev.preventDefault();return filterOpen(box,true,to);}
+ if(key==='Enter'||key===' '){
+  ev.preventDefault();
+  if(!open)return filterOpen(box,true);
+  return filterChoose(box,options[now].dataset.value);
+ }
+ if(open&&(key==='Escape'||key==='Tab')){if(key==='Escape')ev.preventDefault();filterOpen(box,false);}
+});
+// 음성 학습: the mp3s of the words not yet marked as known, one after another, in the order of the list.
+// One player is reused, so a phone lets the next file start by itself.
+// A word without an mp3 is read by the browser's own (machine) voice, when it has one.
+let listening=false,paused=false,listenPlayer=null,spoken=null,resumeVoice=null;
+// The button: a play mark to start or go on, a pause mark while it plays.
+const playIcon='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 28a1 1 0 0 1-1-1V5a1 1 0 0 1 1.482-.876l20 11a1 1 0 0 1 0 1.752l-20 11A1 1 0 0 1 7 28Z"/></svg>';
+const pauseIcon='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 5h6v22H8zM18 5h6v22h-6z"/></svg>';
+const listenInner=()=>`${listening&&!paused?pauseIcon:playIcon}<span>${!listening?'음성 학습':paused?'이어 듣기':'일시 중지'}</span>`;
+// The one listen button, the same on the list and on a word's own screen.
+const listenButton=()=>`<button type="button" class="btn primary listen-button" data-action="listen">${listenInner()}</button>`;
+function paintListen(){const button=main.querySelector('[data-action="listen"]');if(button)button.innerHTML=listenInner();}
+const canSpeak=()=>Boolean(window.speechSynthesis&&window.SpeechSynthesisUtterance);
+const utterance=text=>Object.assign(new window.SpeechSynthesisUtterance(text),{lang:'ko-KR'});
+// Everything written on the word's card: name, meaning, example and story, a sentence at a time.
+// Some browsers cut off a long reading partway, so a long sentence is read in pieces too.
+const pieces=text=>text.match(/.{1,80}(?=\s|$)|\S+/g)??[];
+function speakWord(term,done){
+ const story=TERM_STORIES[term.id]?.replaceAll('**','');
+ // The subheadings written on the screen are read too, each before its text.
+ const body=[term.definition,term.explanation&&`업무 관련 예시\n${term.explanation}`,story&&`관련 이야기\n${story}`].filter(Boolean).join('\n');
+ const parts=[term.term,...body.split(/(?<=[.?!])\s+|\n+/)].flatMap(part=>pieces(part.trim())).map(part=>part.trim()).filter(Boolean);
+ let i=0;
+ const say=()=>{
+  if(!listening)return;
+  resumeVoice=say;
+  if(paused)return;
+  if(i>=parts.length){resumeVoice=null;return done();}
+  // Kept in a variable so that it is not thrown away before it ends.
+  spoken=utterance(parts[i]);
+  // A voice that cannot play reports an error, or an end at once. Either would run through the whole list in silence.
+  const failed=()=>{stopListening();banner('이 브라우저에서는 기계 음성을 틀지 못했어요.');},began=window.performance.now();
+  spoken.onend=()=>{if(window.performance.now()-began<100)return failed();i++;say();};
+  spoken.onerror=failed;
+  window.speechSynthesis.speak(spoken);
+ };
+ say();
+}
+function stopListening(){
+ if(!listening)return;
+ listening=false;paused=false;resumeVoice=null;listenPlayer.onended=listenPlayer.onerror=null;listenPlayer.pause();
+ silence();paintListen();
+}
+function silence(){
+ if(spoken){spoken.onend=spoken.onerror=null;spoken=null;window.speechSynthesis.cancel();}
+}
+// Pause keeps the place: the mp3 where it is, or the sentence the machine voice was reading.
+function pauseListening(){
+ paused=true;
+ if(resumeVoice)silence();else listenPlayer.pause();
+ paintListen();
+}
+function resumeListening(){
+ paused=false;paintListen();
+ if(resumeVoice)resumeVoice();else listenPlayer.play()?.catch(()=>{});
+}
+async function toggleListening(){
+ if(listening)return paused?resumeListening():pauseListening();
+ // Some phones allow a voice only if it first starts on the press itself.
+ if(canSpeak())window.speechSynthesis.speak(utterance(''));
+ if(!studyReady){
+  try{await ensureStudyData();}
+  catch(error){banner(error.message);return;}
+ }
+ // On a word's own screen that one word is read, marked as known or not.
+ const id=location.hash.startsWith('#/term/')?decodeURIComponent(location.hash.slice('#/term/'.length)):'';
+ const queue=id?terms.filter(t=>t.id===id):listed().filter(t=>state.ratings[t.id]!=='known');
+ if(!queue.length){banner('들을 미암기 단어가 없어요.');return;}
+ listening=true;listenPlayer??=new window.Audio();
+ paintListen();
+ let at=-1,heard=0;
+ const next=()=>{
+  if(!listening)return;
+  // A word checked while listening is passed over.
+  do at++;while(!id&&at<queue.length&&state.ratings[queue[at].id]==='known');
+  if(at>=queue.length){stopListening();if(!heard)banner('아직 들을 수 있는 음성 파일이 없어요.');return;}
+  let done=false;resumeVoice=null;
+  const word=queue[at],finish=()=>{heard++;next();};
+  // Both the error event and play() report a missing file, so it is handled once.
+  const missing=()=>{if(done)return;done=true;if(canSpeak())speakWord(word,finish);else next();};
+  listenPlayer.onended=()=>{if(!done){done=true;finish();}};
+  listenPlayer.onerror=missing;
+  listenPlayer.src=`./audio/${encodeURIComponent(queue[at].id)}.mp3`;
+  listenPlayer.play()?.catch(error=>{
+   if(error.name==='NotAllowedError'){stopListening();banner('버튼을 한 번 더 눌러 주세요.');}
+   else if(error.name!=='AbortError')missing();
+  });
+ };
+ next();
+}
+window.addEventListener('hashchange',()=>stopListening());
+function wordbookMarkup(){
+ const rows=listed();
+ return `<div class="home-sections wordbook"><h1 class="sr-only" tabindex="-1">단어장</h1><section class="study-field-section" aria-labelledby="start-title"><div class="start-panel"><div class="panel-heading">${STUDY_HEADING}</div><div class="word-bar"><div class="word-filters">${filterMarkup('category','카테고리',['전체',...CATEGORIES],wordFilter,value=>value==='전체'?'전체 카테고리':value)}${filterMarkup('level','레벨',['전체','Lv1','Lv2','Lv3','Lv4','Lv5'],wordLevel,value=>value==='전체'?'전체 레벨':value)}${filterMarkup('sort','정렬 순서',Object.keys(WORD_SORTS),wordSort)}</div><div class="start-actions study-entry">${listenButton()}</div></div>${rows.length?`<ul class="word-list">${rows.map(wordRow).join('')}</ul>`:'<p class="word-empty">조건에 맞는 단어가 없어요.</p>'}</div></section></div>`;
+}
+// A player shows only for a word that has its mp3. The file is asked for when its row comes near the screen.
+function watchAudio(){
+ audioWatch?.disconnect();
+ if(typeof window.IntersectionObserver!=='function')return;
+ audioWatch=new window.IntersectionObserver(entries=>{for(const {isIntersecting,target} of entries){
+  if(!isIntersecting)continue;
+  audioWatch.unobserve(target);
+  const audio=target.querySelector('.term-audio');if(!audio)continue;
+  audio.addEventListener('loadedmetadata',()=>{audio.hidden=false;},{once:true});
+  audio.preload='metadata';audio.src=audio.dataset.src;
+ }},{rootMargin:'200px'});
+ main.querySelectorAll('.word-row').forEach(row=>audioWatch.observe(row));
+}
+function showWordbook(){
+ render(wordbookMarkup(),{wide:true});watchAudio();
+ // After the screen has moved to the top for its title, go back to where the list was.
+ const at=wordScroll;
+ if(at)requestAnimationFrame(()=>requestAnimationFrame(()=>{window.scrollTo({top:at,behavior:'instant'});wordScroll=0;}));
+}
+async function rateWord(target){
+ // What the button shows decides: a detail screen opened by its address has not read the saved record yet,
+ // so it is read first and a press never takes off a mark that was not on screen.
+ const {id,value}=target.dataset,off=target.getAttribute('aria-pressed')==='true';
+ if(!studyReady){
+  try{await ensureStudyData();}
+  catch(error){banner(error.message);return;}
+ }
+ if(off){const ratings={...state.ratings};delete ratings[id];state={...state,ratings};}
+ else state=rate(state,id,value);
+ persist();
+ // Only the button changes, so the list stays where it was scrolled.
+ target.setAttribute('aria-pressed',String(!off));
+}
 // The guide cards of the 가이드 screen; the search screen looks through the same list.
 const aiTasks=[
  ['Threads 마케팅','M4 5h16v11H9l-5 4V5M8 9h8M8 12h5','기획, 2D 디자인 업무 포함'],
@@ -119,7 +315,7 @@ const aiTasks=[
  ['브런치스토리 마케팅','M4 4h16v16H4zM8 8h8M8 12h8M8 16h5','글쓰기 업무 포함'],
  ['링크드인 마케팅','M4 4h16v16H4zM8 10v7M8 7h.01M12 17v-7M12 13a3 3 0 0 1 6 0v4','기획, 글쓰기, 프로필 관리 업무 포함'],
  ['이메일 마케팅','M3 5h18v14H3zM3 6l9 7 9-7','뉴스레터 기획, 작성, 발송 업무 포함'],
- ['상세 페이지 기획','M5 3h10l4 4v14H5zM15 3v4h4M8 11h8M8 14h8M8 17h5','상품 조사, 섹션 구성, 문구 기획 업무 포함'],
+ ['사업/제품 기획','M5 3h10l4 4v14H5zM15 3v4h4M8 11h8M8 14h8M8 17h5','사업 목표, 시장 조사, 제품 기획 업무 포함'],
  ['상세 페이지 디자인','M5 3h14v18H5zM8 7h8v5H8zM8 16h8','기획, 문구, 디자인 업무 포함'],
  ['웹/앱 기획','M3 4h8v6H3zM13 14h8v6h-8zM7 10v4h6','요구사항, 화면 흐름, 기획서 업무 포함'],
  ['웹/앱 UXUI 디자인','M3 4h18v16H3zM3 9h18M7 6.5h.01M10 6.5h.01M9 13l-2 2 2 2M15 13l2 2-2 2','기획, UI 디자인, 테스트 업무 포함'],
@@ -129,7 +325,6 @@ const aiTasks=[
  ['이미지 제작','M3 4h18v16H3zM3 16l5-5 4 4 3-3 6 6M15.5 8.5h.01','상품·SNS 이미지 생성, 편집 업무 포함'],
  ['영상 제작','M3 6h13v12H3zM16 10l5-3v10l-5-3','영상 기획, 촬영, 편집 업무 포함'],
  ['프로젝트 관리 (PM)','M8 5H4v16h16V5h-4M8 3h8v4H8zM8 12h8M8 16h5','일정, 요구사항, 진행 관리 포함'],
- ['사업 전략 (CEO)','M3 20h18M6 16v-4M11 16V9M16 16V6M14 6h4v4','사업 목표, 시장 조사, 수익 모델 기획 포함'],
  ['식단 관리','M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 3c-2 1-3 4-3 8h3v10','식단 계획, 식사 기록 업무 포함'],
  ['운동 관리','M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12','운동 계획, 운동 기록 업무 포함']
 ];
@@ -141,8 +336,7 @@ function home(){
  const platformLogos={'Threads 마케팅':'threads.svg','Instagram 마케팅':'instagram.svg','Youtube 마케팅':'youtube.svg','브런치스토리 마케팅':'brunchstory.png','링크드인 마케팅':'linkedin.svg','이메일 마케팅':'gmail.svg','PDF 디자인':'pdf.svg'};
  // In each group, cards that already have a step page come first; the rest keep the list order above.
  const taskGroups=[
-  [FIELD_GROUPS.business,['사업 전략 (CEO)']],
-  [FIELD_GROUPS.planning,['상세 페이지 기획','웹/앱 기획','프로젝트 관리 (PM)']],
+  [FIELD_GROUPS.planning,['사업/제품 기획','웹/앱 기획','프로젝트 관리 (PM)']],
   [FIELD_GROUPS.design,['상세 페이지 디자인','웹/앱 UXUI 디자인','브랜드 디자인','PDF 디자인','이미지 제작','영상 제작']],
   [FIELD_GROUPS.development,['웹/앱 개발 (F/E, B/E)']],
   [FIELD_GROUPS.marketing,['Threads 마케팅','Instagram 마케팅','Youtube 마케팅','브런치스토리 마케팅','링크드인 마케팅','이메일 마케팅']],
@@ -151,7 +345,7 @@ function home(){
  const taskCard=([title,icon,description])=>{const href=guidePages[title],logo=platformLogos[title];return `<li>${href?`<a class="card ai-task-card ai-task-link" href="${href}">`:'<div class="card ai-task-card is-disabled" aria-disabled="true">'}<span class="ai-task-icon${logo?' ai-task-logo':''}" aria-hidden="true">${logo?`<img src="./logos/${logo}" alt="" width="28" height="28">`:`<svg viewBox="0 0 24 24"><path d="${icon}"/></svg>`}</span><h4>${e(title)}</h4><span class="ai-task-description">${e(description)}</span>${href?'<span class="ai-task-open">읽어보기</span></a>':'</div>'}</li>`;};
  // The request card closes the last group.
  const taskGroupsMarkup=taskGroups.map(([name,titles],index)=>{const tasks=aiTasks.filter(([title])=>titles.includes(title)).sort((a,b)=>Number(Boolean(guidePages[b[0]]))-Number(Boolean(guidePages[a[0]])));return `<h3 class="ai-group-title">${name}</h3><ul class="ai-task-grid">${tasks.map(taskCard).join('')}${index===taskGroups.length-1?requestCard:''}</ul>`;}).join('');
- const firstStudySection=`<section class="study-field-section" aria-labelledby="ai-guide-title"><div class="start-panel"><div class="panel-heading"><h2 id="ai-guide-title"><span aria-hidden="true">🙂 </span>Jarvis랑 같이 할 수 있는 <strong>과제</strong></h2><p class="muted">과제를 하나씩 끝내며 내 AI가 특정 업무를 잘 수행하도록 세팅해요</p></div>${taskGroupsMarkup}</div></section>`;
+ const firstStudySection=`<section class="study-field-section" aria-labelledby="ai-guide-title"><div class="start-panel"><div class="panel-heading"><h2 id="ai-guide-title"><span aria-hidden="true">🙂 </span>AI랑 같이 할 수 있는 <strong>과제</strong></h2><p class="muted">과제를 하나씩 끝내며 내 AI가 특정 업무를 잘 수행하도록 세팅해요</p></div>${taskGroupsMarkup}</div></section>`;
  render(`<div class="home-sections">${firstStudySection}${studySection}<section class="home-intro" aria-labelledby="home-intro-title" hidden><h1 id="home-intro-title" tabindex="-1">AI시대 뒤처지긴 싫고 시간은 없고,<br><span>하루 단어 딱 10개씩만.</span></h1><p class="intro-copy">내 AI 비서 "피클"을 연결해 두면<br>매일 저녁 8시, 단어 퀴즈 전화가 와요. 물론 ChatGPT에게 단어 질문해달라고 해도 돼요. 단, ChatGPT는 정해진 시간에 내게 전화를 해주지는 못해요.</p><div class="store-links" aria-label="피클 앱 다운로드"><a href="https://play.google.com/store/apps/details?id=com.pickle.client" target="_blank" rel="noopener noreferrer"><img src="./google-play.svg" alt="">Google Play에서 받기 <span aria-hidden="true">↗</span></a><a href="https://apps.apple.com/kr/app/id6795790129" target="_blank" rel="noopener noreferrer"><img src="./app-store.svg" alt="">App Store에서 받기 <span aria-hidden="true">↗</span></a></div></section></div>`,{wide:true});
  main.querySelector('.intro-copy').innerHTML='10분이면 충분해요.<br>저녁 먹고 릴스 켜기 전에, 딱 한 번만 해보세요.';
  const storeLinks=main.querySelector('.store-links'),downloadLinks=storeLinks.querySelectorAll('a');
@@ -163,12 +357,12 @@ function begin(mode='normal',queue){
   let cards=nextBatch(terms,state,scope);
   if(!cards.length&&eligible(terms,scope).length){state=resetScope(state,scope);persist();cards=nextBatch(terms,state,scope);}
   if(!cards.length)return empty('이 분야에 등록된 단어가 없어요.','다른 분야를 선택해보세요.');
-  session={mode,scope,queue:cards,ids:cards.map(c=>c.id),index:0,back:false,ratings:{},history:[],future:[],done:false};
+  session={mode,scope,queue:cards,ids:cards.map(c=>c.id),index:0,back:true,ratings:{},history:[],future:[],done:false};
  }else{
   const cards=queue||unknownCards(terms,state);
   if(!cards.length)return empty('모르는 단어가 아직 없어요.','학습 중 몰라요로 표시한 카드를 여기서 다시 만날 수 있어요.');
   if(mode==='page'&&!cards.length)return empty('이 페이지의 단어를 찾지 못했어요.','단어 목록이 바뀌었을 수 있어요. 홈에서 다른 단어를 학습해보세요.');
-  session={mode,scope:'전체',remaining:cards.slice(10),queue:cards.slice(0,10),index:0,back:false,ratings:{},history:[],future:[],done:false};
+  session={mode,scope:'전체',remaining:cards.slice(10),queue:cards.slice(0,10),index:0,back:true,ratings:{},history:[],future:[],done:false};
  }
  track('study_started',{mode:session.mode,category:session.scope,card_count:session.queue.length});
  study();
@@ -179,56 +373,24 @@ function study(){
  if(s.timerIndex!==s.index){s.timerIndex=s.index;s.timerStartedAt=Date.now();}
  const elapsed=Math.min(RECALL_LIMIT_MS,Date.now()-s.timerStartedAt),elapsedSeconds=Math.min(10,Math.floor(elapsed/RECALL_LIMIT_MS*10));
  const english=bilingual(term);const name=s.mode==='normal'?s.scope+' 단어 학습 중':s.mode==='page'?'이 페이지 단어 학습 중':'모르는 단어 복습';
- render(`<section class="study-shell ${s.back?'is-back':''}"><div class="study-toolbar"><div class="study-position"><span class="session-name">${e(name)}</span><span class="numeric">${s.index+1} <span class="muted">/ ${s.queue.length}</span></span></div><div class="recall-clock"><div class="progress recall-timer" role="progressbar" aria-label="뜻을 떠올린 경과 시간" aria-valuenow="${elapsedSeconds}" aria-valuemin="0" aria-valuemax="10" aria-valuetext="10초 중 ${elapsedSeconds}초 경과"><span style="width:${(1-elapsed/RECALL_LIMIT_MS)*100}%"></span></div><span class="timer-text numeric">${elapsedSeconds} / 10초</span></div></div><article class="flashcard ${s.back?'back':'front'}" tabindex="0" aria-label="학습 카드. 클릭하거나 Enter 또는 Space 키로 앞뒤를 전환할 수 있어요.">${tags(term)}<div class="term-heading"><p class="eyebrow">${s.back?'뜻을 확인해보세요':'뜻을 먼저 떠올려보세요'}</p><h1 tabindex="-1">${e(term.term)}</h1>${english?`<p class="english">${e(english)}</p>`:''}</div>${s.back?`${referenceMedia(term)}<div class="definition"><p class="preserve">${e(term.definition)}</p>${exampleBlock(term.explanation,'업무 관련 예시')}${exampleBlock(term.example,'상황 예시')}${term.sources.length?`<details class="references"><summary>참고 자료</summary>${term.sources.map(src=>`<a href="${e(src.url)}" target="_blank" rel="noopener noreferrer">${e(src.title)} ↗</a>`).join('')}</details>`:''}</div>`:``}</article><div class="rating-dock"><div class="rating-buttons">${button('몰라요','unknown','secondary')}${button('알아요','known','primary')}</div></div><div class="card-footer">${button('학습 종료','exit','text-button')}</div></section>`);
+ render(`<section class="study-shell study-session is-back"><div class="study-toolbar"><div class="study-position"><span class="session-name">${e(name)}</span><span class="numeric">${s.index+1} <span class="muted">/ ${s.queue.length}</span></span></div><div class="recall-clock"><div class="progress recall-timer" role="progressbar" aria-label="뜻을 떠올린 경과 시간" aria-valuenow="${elapsedSeconds}" aria-valuemin="0" aria-valuemax="10" aria-valuetext="10초 중 ${elapsedSeconds}초 경과"><span style="width:${(1-elapsed/RECALL_LIMIT_MS)*100}%"></span></div><span class="timer-text numeric">${elapsedSeconds} / 10초</span></div></div><article class="flashcard back" tabindex="0" aria-label="학습 카드">${tags(term)}<div class="term-heading"><p class="eyebrow">뜻을 확인해보세요</p><h1 tabindex="-1">${e(term.term)}</h1>${english?`<p class="english">${e(english)}</p>`:''}${audioBlock(term)}</div>${s.back?`${referenceMedia(term)}<div class="definition"><p class="preserve">${e(term.definition)}</p>${exampleBlock(term)}${storyBlock(term)}${term.sources.length?`<details class="references"><summary>참고 자료</summary>${term.sources.map(src=>`<a href="${e(src.url)}" target="_blank" rel="noopener noreferrer">${e(src.title)} ↗</a>`).join('')}</details>`:''}</div>`:``}</article><div class="rating-dock"><div class="rating-buttons">${button('몰라요','unknown','secondary')}${button('알아요','known','primary')}</div></div><div class="card-footer">${button('학습 종료','exit','text-button')}</div></section>`,{wide:true});
  const stepNumber=main.querySelector('.study-position>.numeric');
  stepNumber?.insertAdjacentHTML('beforebegin',`<button class="study-step study-previous" type="button" data-action="undo-rating" aria-label="이전 카드로 돌아가기"${s.history.length?'':' disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>`);
  stepNumber?.insertAdjacentHTML('afterend',`<button class="study-step study-next" type="button" data-action="redo-rating" aria-label="다음 카드로 다시 이동하기"${s.future.length?'':' disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`);
  if(s.back){
   const relations=relationBlock(term.synonyms,'유의어')+relationBlock(term.antonyms,'반의어'),references=main.querySelector('.references'),definition=main.querySelector('.definition');
   if(relations)(references||definition).insertAdjacentHTML(references?'beforebegin':'beforeend',relations);
- }else main.querySelector('.flashcard')?.insertAdjacentHTML('beforeend',tapHint);
+ }
  startRecallTimer(s,s.index);
 }
-let flipping=false;
-async function flipCard(){
- if(!session||session.done||flipping||busy)return;
- const active=session,card=main.querySelector('.flashcard');
- const focusCard=()=>requestAnimationFrame(()=>main.querySelector('.flashcard')?.focus({preventScroll:true}));
- const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- if(reduced||!card?.animate){session.back=!session.back;study();focusCard();return;}
- flipping=true;
- const direction=active.back?-1:1;
- try{
-  card.setAttribute('aria-busy','true');
-  await card.animate([
-   {transform:'perspective(1200px) rotateY(0deg)'},
-   {transform:`perspective(1200px) rotateY(${direction*90}deg)`}
-  ],{duration:160,easing:'ease-in',fill:'forwards'}).finished;
-  if(session!==active||!card.isConnected)return;
-  active.back=!active.back;study();
-  const next=main.querySelector('.flashcard');
-  next.setAttribute('aria-busy','true');
-  await next.animate([
-   {transform:`perspective(1200px) rotateY(${-direction*90}deg)`},
-   {transform:'perspective(1200px) rotateY(0deg)'}
-  ],{duration:180,easing:'ease-out'}).finished;
-  if(session===active&&next.isConnected){next.removeAttribute('aria-busy');focusCard();}
- }catch{
-  // A navigation or animation cancellation must never leave a card edge-on.
-  if(session===active&&main.querySelector('.flashcard')){study();focusCard();}
- }finally{flipping=false;}
-}
-main.addEventListener('keydown',ev=>{
- if(ev.target.matches('.flashcard')&&['Enter',' '].includes(ev.key)){
-  ev.preventDefault();flipCard();
- }
-});
+// A word whose mp3 is not there (yet) shows no player.
+main.addEventListener('error',ev=>{if(ev.target.matches?.('.term-audio'))ev.target.remove();},true);
 let swipe=null,suppressFlip=false;
 const mobileSwipeEnabled=()=>window.matchMedia('(max-width: 760px)').matches;
 function resetSwipe(card){if(card){card.style.transform='';card.style.opacity='';card.classList.remove('is-swiping');}swipe=null;}
 main.addEventListener('pointerdown',ev=>{
  const card=ev.target.closest('.flashcard');
- if(!card||!mobileSwipeEnabled()||busy||flipping||ev.button!==0||ev.target.closest('a,button,input,textarea,select,summary,details,.preserve'))return;
+ if(!card||!mobileSwipeEnabled()||busy||ev.button!==0||ev.target.closest('a,button,input,textarea,select,summary,details,.preserve'))return;
  swipe={card,pointerId:ev.pointerId,startX:ev.clientX,startY:ev.clientY,dx:0,dragging:false};card.setPointerCapture?.(ev.pointerId);
 });
 main.addEventListener('pointermove',ev=>{
@@ -249,7 +411,7 @@ main.addEventListener('pointerup',ev=>{
 });
 main.addEventListener('pointercancel',()=>resetSwipe(swipe?.card));
 async function evaluate(value,fromX=0){
- if(busy||flipping||!session||session.done)return;
+ if(busy||!session||session.done)return;
  busy=true;
  const active=session,term=active.queue[active.index],card=main.querySelector('.flashcard');
  active.future=[];active.history.push({index:active.index,id:term.id,previous:state.ratings[term.id],value});
@@ -257,7 +419,7 @@ async function evaluate(value,fromX=0){
  let advanced=false;
  const advance=()=>{
   if(advanced||session!==active)return false;
-  advanced=true;active.index++;active.back=false;
+  advanced=true;active.index++;active.back=true;
   if(active.index===active.queue.length)finish();else study();
   return true;
  };
@@ -291,20 +453,20 @@ async function evaluate(value,fromX=0){
  }finally{busy=false;}
 }
 function undoRating(){
- if(busy||flipping||!session||session.done)return;
+ if(busy||!session||session.done)return;
  const active=session,entry=active.history.pop();if(!entry)return;
  active.future.push(entry);
  const ratings={...state.ratings};
  if(entry.previous===undefined)delete ratings[entry.id];else ratings[entry.id]=entry.previous;
  state={...state,ratings};delete active.ratings[entry.id];
- active.index=entry.index;active.back=false;active.timerIndex=null;
+ active.index=entry.index;active.back=true;
  persist();study();
 }
 function redoRating(){
- if(busy||flipping||!session||session.done)return;
+ if(busy||!session||session.done)return;
  const active=session,entry=active.future.pop();if(!entry)return;
  state=rate(state,entry.id,entry.value);active.ratings[entry.id]=entry.value;active.history.push(entry);
- active.index=entry.index+1;active.back=false;active.timerIndex=null;
+ active.index=entry.index+1;active.back=true;
  persist();if(active.index===active.queue.length)finish();else study();
 }
 function finish(){
@@ -353,8 +515,8 @@ function filterList(){
  list.innerHTML=found.length?found.map(t=>`<div class="admin-term"><div><strong>${e(t.term)}</strong>${bilingual(t)?`<span class="english">${e(t.englishTerm)}</span>`:''}${tags(t)}</div>${button('수정','edit','secondary',`data-id="${e(t.id)}"`)}</div>`).join(''):'<p class="empty-copy">검색 결과가 없어요. 다른 단어로 찾아보세요.</p>';
 }
 function editor(term){
- editing=term||null;dirty=false;const t=term||{term:'',englishTerm:'',imageUrl:'',definition:'',example:'',explanation:'',synonyms:'',antonyms:'',categories:[],importance:3,sources:[]};
- render(`<section class="admin-shell editor"><p class="eyebrow">단어 관리</p><h1 tabindex="-1">${term?'단어 수정':'새 단어 추가'}</h1><form id="term-form"><label>단어명 <span class="required">필수</span><input name="term" value="${e(t.term)}" maxlength="200" required></label><label>영문·약어 <span class="optional">선택</span><input name="englishTerm" value="${e(t.englishTerm)}" maxlength="500"></label><label>참고 이미지 URL <span class="optional">선택</span><input name="imageUrl" type="url" value="${e(t.imageUrl)}" maxlength="2000" placeholder="https://"></label><fieldset><legend>분야 <span class="required">하나 이상 선택</span></legend><div class="check-grid">${CATEGORIES.map(c=>`<label><input type="checkbox" name="categories" value="${e(c)}" ${t.categories.includes(c)?'checked':''}>${e(c)}</label>`).join('')}</div><p class="field-error" id="category-error" aria-live="polite"></p></fieldset><label>언급량 <span class="required">회의·프로젝트 문서 기준 1~5점</span><input name="importance" type="number" min="1" max="5" step="1" value="${t.importance}" required></label>${[['definition','뜻','필수'],['explanation','업무 관련 예시','선택'],['example','상황 예시','선택']].map(([name,label,req])=>`<label>${label} <span class="${req==='필수'?'required':'optional'}">${req}</span><textarea name="${name}" maxlength="20000" rows="${name==='definition'?6:4}" ${req==='필수'?'required':''}>${e(t[name])}</textarea></label>`).join('')}<label>참고 출처 <span class="optional">선택 · 한 줄에 URL 하나</span><textarea name="sources" rows="3">${e(t.sources.map(s=>s.url).join('\n'))}</textarea></label><div id="form-error" role="alert"></div><div class="form-actions"><button type="submit" class="btn primary">저장</button>${button('취소','cancel','secondary')}</div>${term?`<div class="delete-area">${button('이 단어 삭제','delete','danger')}</div>`:''}</form></section>`);
+ editing=term||null;dirty=false;const t=term||{term:'',englishTerm:'',imageUrl:'',definition:'',explanation:'',synonyms:'',antonyms:'',categories:[],importance:3,sources:[]};
+ render(`<section class="admin-shell editor"><p class="eyebrow">단어 관리</p><h1 tabindex="-1">${term?'단어 수정':'새 단어 추가'}</h1><form id="term-form"><label>단어명 <span class="required">필수</span><input name="term" value="${e(t.term)}" maxlength="200" required></label><label>영문·약어 <span class="optional">선택</span><input name="englishTerm" value="${e(t.englishTerm)}" maxlength="500"></label><label>참고 이미지 URL <span class="optional">선택</span><input name="imageUrl" type="url" value="${e(t.imageUrl)}" maxlength="2000" placeholder="https://"></label><fieldset><legend>분야 <span class="required">하나 이상 선택</span></legend><div class="check-grid">${CATEGORIES.map(c=>`<label><input type="checkbox" name="categories" value="${e(c)}" ${t.categories.includes(c)?'checked':''}>${e(c)}</label>`).join('')}</div><p class="field-error" id="category-error" aria-live="polite"></p></fieldset><label>언급량 <span class="required">회의·프로젝트 문서 기준 1~5점</span><input name="importance" type="number" min="1" max="5" step="1" value="${t.importance}" required></label>${[['definition','뜻','필수'],['explanation','업무 관련 예시','선택']].map(([name,label,req])=>`<label>${label} <span class="${req==='필수'?'required':'optional'}">${req}</span><textarea name="${name}" maxlength="20000" rows="${name==='definition'?6:4}" ${req==='필수'?'required':''}>${e(t[name])}</textarea></label>`).join('')}<label>참고 출처 <span class="optional">선택 · 한 줄에 URL 하나</span><textarea name="sources" rows="3">${e(t.sources.map(s=>s.url).join('\n'))}</textarea></label><div id="form-error" role="alert"></div><div class="form-actions"><button type="submit" class="btn primary">저장</button>${button('취소','cancel','secondary')}</div>${term?`<div class="delete-area">${button('이 단어 삭제','delete','danger')}</div>`:''}</form></section>`);
  const sourcesField=main.querySelector('textarea[name="sources"]').closest('label');
  sourcesField.insertAdjacentHTML('beforebegin',`<label>유의어 <span class="optional">선택</span><textarea name="synonyms" maxlength="5000" rows="3">${e(t.synonyms)}</textarea></label><label>반의어 <span class="optional">선택</span><textarea name="antonyms" maxlength="5000" rows="3">${e(t.antonyms)}</textarea></label>`);
 }
@@ -365,7 +527,7 @@ async function saveForm(form){
  const sources=String(values.get('sources')).split('\n').map(x=>x.trim()).filter(Boolean);
  if(sources.some(url=>!/^https?:\/\//i.test(url))){form.querySelector('#form-error').textContent='참고 출처는 https:// 또는 http://로 시작하는 URL을 입력해주세요.';return;}
  let sourceObjects;try{sourceObjects=sources.map(url=>({title:new URL(url).hostname,url}));}catch{form.querySelector('#form-error').textContent='참고 출처의 URL 형식을 확인해주세요.';return;}
- const value={id:editing?.id||'term-'+crypto.randomUUID(),...Object.fromEntries(['term','englishTerm','imageUrl','definition','explanation','example','synonyms','antonyms'].map(key=>[key,values.get(key)])),categories,importance:Number(values.get('importance')),sources:sourceObjects};
+ const value={id:editing?.id||'term-'+crypto.randomUUID(),...Object.fromEntries(['term','englishTerm','imageUrl','definition','explanation','synonyms','antonyms'].map(key=>[key,values.get(key)])),example:'',categories,importance:Number(values.get('importance')),sources:sourceObjects};
  busy=true;const submit=form.querySelector('[type=submit]');submit.disabled=true;submit.textContent='저장 중…';form.querySelector('#form-error').textContent='';
  try{await writeTerm(value,editing);dirty=false;terms=await loadCatalog();adminList();message('단어를 저장했어요.');}catch(err){form.querySelector('#form-error').textContent=err.message;}finally{busy=false;if(submit.isConnected){submit.disabled=false;submit.textContent='저장';}}
 }
@@ -396,11 +558,11 @@ main.addEventListener('submit',async ev=>{
 });
 main.addEventListener('click',async ev=>{
  if(ev.target.matches('.pickle-prompt-dialog')){ev.target.close();return;}
+ if(ev.target.closest('.word-term a'))wordScroll=window.scrollY;
  const target=ev.target.closest('[data-action]');
  if(!target){
   const card=ev.target.closest('.flashcard');
-  if(suppressFlip){suppressFlip=false;return;}
-  if(card&&!ev.target.closest('a,button,input,textarea,select,summary,details')&&!window.getSelection()?.toString())flipCard();
+  suppressFlip=false;
   return;
  }
  if(target.disabled)return;const action=target.dataset.action;
@@ -413,9 +575,10 @@ main.addEventListener('click',async ev=>{
    case 'close-pickle-prompt':target.closest('dialog')?.close();break;
    case 'start':scope=target.dataset.category||scope;await startStudyOnDemand(target);break;
    case 'review':await startStudyOnDemand(target,'review');break;
+   case 'word-rate':rateWord(target);break;
+   case 'listen':await toggleListening();break;
   case 'undo-rating':undoRating();break;
   case 'redo-rating':redoRating();break;
-  case 'flip':flipCard();break;
   case 'to-study':session=null;if(location.hash!=='#/study')location.hash='#/study';else await openStudy();break;
   case 'exit':session=null;if(location.hash==='#/study')await openStudy();else home();break;
   case 'next':{const s=session;if(s.mode==='normal')begin();else begin(s.mode==='page'?'page':'review',s.remaining);break;}
@@ -480,7 +643,7 @@ async function openStudy(){
  catch(error){if(location.hash===requestedHash){status.textContent=error.message;main.querySelectorAll('.skeleton-grid,.study-entry .ai-group-title').forEach(node=>node.remove());main.querySelector('.study-entry .start-actions')?.remove();offer('retry');}return;}
  finally{stopWatching();}
  if(location.hash!==requestedHash)return;
- render(`<div class="home-sections wordbook"><h1 class="sr-only" tabindex="-1">단어장</h1>${studyFieldSection(false)}</div>`,{wide:true});
+ showWordbook();
 }
 async function openTerm(){
  const requestedHash=location.hash;
@@ -493,7 +656,7 @@ async function openTerm(){
   const term=terms.find(item=>item.id===id);
   if(!term)return empty('이 단어를 찾을 수 없어요.','삭제되었거나 링크가 변경되었을 수 있어요.');
   const english=bilingual(term);
-  render(`<section class="study-shell term-detail"><article class="flashcard back">${tags(term)}<div class="term-heading"><p class="eyebrow">단어 뜻</p><h1 tabindex="-1">${e(term.term)}</h1>${english?`<p class="english">${e(english)}</p>`:''}</div>${referenceMedia(term)}<div class="definition"><p class="preserve">${e(term.definition)}</p>${exampleBlock(term.explanation,'업무 관련 예시')}${exampleBlock(term.example,'상황 예시')}${relationBlock(term.synonyms,'비슷한 말')}${relationBlock(term.antonyms,'반대말')}${term.sources.length?`<details class="references"><summary>참고 자료</summary>${term.sources.map(src=>`<a href="${e(src.url)}" target="_blank" rel="noopener noreferrer">${e(src.title)}</a>`).join('')}</details>`:''}</div></article><div class="card-footer"><a href="#/study">다른 단어 학습하기</a></div></section>`);
+  render(`<section class="study-shell term-detail"><div class="term-back"><a href="#/study"><span aria-hidden="true">← </span>단어목록으로 돌아가기</a></div><article class="flashcard back">${tags(term).replace(/<\/div>$/,`<div class="term-actions">${listenButton()}${checkButton(term)}</div></div>`)}<div class="term-heading"><p class="eyebrow">단어 뜻</p><h1 tabindex="-1">${e(term.term)}</h1>${english?`<p class="english">${e(english)}</p>`:''}</div>${referenceMedia(term)}<div class="definition"><p class="preserve">${e(term.definition)}</p>${exampleBlock(term)}${storyBlock(term)}${relationBlock(term.synonyms,'비슷한 말')}${relationBlock(term.antonyms,'반대말')}${term.sources.length?`<details class="references"><summary>참고 자료</summary>${term.sources.map(src=>`<a href="${e(src.url)}" target="_blank" rel="noopener noreferrer">${e(src.title)}</a>`).join('')}</details>`:''}</div></article></section>`,{wide:true});
  }catch{
   if(location.hash===requestedHash)render(`<section class="empty-state"><h1 tabindex="-1">단어를 불러오지 못했어요.</h1><p>잠시 후 다시 시도해주세요.</p>${button('다시 시도','retry')}</section>`);
  }
@@ -511,11 +674,13 @@ function searchScreen(){
 }
 // The goal screen is one screen per class: my card first, my classmates' cards after it.
 // ‘#/goal/<class>/<n>’, from a search result, opens that class at that teammate’s card.
-function goal(){const [,team,member]=location.hash.match(/^#\/goal\/([^/]+)\/(\d+)$/)||[];session=null;dirty=false;render(`<div class="home-sections goal"><h1 class="sr-only" tabindex="-1">다이어리</h1><section class="study-field-section" aria-labelledby="menu-page-title"><div class="start-panel"></div></section></div>`,{wide:true});mountGoalBoard(main.querySelector('.goal .start-panel'),window,team?{open:{team:decodeURIComponent(team),member}}:undefined);}
+function goal(){const [,team,member]=location.hash.match(/^#\/goal\/([^/]+)\/(\d+)$/)||[];session=null;dirty=false;render(`<div class="home-sections goal"><h1 class="sr-only" tabindex="-1">학습 현황</h1><section class="study-field-section" aria-labelledby="menu-page-title"><div class="start-panel"></div></section></div>`,{wide:true});mountGoalBoard(main.querySelector('.goal .start-panel'),window,team?{open:{team:decodeURIComponent(team),member}}:undefined);}
+// 자료실: the board in library.js.
+function library(){session=null;dirty=false;render(libraryMarkup(e),{wide:true});}
 function route(){
  // 목표 is the first screen: an address without a route opens it. 가이드 stays at #/.
  if(!location.hash)history.replaceState(null,'','#/goal');
- if(location.hash==='#/goal'||location.hash.startsWith('#/goal/'))return goal();if(location.hash.startsWith('#/search'))return searchScreen();if(location.hash.startsWith('#/term/'))return openTerm();if(location.hash.startsWith(PAGE_STUDY_PREFIX))return openPageStudy();if(location.hash==='#/study')return openStudy();if(location.hash.startsWith('#/admin'))return admin();if(location.hash.startsWith('#/login'))return userAccount();return home();}
+ if(location.hash==='#/goal'||location.hash.startsWith('#/goal/'))return goal();if(location.hash.startsWith('#/search'))return searchScreen();if(location.hash.startsWith('#/term/'))return openTerm();if(location.hash.startsWith(PAGE_STUDY_PREFIX))return openPageStudy();if(location.hash==='#/study')return openStudy();if(location.hash.startsWith('#/admin'))return admin();if(location.hash==='#/library')return library();if(location.hash.startsWith('#/login'))return userAccount();return home();}
 window.addEventListener('hashchange',()=>{if(dirty&&!canLeave()){history.replaceState(null,'','#/admin');return;}dirty=false;route();});
 document.addEventListener('click',ev=>{
  const link=ev.target.closest('a[href]');

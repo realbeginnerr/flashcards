@@ -1,6 +1,7 @@
 import { firebaseConfig,adminEmail } from '../config.js';
 import { normalizeCatalog,normalizeTerm,parseState } from './core.js';
 import { identifyUser,resetUser } from './analytics.js';
+import { withAdded } from './added-terms.js';
 export const configured=Boolean(firebaseConfig?.apiKey&&firebaseConfig?.projectId&&firebaseConfig?.authDomain);
 let cloudPromise;
 export function cloud(){
@@ -14,10 +15,12 @@ export function cloud(){
   return {auth,authSDK,db:fs.getFirestore(instance),fs};
  })().catch(err=>{cloudPromise=null;throw err;});
 }
+// Words the owner removed. The live database may still hold them, so they are left out here.
+const REMOVED=new Set(['glossary-r194']);
 export async function loadCatalog(){
- if(!configured){const response=await fetch(new URL('../terms.json',import.meta.url));if(!response.ok)throw new Error('단어를 불러오지 못했어요.');return normalizeCatalog(await response.json());}
+ if(!configured){const response=await fetch(new URL('../terms.json',import.meta.url));if(!response.ok)throw new Error('단어를 불러오지 못했어요.');return normalizeCatalog(withAdded(await response.json()));}
  const {db,fs}=await cloud();const snap=await fs.getDocs(fs.collection(db,'terms'));
- const raw=snap.docs.map(doc=>({...doc.data(),id:doc.id})).sort((a,b)=>(a.position??1e9)-(b.position??1e9)||a.term.localeCompare(b.term,'ko'));
+ const raw=withAdded(snap.docs.map(doc=>({...doc.data(),id:doc.id}))).filter(t=>!REMOVED.has(t.id)).sort((a,b)=>(a.position??1e9)-(b.position??1e9)||a.term.localeCompare(b.term,'ko'));
  const terms=normalizeCatalog(raw);return terms.map((t,i)=>({...t,revision:raw[i].revision??0,position:raw[i].position??1e9}));
 }
 export async function currentAdmin(){
