@@ -297,7 +297,7 @@ export function mountGoalBoard(root,window,{teams=teamsFor(window.location?.host
   const due=team&&joined.includes(team)?dueButton(`${team.id}:mine`,dueFor(leave,team),today,{owner:team.name,canSet:Boolean(team.mineLeader)}):'';
   // The sort order of the teammates sits at the far right end of the tab bar.
   const classes=tabs().length?`<div class="team-bar">${switcher('반 고르기',tabs().map(item=>item.id===activeTeam?{...item,after:due}:item),activeTeam,'data-team-tab')}${team?.id!==OTHER&&!goal?.private?sortMarkup(sortBy,stickers?undefined:SORTS.filter(([value])=>value.startsWith('name'))):''}</div>`:'';
-  root.innerHTML=`<div class="panel-heading"><h2 id="menu-page-title"><span aria-hidden="true">📔 </span>우리 팀 <strong>다이어리</strong></h2><p class="muted">${stickers?'과제를 하나라도 하면 다꾸 스티커를 하나 드려요. ':''}팀원의 다이어리도 함께 볼 수 있어요.</p></div>${classes}${notices(team)}<ul class="grape-bunches">${bunches}${stickers&&bunches&&team?.id!==OTHER?trayMarkup():''}${people.cards}</ul>${people.note}${panel?`<dialog class="goal-dialog" aria-labelledby="goal-dialog-title">${panelMarkup()}</dialog>`:''}`;
+  root.innerHTML=`<div class="panel-heading"><h2 id="menu-page-title"><span aria-hidden="true">📔 </span><strong>학습 현황</strong></h2><p class="muted">${stickers?'과제를 하나라도 하면 다꾸 스티커를 하나 드려요. ':''}팀원의 다이어리도 함께 볼 수 있어요.</p></div>${classes}${notices(team)}<ul class="grape-bunches">${bunches}${stickers&&bunches&&team?.id!==OTHER?trayMarkup():''}${people.cards}</ul>${people.note}${panel?`<dialog class="goal-dialog" aria-labelledby="goal-dialog-title">${panelMarkup()}</dialog>`:''}`;
   const dialog=root.querySelector('.goal-dialog');
   if(dialog){
    dialog.showModal?.();
