@@ -32,5 +32,5 @@ const chevron='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5
 export function libraryMarkup(e,posts=LIBRARY_POSTS){
  const items=posts.map((post,i)=>`<li><details class="board-item"${i?'':' open'}><summary><span class="board-title">${e(post.title)}</span><span class="board-date">${e(post.date)}</span>${chevron}</summary><div class="board-body">${post.link?`<p class="board-link">GitHub: <a href="${e(post.link)}" target="_blank" rel="noopener noreferrer">${e(post.link)}<span class="sr-only">(새 창에서 열기)</span></a></p>`:''}<p class="preserve">${e(post.body)}</p></div></details></li>`).join('');
  const content=posts.length?`<ul class="board">${items}</ul>`:'<p class="board-empty">등록된 자료가 아직 없어요.</p>';
- return `<div class="home-sections library"><section class="study-field-section" aria-labelledby="menu-page-title"><div class="start-panel"><div class="panel-heading"><h1 id="menu-page-title" tabindex="-1">자료실</h1></div>${content}</div></section></div>`;
+ return `<div class="home-sections library"><h1 class="sr-only" tabindex="-1">자료실</h1><section class="study-field-section" aria-labelledby="menu-page-title"><div class="start-panel"><div class="panel-heading"><h2 id="menu-page-title"><span aria-hidden="true">📂 </span><strong>자료실</strong></h2><p class="muted">내 AI를 잘 쓰는 데 도움이 되는 자료를 모아 두었어요</p></div>${content}</div></section></div>`;
 }
