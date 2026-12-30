@@ -84,7 +84,9 @@ AI에게 랜딩 페이지를 부탁하면 긴 코드를 대화에 늘어놓는 �
 import {REWORDED} from './reworded-terms.js';
 import {polite} from './polite.js';
 // Applied last, so the texts above are still matched as they were written.
-const politeTerm=term=>({...term,...Object.fromEntries(['definition','explanation','example','synonyms','antonyms'].filter(key=>typeof term[key]==='string').map(key=>[key,polite(term[key])]))});
+// Read aloud, a slash between words sounds odd, so these two are written the way they are said.
+const said=text=>polite(text).replaceAll('웹/앱','웹이나 앱').replaceAll('UX/UI','UX와 UI');
+const politeTerm=term=>({...term,...Object.fromEntries(['definition','explanation','example','synonyms','antonyms'].filter(key=>typeof term[key]==='string').map(key=>[key,said(term[key])]))});
 const reword=term=>{
  const pair=REWORDED.get(term.id);
  return pair&&term.definition.includes(pair[0])?{...term,definition:term.definition.replace(pair[0],pair[1])}:term;

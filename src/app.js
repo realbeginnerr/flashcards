@@ -203,7 +203,7 @@ function speakWord(term,done){
  const story=TERM_STORIES[term.id]?.replaceAll('**','');
  // The subheadings written on the screen are read too, each before its text.
  const body=[term.definition,term.explanation&&`업무 관련 예시\n${term.explanation}`,story&&`관련 이야기\n${story}`].filter(Boolean).join('\n');
- const parts=[term.term,...body.split(/(?<=[.?!])\s+|\n+/)].flatMap(part=>pieces(part.trim())).map(part=>part.trim()).filter(Boolean);
+ const parts=[term.term,...body.split(/(?<=[.?!])\s+|\n+/)].flatMap(part=>pieces(part.replace(/(?<=[A-Z])\/(?=[A-Z])/g,' ').trim())).map(part=>part.trim()).filter(Boolean);
  let i=0;
  const say=()=>{
   if(!listening)return;
