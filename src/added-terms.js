@@ -81,12 +81,16 @@ AI에게 랜딩 페이지를 부탁하면 긴 코드를 대화에 늘어놓는 �
 [디자인 시스템에서]
 "색은 직접 넣지 말고 토큰을 써 주세요."라는 요청을 받을 수 있다. 예를 들어 주요 색에 color-primary라는 이름을 붙여 여러 버튼에 쓰면, 값을 한 번 바꿔 모두 함께 바꿀 수 있다. 정식 이름은 '디자인 토큰'이다.`},
 ];
-import {REWORDED} from './reworded-terms.js';
+import {REWORDED,ADDED_WHY} from './reworded-terms.js';
 import {polite} from './polite.js';
 // Applied last, so the texts above are still matched as they were written.
 // Read aloud, a slash between words sounds odd, so these two are written the way they are said.
 const said=text=>polite(text).replaceAll('웹/앱','웹이나 앱').replaceAll('UX/UI','UX와 UI');
 const politeTerm=term=>({...term,...Object.fromEntries(['definition','explanation','example','synonyms','antonyms'].filter(key=>typeof term[key]==='string').map(key=>[key,said(term[key])]))});
+const explain=term=>{
+ const pair=ADDED_WHY.get(term.id);
+ return pair&&term.explanation?.includes(pair[0])&&!term.explanation.includes(pair[1].trim())?{...term,explanation:term.explanation.replace(pair[0],pair[0]+pair[1])}:term;
+};
 const reword=term=>{
  const pair=REWORDED.get(term.id);
  return pair&&term.definition.includes(pair[0])?{...term,definition:term.definition.replace(pair[0],pair[1])}:term;
@@ -108,7 +112,7 @@ const REWRITTEN=[
 // Now inside the one 토큰 card: AI 토큰 and 디자인 토큰. They stay in the database, and are only left out of the site.
 const MERGED=new Set(['glossary-r128','glossary-r128-part-2']);
 export function withAdded(terms){
- const rewritten=terms.filter(term=>!MERGED.has(term.id)).map(reword).map(term=>{
+ const rewritten=terms.filter(term=>!MERGED.has(term.id)).map(reword).map(explain).map(term=>{
   const next=REWRITTEN.find(item=>item.id===term.id&&item.was===term.definition);
   if(!next)return term;
   if(next.add)return {...term,term:next.term??term.term,example:[term.example,next.add].filter(Boolean).join('\n\n')};
