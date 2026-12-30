@@ -82,6 +82,9 @@ AI에게 랜딩 페이지를 부탁하면 긴 코드를 대화에 늘어놓는 �
 "색은 직접 넣지 말고 토큰을 써 주세요."라는 요청을 받을 수 있다. 예를 들어 주요 색에 color-primary라는 이름을 붙여 여러 버튼에 쓰면, 값을 한 번 바꿔 모두 함께 바꿀 수 있다. 정식 이름은 '디자인 토큰'이다.`},
 ];
 import {REWORDED} from './reworded-terms.js';
+import {polite} from './polite.js';
+// Applied last, so the texts above are still matched as they were written.
+const politeTerm=term=>({...term,...Object.fromEntries(['definition','explanation','example','synonyms','antonyms'].filter(key=>typeof term[key]==='string').map(key=>[key,polite(term[key])]))});
 const reword=term=>{
  const pair=REWORDED.get(term.id);
  return pair&&term.definition.includes(pair[0])?{...term,definition:term.definition.replace(pair[0],pair[1])}:term;
@@ -110,5 +113,5 @@ export function withAdded(terms){
   return {...term,definition:next.definition,explanation:next.explanation,example:''};
  });
  const has=added=>terms.some(term=>term.id===added.id||term.term===added.term);
- return [...rewritten,...ADDED_TERMS.filter(added=>!has(added))];
+ return [...rewritten,...ADDED_TERMS.filter(added=>!has(added))].map(politeTerm);
 }

@@ -1,7 +1,8 @@
+import {polite} from './polite.js';
 // '관련 이야기' of a word: something fun connected to it, 500 characters at most with spaces.
 // Only checked facts; what is only told is written as told. Sources are noted above each story.
 // A line break starts a new paragraph, and **words** are shown in bold.
-export const TERM_STORIES={
+const STORIES={
  // 5 Whys (the owner's text of 2026-12-22, rewritten in the site's voice)
  // Source not given, and searching did not find this project, so the designer is not named (owner, 2026-12-28).
  'glossary-r108':`한 디자이너가 대학원 과정에서 13주 동안 진행한 모바일 앱 프로젝트가 있다. 출발점은 아주 일상적인 불편함이었다.
@@ -26,3 +27,4 @@ export const TERM_STORIES={
 스킬이 100개라도 AI는 전부 읽지 않는다. 처음에는 이름과 설명만 보고, 맡은 일에 맞는 것을 찾았을 때 자세한 지침을 펼친다. 필요한 정보만 그때 보여 주는 화면 설계와 닮았다.
 2025년 12월에는 이 형식이 누구나 쓸 수 있는 공개 표준이 됐다. 코딩을 몰라도 자신의 디자인 노하우를 적어 두면, 이 형식을 지원하는 여러 AI에서 다시 꺼내 쓸 수 있다.`,
 };
+export const TERM_STORIES=Object.fromEntries(Object.entries(STORIES).map(([id,story])=>[id,polite(story)]));

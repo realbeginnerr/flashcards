@@ -2,6 +2,7 @@ import test from 'node:test';
 import {libraryMarkup} from '../src/library.js';
 import assert from 'node:assert/strict';
 import {withAdded} from '../src/added-terms.js';
+import {polite} from '../src/polite.js';
 import {readFile} from 'node:fs/promises';
 import {Window} from 'happy-dom';
 import * as core from '../src/core.js';
@@ -213,7 +214,7 @@ test('a word with a story shows it under 관련 이야기, within 500 characters
  assert.ok(!published.some(term=>term.term==='AI 토큰'||term.term==='디자인 토큰'));
  assert.ok(published.some(term=>term.term==='접근 토큰'));
  const funnel=published.find(term=>term.id==='glossary-r201');
- assert.ok(funnel.explanation.includes('AARRR')&&funnel.explanation.startsWith(terms.find(term=>term.id==='glossary-r201').explanation));
+ assert.ok(funnel.explanation.includes('AARRR')&&funnel.explanation.startsWith(polite(terms.find(term=>term.id==='glossary-r201').explanation)));
  assert.notEqual(published.find(term=>term.id==='glossary-r154').definition,terms.find(term=>term.id==='glossary-r154').definition);
  // A text the admin saved in the database wins over the one written in the code.
  assert.equal(withAdded([{id:'glossary-r154',term:'스킬',definition:'관리자가 고친 글'}])[0].definition,'관리자가 고친 글');
