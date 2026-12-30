@@ -422,10 +422,10 @@ main#main .admin-login form{max-width:500px}
 /* 자료실: every post is open; its title row is 48 high with side padding 16, text 16px. */
 .board{display:flex;flex-direction:column;gap:var(--space-06);margin:0;padding:0;list-style:none}
 .board-item{background:var(--background);border-radius:var(--radius-md)}
-.board-head{border-bottom:var(--border-width-sm) solid var(--border-subtle);display:flex;align-items:center;gap:var(--space-05);min-height:var(--control-height-lg);margin:0;padding:var(--space-03) var(--space-05);font-size:inherit}
+.board-head{border-bottom:var(--border-width-sm) solid var(--border-subtle);display:flex;align-items:center;gap:var(--space-05);min-height:var(--control-height-lg);margin:0;padding:var(--space-03) var(--space-07);font-size:inherit}
 .board-title{flex:1;min-width:0;font-size:var(--type-heading-02-size);font-weight:var(--weight-semibold)}
 .board-date{flex:none;color:var(--text-secondary);font-weight:var(--weight-regular)}
-.board-body{margin:0;padding:var(--space-05) var(--space-05) var(--space-06)}
+.board-body{margin:0;padding:var(--space-05) var(--space-07) var(--space-06)}
 .board-empty{padding:var(--space-09) var(--space-05);background:var(--background);text-align:center}
 .board-table{width:100%;margin:var(--space-05) 0 var(--space-06);border-collapse:collapse;text-align:left}
 .board-table th,.board-table td{height:var(--control-height-lg);padding:var(--space-03) var(--space-05);border-bottom:var(--border-width-sm) solid var(--border-subtle);text-align:left;vertical-align:middle}
