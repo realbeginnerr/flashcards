@@ -3,15 +3,18 @@ import assert from 'node:assert/strict';
 import {Window} from 'happy-dom';
 import {initArticleQuiz} from '../src/article-quiz.js';
 import {renderWebDevelopmentPage,renderAppDevelopmentPage} from '../scripts/development-article.mjs';
+import {renderThreadPage} from '../scripts/thread-article.mjs';
+import {renderDetailDesignerPage} from '../scripts/detail-designer-article.mjs';
+import {renderUxuiDesignerPage} from '../scripts/uxui-designer-article.mjs';
 
-test('every step of the development guides ends with one quiz that answers right or wrong',async()=>{
- for(const render of [renderWebDevelopmentPage,renderAppDevelopmentPage]){
+test('every step of every guide ends with one quiz that answers right or wrong',async()=>{
+ for(const [render,steps] of [[renderWebDevelopmentPage,7],[renderAppDevelopmentPage,7],[renderThreadPage,7],[renderDetailDesignerPage,7],[renderUxuiDesignerPage,10]]){
   const win=new Window();
   try{
    const doc=win.document;
    doc.write((await render()).replace(/<script\b[^>]*>[\s\S]*?<\/script>/g,'').replace(/<link\b[^>]*>/g,''));
    const quizzes=[...doc.querySelectorAll('.quiz')];
-   assert.equal(quizzes.length,7);
+   assert.equal(quizzes.length,steps,render.name);
    for(const quiz of quizzes){
     const next=quiz.nextElementSibling;
     assert.ok(next.matches('h2, .step-anchor'),'the quiz closes its step');
