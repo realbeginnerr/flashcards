@@ -23,5 +23,22 @@ Unsplash에서 받은 사진은 Unsplash 사용 조건(https://unsplash.com/lice
 | r026-story.jpg | 크게 확대한 화면의 점 | https://unsplash.com/photos/AkYGy_ymFqo |
 | r027-memo.jpg | 서 있는 기린 | https://unsplash.com/photos/QdIQRkERGzA |
 | r027-story.jpg | 휴대폰 화면을 누르는 손가락 | https://unsplash.com/photos/5SFiVF4lfnM |
+| r030-memo.jpg | 지도 위에 길을 적는 손 | https://unsplash.com/photos/qoAIlAmLJBU |
+| r030-story.jpg | 화면에 펜으로 선을 긋는 손 | https://unsplash.com/photos/3R3sNikjVnA |
+| r031-memo.jpg | 칸을 채워 가는 십자수 | https://unsplash.com/photos/uJ4twg_-7gA |
+| r031-story.jpg | 오래된 흑백 사진들 | https://unsplash.com/photos/spAkZnUleVw |
+| r037-memo.jpg | 겹쳐 쌓인 사진들 | https://unsplash.com/photos/5ABow0uVv_k |
+| r039-memo.jpg | 망치와 펜치 같은 공구 | https://unsplash.com/photos/Rf9eElW3Qxo |
+| r040-memo.jpg | 펜으로 쓴 손글씨 | https://unsplash.com/photos/y02jEX_B0O0 |
+| r040-story.jpg | 붓으로 글씨를 쓰는 모습 | https://unsplash.com/photos/zHwWnUDMizo |
+| r044-memo.jpg | 가게 진열창 | https://unsplash.com/photos/EsFiZO1WXMA |
+| r045-memo.jpg | 그릇에 담긴 김치 | https://unsplash.com/photos/78jWkCp_jdM |
+| r045-story.jpg | 구긴 종이와 종이비행기 | https://unsplash.com/photos/Lyl8RL7imrw |
+| r047-memo.jpg | 줄이 만나는 곳에 놓인 바둑돌 | https://unsplash.com/photos/xdXxY5C9PUo |
+| r047-story.jpg | 불 위의 석쇠 | https://unsplash.com/photos/Aqot8S_Keb8 |
+| r048-memo.jpg | 사진첩을 넘기는 손 | https://unsplash.com/photos/73OJLcahQHg |
+| r048-story.jpg | 돋보기 | https://unsplash.com/photos/afW1hht0NSs |
+| r049-memo.jpg | 물감이 묻은 팔레트 | https://unsplash.com/photos/rixN0q0IamQ |
+| r049-story.jpg | 커피 컵 | https://unsplash.com/photos/FWIV8I2h-s0 |
 
 server.jpg, meeting.jpg, postit.png, waiter.jpg는 대표님이 준 파일이며 출처를 확인하지 못했다.

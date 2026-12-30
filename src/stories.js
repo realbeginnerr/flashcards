@@ -49,5 +49,19 @@ const STORIES={
  'glossary-r026':"'픽셀'은 두 낱말을 줄여 붙인 말이에요.\n그림이라는 영어 'picture'와 조각이라는 영어 'element'가 합쳐졌어요.\n그림을 이루는 조각이라는 뜻이에요. 1965년 미국 연구자 프레드 빌링슬리의 논문에 실린 기록이 있어요.",
  // https://support.google.com/accessibility/android/answer/7101858
  'glossary-r027':"손가락에게도 필요한 높이가 있어요.\n구글은 누르는 부분의 가로와 세로를 48 이상으로 하라고 권해요.\n여기서 48은 휴대폰 화면에서 약 9밀리미터예요.\n버튼이 이보다 작으면 옆의 것을 잘못 누르기 쉽기 때문이에요.",
+ // https://en.wikipedia.org/wiki/Sketchpad https://spectrum.ieee.org/sketchpad
+ 'glossary-r030':"화면에 선을 직접 그리던 첫 프로그램이 있어요.\n1963년 무렵 이반 서덜랜드가 '스케치패드'를 만들었어요.\n사람이 빛이 나는 펜으로 화면에 대고 선을 그렸어요.\n프로그램은 그림을 점이 아니라 선과 모양으로 기억했어요.",
+ // https://www.nist.gov/node/1697961
+ 'glossary-r031':"첫 컴퓨터 사진 가운데 하나는 아기 얼굴이었어요.\n1957년 미국의 연구원 러셀 커시는 석 달 된 아들의 사진을 컴퓨터에 넣었어요.\n그 그림은 가로 176칸, 세로 176칸이었어요.\n지금 휴대폰 사진과 비교하면 아주 거친 그림이에요.",
+ // https://news.stanford.edu/stories/2005/06/youve-got-find-love-jobs-says
+ 'glossary-r040':"글씨 수업이 컴퓨터를 바꾼 이야기예요.\n애플을 만든 스티브 잡스는 대학에서 글씨를 아름답게 쓰는 수업을 들었어요.\n10년 뒤 매킨토시 컴퓨터를 만들 때 그 수업이 떠올랐다고 말했어요.\n그래서 여러 글꼴이 컴퓨터에 담겼다고 해요.",
+ // https://www.etymonline.com/word/project
+ 'glossary-r045':"'프로젝트'는 원래 '앞으로 던진 것'이었어요.\n옛 라틴어에서 온 말이기 때문이에요.\n공을 앞으로 던지듯 할 일을 미리 앞에 그려 본다고 기억하면 쉬워요.",
+ // https://www.merriam-webster.com/dictionary/grid
+ 'glossary-r047':"'그리드'의 친척은 고기 굽는 석쇠예요.\n영어로 석쇠를 '그리드아이언'이라고 해요.\n이 긴 말이 짧아져 그리드가 되었어요.\n석쇠의 가로세로 살을 떠올리면 모양이 바로 그려져요.",
+ // https://www.google.com/intl/en/about/company/ https://en.wikipedia.org/wiki/PageRank
+ 'glossary-r048':"구글에는 말장난 같은 이름이 있어요.\n검색 결과의 순서를 정하는 방법을 '페이지랭크'라고 해요.\n웹 페이지의 순위라는 뜻처럼 들려요.\n그런데 만든 사람 래리 페이지의 성도 페이지예요.",
+ // #C0FFEE = rgb(192,255,238), checked by arithmetic
+ 'glossary-r049':"색 이름표에는 '커피'도 숨어 있어요.\n16진수에는 A부터 F까지 글자가 있어서 낱말처럼 적을 수 있어요.\n#C0FFEE는 영어 coffee(커피)를 닮았어요.\n그런데 실제로 넣어 보면 갈색이 아니라 옅은 민트색이에요.",
 };
 export const TERM_STORIES=Object.fromEntries(Object.entries(STORIES).map(([id,story])=>[id,polite(story)]));
