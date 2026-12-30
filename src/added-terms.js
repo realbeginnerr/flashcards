@@ -87,9 +87,12 @@ import {polite} from './polite.js';
 // Read aloud, a slash between words sounds odd, so these two are written the way they are said.
 const said=text=>polite(text).replaceAll('웹/앱','웹이나 앱').replaceAll('UX/UI','UX와 UI');
 const politeTerm=term=>({...term,...Object.fromEntries(['definition','explanation','example','synonyms','antonyms'].filter(key=>typeof term[key]==='string').map(key=>[key,said(term[key])]))});
+// The live database may still keep this paragraph in the older example field.
 const explain=term=>{
  const pair=ADDED_WHY.get(term.id);
- return pair&&term.explanation?.includes(pair[0])&&!term.explanation.includes(pair[1].trim())?{...term,explanation:term.explanation.replace(pair[0],pair[0]+pair[1])}:term;
+ if(!pair||[term.explanation,term.example].some(text=>text?.includes(pair[1].trim())))return term;
+ const key=['explanation','example'].find(name=>term[name]?.includes(pair[0]));
+ return key?{...term,[key]:term[key].replace(pair[0],pair[0]+pair[1])}:term;
 };
 const reword=term=>{
  const pair=REWORDED.get(term.id);
