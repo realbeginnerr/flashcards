@@ -472,9 +472,9 @@ test('header shows only the logo name without a side tagline',async()=>{
   assert.equal(ui.doc.querySelector('.header-login').getAttribute('aria-label'),'내 계정');
   assert.equal(ui.doc.querySelector('.header-login').getAttribute('href'),'#/login');
   assert.equal(ui.doc.querySelector('.header-admin'),null);
-  assert.deepEqual([...ui.doc.querySelectorAll('.header-menu-link')].map(link=>[link.textContent,link.getAttribute('href')]).flat(),['학습 현황','#/goal','학습 과제','#/','단어장','#/study','자료실','#/library']);
-  assert.equal(ui.doc.querySelector('.header-menu-link[aria-current="page"]').textContent,'학습 과제');
-  assert.equal(ui.doc.title,'학습 과제');
+  assert.deepEqual([...ui.doc.querySelectorAll('.header-menu-link')].map(link=>[link.textContent,link.getAttribute('href')]).flat(),['학습 현황','#/goal','학습 가이드','#/','단어장','#/study','자료실','#/library']);
+  assert.equal(ui.doc.querySelector('.header-menu-link[aria-current="page"]').textContent,'학습 가이드');
+  assert.equal(ui.doc.title,'학습 가이드');
  }finally{ui.close();}
 });
 test('자료실 opens a post in place, without leaving the list',async()=>{

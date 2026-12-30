@@ -7,7 +7,7 @@ import {isDisbanded,loadLeave,teamsFor} from './team.js';
 export const SEARCH_LIMIT=5;
 const normalize=value=>String(value||'').trim().normalize('NFKC').toLocaleLowerCase();
 // Menu order: 목표, 가이드, 단어장.
-const GROUPS=[['goal','학습 현황'],['guide','학습 과제'],['study','단어장']];
+const GROUPS=[['goal','학습 현황'],['guide','학습 가이드'],['study','단어장']];
 
 export function searchHash(query,from){return `#/search?q=${encodeURIComponent(query)}&from=${from}`;}
 export function parseSearch(hash){
