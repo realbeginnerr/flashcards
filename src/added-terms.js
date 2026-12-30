@@ -84,6 +84,7 @@ AI에게 랜딩 페이지를 부탁하면 긴 코드를 대화에 늘어놓는 �
 import {REWORDED,RETOLD} from './reworded-terms.js';
 import {polite} from './polite.js';
 import {askedAfter} from './questions.js';
+import {plainTerm} from './plain-words.js';
 // Applied last, so the texts above are still matched as they were written.
 // Read aloud, a slash between words sounds odd, so these two are written the way they are said.
 const said=text=>polite(text).replaceAll('웹/앱','웹이나 앱').replaceAll('UX/UI','UX와 UI');
@@ -121,5 +122,5 @@ export function withAdded(terms){
   return {...term,definition:next.definition,explanation:next.explanation,example:''};
  });
  const has=added=>terms.some(term=>term.id===added.id||term.term===added.term);
- return [...rewritten,...ADDED_TERMS.filter(added=>!has(added))].map(politeTerm).map(askedAfter);
+ return [...rewritten,...ADDED_TERMS.filter(added=>!has(added))].map(politeTerm).map(plainTerm).map(askedAfter);
 }
