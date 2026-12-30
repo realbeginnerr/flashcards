@@ -425,7 +425,6 @@ main#main .admin-login form{max-width:500px}
 .board-item{padding:var(--space-06);background:var(--background);border:var(--border-width-sm) solid var(--border-subtle);border-radius:var(--radius-xl)}
 .board-head{margin:0 0 var(--space-06)}
 .board-title{margin:0;font-size:var(--type-heading-04-size);line-height:var(--type-heading-04-line);font-weight:var(--weight-regular);letter-spacing:0}
-.board-date{margin:var(--space-03) 0 0;font-size:var(--type-body-expressive-size);line-height:22px;color:var(--text-secondary)}
 .board-body{margin:0}
 .board-body>:last-child{margin-bottom:0}
 .board-empty{padding:var(--space-09) var(--space-05);background:var(--background);text-align:center}
