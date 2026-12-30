@@ -4,7 +4,7 @@ import {polite} from './polite.js';
 // A line break starts a new paragraph, and **words** are shown in bold.
 const STORIES={
  // 서버 (the owner approved this text on 2026-12-30). https://home.cern/science/computing/the-birth-of-the-web/short-history-web/
- 'glossary-r167':`전원을 끄지 마세요!
+ 'glossary-r167':`"전원을 끄지 마세요!"
 세계 첫 웹 서버에는 손으로 쓴 쪽지가 붙어 있었어요. 웹을 만든 팀 버너스리가 유럽의 CERN이라는 연구소에서 쓰던 컴퓨터였어요. 쪽지에는 빨간 잉크로 이렇게 적혀 있었어요. "이 기계는 서버예요. 전원을 끄지 마세요!!"
 서버가 꺼지면 다른 컴퓨터가 홈페이지를 받아 올 수 없거든요. 그래서 지금도 서버는 밤낮없이 켜 두는 경우가 많아요.`,
  // 5 Whys (the owner's text of 2026-12-22, rewritten in the site's voice)
