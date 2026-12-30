@@ -22,7 +22,7 @@ function quiz(rows,name){
  const explain=rest.find(row=>row.startsWith('> '))?.slice(2)??'';
  if(options.filter(row=>row.startsWith('*')).length!==1)throw new Error('A quiz needs exactly one right answer: '+question);
  const choices=options.map((row,i)=>`<label class="quiz-option"><input type="radio" name="${name}" value="${i}"><span>${escape(row.slice(2))}</span></label>`).join('');
- return `<fieldset class="quiz" data-answer="${answer}" data-explain="${escape(explain)}"><legend><span aria-hidden="true">💡 </span>퀴즈 | ${escape(question)}</legend>${choices}<p class="quiz-result" role="status"></p></fieldset>`;
+ return `<fieldset class="quiz" data-answer="${answer}" data-explain="${escape(explain)}"><legend><span aria-hidden="true">💡 </span>퀴즈 · ${escape(question)}</legend>${choices}<p class="quiz-result" role="status"></p></fieldset>`;
 }
 export function renderArticle(markdown,{idPrefix='section'}={}){
  const headings=[];
