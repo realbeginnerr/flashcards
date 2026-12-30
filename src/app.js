@@ -42,7 +42,7 @@ const exampleBlock=term=>term.explanation?`<section class="definition-example"><
 const memoryBlock=term=>MEMORY_AIDS[term.id]?`<section class="definition-example term-memory"><h2>${MEMORY_TITLE}</h2>${sectionImage(MEMORY_IMAGES[term.id]?.file,MEMORY_IMAGES[term.id]?.alt)}<p class="preserve">${e(MEMORY_AIDS[term.id])}</p></section>`:'';
 // Words worth learning together with a word, as cards at the very bottom of its screen: three at most.
 const RELATED_WORDS={'glossary-r167':['glossary-r158','glossary-r161']};
-const relatedCard=t=>`<li><a class="related-card" href="#/term/${encodeURIComponent(t.id)}">${tags(t)}<h3>${e(t.term)}</h3>${bilingual(t)?`<p class="english">${e(bilingual(t))}</p>`:''}</a></li>`;
+const relatedCard=t=>`<li><a class="related-card" href="#/term/${encodeURIComponent(t.id)}" target="_blank" rel="noopener">${tags(t)}<h3>${e(t.term)}</h3>${bilingual(t)?`<p class="english">${e(bilingual(t))}</p>`:''}</a></li>`;
 const relatedBlock=term=>{const list=(RELATED_WORDS[term.id]??[]).map(id=>terms.find(item=>item.id===id)).filter(Boolean).slice(0,3);return list.length?`<section class="definition-example term-related"><h2>관련 단어를 함께 학습하면 더 좋아요</h2><ul class="related-list">${list.map(relatedCard).join('')}</ul></section>`:'';};
 const TERM_LOOKS={'glossary-r167':{title:'서버는 이렇게 생겼어요',image:'server.jpg'}};
 const lookBlock=term=>{const look=TERM_LOOKS[term.id];return look?`<section class="definition-example term-look"><h2>${e(look.title)}</h2>${look.image?`<img src="./images/terms/${e(look.image)}" alt="${e(term.term)} 생김새" loading="lazy">`:''}</section>`:'';};
