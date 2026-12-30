@@ -64,7 +64,7 @@ html{scroll-padding-top:140px}
 
 @media(max-width:760px){.article-body table{font-size:var(--type-small-size)}}
 /* Step quiz: a white tile without shadow (Carbon tile and radio group). */
-.quiz{margin:var(--space-07) 0 0;padding:var(--space-05);border:0;border-radius:var(--radius-md);background:var(--background);min-width:0}
+.quiz{margin:var(--space-07) 0 0;padding:var(--space-06);border:0;border-radius:var(--radius-md);background:var(--background);min-width:0}
 .quiz legend{float:left;width:100%;margin:0 0 var(--space-04);padding:0;font-weight:var(--weight-semibold)}
 .quiz-label{display:block;font-size:var(--type-label-size);color:var(--text-secondary)}
 .quiz-option{display:flex;clear:both;align-items:flex-start;gap:var(--space-03);padding:var(--space-03) 0;cursor:pointer;font-size:var(--type-body-size)}
