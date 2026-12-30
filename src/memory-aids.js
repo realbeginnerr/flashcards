@@ -1,6 +1,6 @@
-// '이 내용 까먹을 수 있어요' of a word: ties the new idea to something the reader knows,
+// '이 개념 까먹지 않게 도와드릴게요' of a word: ties the new idea to something the reader knows,
 // 500 characters at most with spaces (docs/term-definition-guide.md, section 18).
-export const MEMORY_TITLE='이 내용 까먹을 수 있어요';
+export const MEMORY_TITLE='이 개념 까먹지 않게 도와드릴게요';
 export const MEMORY_AIDS={
  // The owner approved this text on 2026-12-30.
  'glossary-r167':`지금은 확실히 이해했고 기억에 남을 것 같아도 내일이면 까먹을 수 있어요. 까먹지 않게 도와드릴게요.

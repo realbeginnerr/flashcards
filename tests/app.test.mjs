@@ -222,7 +222,7 @@ test('a word with a story shows it under 관련 이야기, within 500 characters
  const id=Object.keys(core.TERM_STORIES)[0];
  const ui=await setup({hash:'#/term/'+id});try{
   const story=ui.doc.querySelector('.term-story');
-  assert.equal(story.querySelector('h2').textContent,'관련 이야기');
+  assert.equal(story.querySelector('h2').textContent,'이와 관련된 재미있는 이야기');
   assert.equal(story.querySelector('p').textContent,core.TERM_STORIES[id].replaceAll('**',''));
   assert.equal(Boolean(story.querySelector('strong')),core.TERM_STORIES[id].includes('**'));
  }finally{ui.close();}
@@ -245,7 +245,7 @@ test('the word screen reads its one word: name, meaning, example and story',asyn
   assert.ok(heard.includes(term.term));
   // Each subheading is its own sentence, in the order of the screen.
   const texts=said.map(item=>item.text);
-  assert.ok(texts.indexOf('회사에서 이 단어를 언제 듣거나 보게 될까요?')>0&&texts.indexOf('회사에서 이 단어를 언제 듣거나 보게 될까요?')<texts.indexOf('관련 이야기'));
+  assert.ok(texts.indexOf('회사에서 이 단어를 언제 듣거나 보게 될까요?')>0&&texts.indexOf('회사에서 이 단어를 언제 듣거나 보게 될까요?')<texts.indexOf('이와 관련된 재미있는 이야기'));
   assert.ok(heard.includes(core.TERM_STORIES[id].split('.')[0].replaceAll('**','').replace(/\s+/g,' ')));
   assert.equal(button.textContent,'음성 학습');
  }finally{ui.close();}
