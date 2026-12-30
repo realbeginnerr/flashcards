@@ -67,7 +67,7 @@ html{scroll-padding-top:140px}
 .quiz{margin:var(--space-07) 0 0;padding:calc(var(--space-06) + var(--space-02)) calc(var(--space-06) + var(--space-02)) calc(var(--space-05) + var(--space-02));border:0;border-radius:var(--radius-md);background:var(--background);min-width:0}
 .quiz legend{float:left;width:100%;margin:0 0 var(--space-04);padding:0;font-weight:var(--weight-semibold)}
 .quiz-label{display:block;font-size:var(--type-label-size);color:var(--text-secondary)}
-.quiz-option{display:flex;clear:both;align-items:flex-start;gap:var(--space-03);padding:var(--space-02) 0;cursor:pointer;font-size:var(--type-body-size)}
+.quiz-option{display:flex;clear:both;align-items:flex-start;gap:var(--space-03);padding:var(--space-01) 0;cursor:pointer;font-size:var(--type-body-size)}
 .quiz-option input{flex:none;width:16px;height:16px;margin:.25em 0 0;accent-color:var(--interactive)}
 .quiz-result{clear:both;margin:var(--space-03) 0 0;font-size:var(--type-body-size)}.quiz-result:empty{display:none}
 .quiz.is-correct .quiz-result{border-left:var(--border-width-lg) solid var(--support-success);padding-left:var(--space-04)}
