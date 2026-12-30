@@ -91,7 +91,7 @@ input:not([type=radio]):not([type=checkbox]),textarea{font-size:var(--type-body-
 @media(max-width:760px){.flashcard{touch-action:pan-y}.flashcard.is-swiping{cursor:grabbing;user-select:none}}
 .definition-example{margin-top:var(--space-06)}
 .definition-example h2{margin:0 0 var(--space-02);color:var(--text-primary);font-size:inherit;line-height:inherit;font-weight:var(--weight-semibold);letter-spacing:inherit}
-.definition-example p{margin:0}.definition-example .section-image{margin:var(--space-03) 0 var(--space-05)}
+.definition-example p{margin:0}.definition-example .section-image{margin:var(--space-03) 0 var(--space-05);aspect-ratio:3/2;object-fit:cover}
 .related-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-05);list-style:none;margin:var(--space-05) 0 0;padding:0}
 .related-card{display:block;height:100%;padding:var(--space-06);border:var(--border-width-sm) solid var(--border-subtle);border-radius:var(--radius-md);color:var(--text-primary);text-decoration:none}
 .related-card:hover{background:var(--layer-01)}

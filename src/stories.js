@@ -30,5 +30,24 @@ const STORIES={
  'glossary-r154':`똑똑한 신입 직원도 우리 회사의 버튼 규칙이나 여백 기준은 모른다. 일을 맡길 때마다 설명하는 대신 업무 매뉴얼을 건네면 어떨까? Anthropic이 2025년 10월에 소개한 'Agent Skills'가 바로 그런 매뉴얼로, 지침과 자료를 묶은 폴더다.
 스킬이 100개라도 AI는 전부 읽지 않는다. 처음에는 이름과 설명만 보고, 맡은 일에 맞는 것을 찾았을 때 자세한 지침을 펼친다. 필요한 정보만 그때 보여 주는 화면 설계와 닮았다.
 2025년 12월에는 이 형식이 누구나 쓸 수 있는 공개 표준이 됐다. 코딩을 몰라도 자신의 디자인 노하우를 적어 두면, 이 형식을 지원하는 여러 AI에서 다시 꺼내 쓸 수 있다.`,
+ // Level 1, first ten (2026-12-30): written by Claude from the sources above each story.
+ // https://news.mit.edu/2021/amplitude-analytics-0824 https://www.ycombinator.com/blog/sonalight-yc-w12-team-relaunches-as-a-new-mobile-analytics-service-amplitude
+ 'glossary-r005':"원래는 말을 알아듣는 앱을 만들던 사람들이었어요.\n앰플리튜드를 만든 사람들은 처음에 '소나라이트'라는 음성 앱을 만들었어요.\n그 앱을 살피려고 직접 만든 분석 도구가 있었어요. 다른 회사들이 그 도구를 더 탐냈어요.\n그래서 곁다리였던 도구를 주인공으로 바꿨어요. 그것이 앰플리튜드예요.",
+ // https://www.opb.org/article/2025/05/22/nike-to-start-selling-its-products-directly-on-amazon-s-us-website-again/
+ 'glossary-r007':"나이키는 아마존에서 직접 파는 일을 그만둔 적이 있어요.\n2019년에 나이키는 자기 가게에서 손님을 직접 만나겠다고 했어요.\n아마존은 미국의 큰 인터넷 시장이에요. 그런데 2025년에 나이키는 다시 아마존에서 팔겠다고 발표했어요.\n자사몰이 있어도 손님이 많은 시장은 버리기 어렵다는 이야기예요.",
+ // https://www.ebayinc.com/stories/news/meet-the-buyer-of-the-broken-laser-pointer/ https://time.com/4018841/first-item-sold-listed-ebay/
+ 'glossary-r008':"첫 손님이 사 간 물건은 고장 난 것이었어요.\n1995년, 미국의 인터넷 시장 이베이를 만든 사람이 고장 난 레이저 포인터를 올렸어요.\n레이저 포인터는 빨간 빛으로 화면을 가리키는 작은 막대예요. 그런데 이것이 14.83달러에 팔렸어요.\n산 사람은 고장 난 레이저 포인터를 모은다고 말했다고 전해져요.",
+ // https://web.media.mit.edu/~ascii/papers/norman_chapter1_2013.pdf
+ 'glossary-r013':"밀어야 할지 당겨야 할지 헷갈리는 문에는 별명이 있어요. '노먼 문'이에요.\n디자인 학자 도널드 노먼이 책에서 그런 문 이야기를 했기 때문이에요.\n노먼은 문을 못 열면 사람 탓이 아니라고 봤어요. 여는 방법을 알려 주지 않은 디자인 탓이라는 거예요.",
+ // https://home.cern/science/computing/the-birth-of-the-web/short-history-web/
+ 'glossary-r014':"세계 첫 홈페이지의 주제는 홈페이지였어요.\n유럽의 연구소 CERN에서 일하던 팀 버너스리가 만들었어요.\n그 화면은 웹이 무엇이고 어떻게 쓰는지 알려 주는 안내문이었어요. 처음 생긴 것이라 설명부터 필요했기 때문이에요.",
+ // https://gds.blog.gov.uk/2014/03/14/what-we-mean-when-we-talk-about-content-design/ https://contentdesign.london/blog/history-of-content-design-in-the-uk-government
+ 'glossary-r017':"'콘텐츠 디자이너'라는 이름은 일부러 새로 지은 것이기도 해요.\n영국 정부의 안내 홈페이지를 만들던 팀이 이 이름을 골랐어요.\n글의 틀린 글자만 고치는 일이 아니라는 것을 알리고 싶었기 때문이에요.",
+ // https://www.coca-colacompany.com/about-us/history/haddon-sundblom-and-the-coca-cola-santas
+ 'glossary-r021':"산타 할아버지는 광고의 대표 얼굴이 된 적이 있어요.\n코카콜라는 1931년에 화가 해든 선드블롬에게 산타 그림을 맡겼어요.\n이 따뜻한 산타 그림은 여러 해 동안 크리스마스 광고에 쓰였어요.\n다만 빨간 옷의 산타는 그 전에도 있었어요. 코카콜라가 처음 만든 것은 아니에요.",
+ // https://journals.spiedigitallibrary.org/conference-proceedings-of-spie/6069/606901/A-brief-history-of-pixel/10.1117/12.644941.full
+ 'glossary-r026':"'픽셀'은 두 낱말을 줄여 붙인 말이에요.\n그림이라는 영어 'picture'와 조각이라는 영어 'element'가 합쳐졌어요.\n그림을 이루는 조각이라는 뜻이에요. 1965년 미국 연구자 프레드 빌링슬리의 논문에 실린 기록이 있어요.",
+ // https://support.google.com/accessibility/android/answer/7101858
+ 'glossary-r027':"손가락에게도 필요한 높이가 있어요.\n구글은 누르는 부분의 가로와 세로를 48 이상으로 하라고 권해요.\n여기서 48은 휴대폰 화면에서 약 9밀리미터예요.\n버튼이 이보다 작으면 옆의 것을 잘못 누르기 쉽기 때문이에요.",
 };
 export const TERM_STORIES=Object.fromEntries(Object.entries(STORIES).map(([id,story])=>[id,polite(story)]));
