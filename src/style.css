@@ -419,13 +419,15 @@ main#main .admin-login form{max-width:500px}
 .btn.listen-button{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-03);width:auto;min-width:0;min-height:var(--control-height-md);height:var(--control-height-md);margin:0;padding:0 var(--space-05);white-space:nowrap}
 .listen-button svg{flex:none;width:var(--icon-sm);height:var(--icon-sm);fill:currentColor}
 
-/* 자료실: every post is open; its title row is 48 high with side padding 16, text 16px. */
+/* 자료실: every post is open, one card each. */
 .board{display:flex;flex-direction:column;gap:var(--space-06);margin:0;padding:0;list-style:none}
-.board-item{background:var(--background);border-radius:var(--radius-md)}
-.board-head{border-bottom:var(--border-width-sm) solid var(--border-subtle);display:flex;align-items:center;gap:var(--space-05);min-height:var(--control-height-lg);margin:0;padding:var(--space-03) var(--space-07);font-size:inherit}
-.board-title{flex:1;min-width:0;font-size:var(--type-heading-02-size);font-weight:var(--weight-semibold)}
-.board-date{flex:none;color:var(--text-secondary);font-weight:var(--weight-regular)}
-.board-body{margin:0;padding:var(--space-05) var(--space-07) var(--space-06)}
+/* A post card looks like the word detail card (.flashcard.back and .term-heading). */
+.board-item{padding:var(--space-06);background:var(--background);border:var(--border-width-sm) solid var(--border-subtle);border-radius:var(--radius-xl)}
+.board-head{margin:0 0 var(--space-06)}
+.board-title{margin:0;font-size:var(--type-heading-04-size);line-height:var(--type-heading-04-line);font-weight:var(--weight-regular);letter-spacing:0}
+.board-date{margin:var(--space-03) 0 0;font-size:var(--type-body-expressive-size);line-height:22px;color:var(--text-secondary)}
+.board-body{margin:0}
+.board-body>:last-child{margin-bottom:0}
 .board-empty{padding:var(--space-09) var(--space-05);background:var(--background);text-align:center}
 .board-table{width:100%;margin:var(--space-05) 0 var(--space-06);border-collapse:collapse;text-align:left}
 .board-table th,.board-table td{height:var(--control-height-lg);padding:var(--space-03) var(--space-05);border-bottom:var(--border-width-sm) solid var(--border-subtle);text-align:left;vertical-align:middle}

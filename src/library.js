@@ -39,7 +39,8 @@ export const LIBRARY_POSTS=[
 const external=(e,label,href)=>`<p class="board-link">${label}: <a href="${e(href)}" target="_blank" rel="noopener noreferrer">${e(href)}<span class="sr-only">(새 창에서 열기)</span></a></p>`;
 const table=(e,{head,rows})=>`<table class="board-table"><thead><tr>${head.map(cell=>`<th scope="col">${e(cell)}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(cell=>`<td>${e(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 export function libraryMarkup(e,posts=LIBRARY_POSTS){
- const items=posts.map(post=>`<li><article class="board-item"><h3 class="board-head"><span class="board-title">${e(post.title)}</span><span class="board-date">${e(post.date)}</span></h3><div class="board-body">${post.link?external(e,'GitHub',post.link):''}<p class="preserve">${e(post.body)}</p>${post.table?table(e,post.table):''}${post.after?external(e,post.after.label,post.after.href):''}</div></article></li>`).join('');
- const content=posts.length?`<ul class="board">${items}</ul>`:'<p class="board-empty">등록된 자료가 아직 없어요.</p>';
+ const items=posts.map(post=>`<li><article class="board-item"><header class="board-head"><h3 class="board-title">${e(post.title)}</h3><p class="board-date">${e(post.date)}</p></header><div class="board-body">${post.link?external(e,'GitHub',post.link):''}<p class="preserve">${e(post.body)}</p>${post.table?table(e,post.table):''}${post.after?external(e,post.after.label,post.after.href):''}</div></article></li>`).join('');
+ const back='<div class="term-back"><a href="#/"><span aria-hidden="true">← </span>학습 가이드로 돌아가기</a></div>';
+ const content=back+(posts.length?`<ul class="board">${items}</ul>`:'<p class="board-empty">등록된 자료가 아직 없어요.</p>');
  return `<div class="home-sections library"><h1 class="sr-only" tabindex="-1">자료실</h1><section class="study-field-section" aria-labelledby="menu-page-title"><div class="start-panel"><div class="panel-heading"><h2 id="menu-page-title"><span aria-hidden="true">📂 </span><strong>자료실</strong></h2><p class="muted">내 AI를 잘 쓰는 데 도움이 되는 자료를 모아 두었어요</p></div>${content}</div></section></div>`;
 }
