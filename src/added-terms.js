@@ -2,22 +2,22 @@
 // The live database is not changed. A word the admin saves there later wins over the one here.
 export const ADDED_TERMS=[
  {id:'added-agent',term:'에이전트',englishTerm:'Agent',categories:['AI 툴'],importance:4,
-  definition:"Agent는 영어로 '대리인'이라는 뜻이다. AI 분야에서는 목표를 주면 필요한 단계를 스스로 정하고, 도구를 써 가며 일을 진행하는 AI를 말한다.",
+  definition:"Agent라는 영어는 '대리인'이라는 뜻이다. AI 분야에서는 목표를 주면 필요한 단계를 스스로 정하고, 도구를 써 가며 일을 진행하는 AI를 말한다.",
   explanation:`"이 작업은 에이전트에게 맡겨 봅시다."라는 말을 들을 수 있다.
 
 "경쟁 앱 5곳의 가입 화면을 정리해 줘"라고 하면, 에이전트는 자료를 찾고 비교한 뒤 표로 만든다. 질문에 답만 하는 챗봇이 안내 데스크라면, 에이전트는 심부름을 맡아 다녀오는 직원에 가깝다. 다만 결과는 사람이 확인해야 한다.`},
  {id:'added-cohort',term:'코호트',englishTerm:'Cohort',categories:['마케팅'],importance:3,
-  definition:"Cohort는 영어로 '같은 특징을 가진 무리'라는 뜻이다. 데이터 분석에서는 같은 시기에 가입한 사람처럼, 공통점이 있는 사용자 묶음을 말한다.",
+  definition:"Cohort라는 영어는 '같은 특징을 가진 무리'라는 뜻이다. 데이터 분석에서는 같은 시기에 가입한 사람처럼, 공통점이 있는 사용자 묶음을 말한다.",
   explanation:`"3월 가입 코호트의 재방문율을 확인해 주세요."라는 말을 들을 수 있다.
 
 입학한 해가 같은 학번끼리 묶어 보는 것과 비슷하다. 3월 가입자와 4월 가입자를 나눠 보면, 화면을 바꾼 뒤에 들어온 사람이 더 오래 남는지 비교할 수 있다.`},
  {id:'added-harness',term:'하네스',englishTerm:'Harness',categories:['AI 툴'],importance:3,
-  definition:"Harness는 영어로 말에 채우는 '마구'나 '안전띠'를 뜻한다. AI 분야에서는 AI 모델이 실제로 일할 수 있도록 도구 사용, 기억, 권한, 작업 순서를 관리해 주는 프로그램 틀을 말한다.",
+  definition:"Harness라는 영어는 말에 채우는 '마구', 또는 '안전띠'를 뜻한다. AI 분야에서는 AI 모델이 실제로 일할 수 있도록 도구 사용, 기억, 권한, 작업 순서를 관리해 주는 프로그램 틀을 말한다.",
   explanation:`"같은 모델이라도 하네스에 따라 결과가 달라요."라는 말을 들을 수 있다.
 
 AI 모델이 힘센 말이라면 하네스는 그 힘을 원하는 방향으로 쓰게 해 주는 마구다. 파일을 읽게 하고, 삭제 전에는 허락을 받게 하는 일이 여기에 해당한다.`},
  {id:'added-orchestration',term:'오케스트레이션',englishTerm:'Orchestration',categories:['AI 툴','개발'],importance:3,
-  definition:"Orchestration은 영어로 관현악곡을 악기별로 '편성'한다는 뜻이다. IT와 AI 분야에서는 여러 AI나 프로그램이 순서에 맞게 함께 일하도록 나누고 조율하는 것을 말한다.",
+  definition:"Orchestration이라는 영어는 관현악곡을 악기별로 '편성'한다는 뜻이다. IT와 AI 분야에서는 여러 AI나 프로그램이 순서에 맞게 함께 일하도록 나누고 조율하는 것을 말한다.",
   explanation:`"조사, 작성, 검토 에이전트를 오케스트레이션해 봅시다."라는 말을 들을 수 있다.
 
 지휘자가 악기마다 들어올 때를 알려 주듯, 조사 담당이 끝나면 작성 담당에게 넘기고, 검토에서 걸리면 다시 돌려보낸다.`},
@@ -74,21 +74,26 @@ AI에게 랜딩 페이지를 부탁하면 긴 코드를 대화에 늘어놓는 �
 
 상품 고르기 → 장바구니 담기 → 로그인 → 결제 → 주문 완료까지를 실제 브라우저에서 자동으로 눌러 본다. 버튼 하나는 잘 작동해도 다음 화면으로 넘어가지 않는 문제를 찾을 수 있다. 식당에서 요리만 맛보는 것이 아니라 주문부터 계산까지 손님처럼 겪어 보는 것과 비슷하다. 시간이 오래 걸려 중요한 흐름 위주로 한다.`},
  {id:'added-token',term:'토큰',englishTerm:'Token',categories:['AI 툴','UX/UI 디자인','피그마'],importance:5,
-  definition:"Token은 영어로 '표시', '증표'라는 뜻이다. 분야에 따라 다르게 쓴다. AI에서는 모델이 글을 읽고 쓸 때 나누는 작은 단위이고, 디자인 시스템에서는 색·간격 같은 디자인 값에 이름을 붙여 둔 것이다.",
+  definition:"Token이라는 영어는 '표시', '증표'라는 뜻이다. 분야에 따라 다르게 쓴다. AI에서는 모델이 글을 읽고 쓸 때 나누는 작은 단위이고, 디자인 시스템에서는 색·간격 같은 디자인 값에 이름을 붙여 둔 것이다.",
   explanation:`[AI에서]
 "토큰을 너무 많이 써서 비용이 늘었어요."라는 말을 들을 수 있다. AI는 글을 단어 전체나 단어의 일부, 문장부호 같은 조각으로 나눠 처리하고, 서비스에 따라 이 양으로 요금이나 한 번에 읽을 수 있는 길이를 정한다. 토큰 하나가 꼭 단어 하나는 아니다.
 
 [디자인 시스템에서]
 "색은 직접 넣지 말고 토큰을 써 주세요."라는 요청을 받을 수 있다. 예를 들어 주요 색에 color-primary라는 이름을 붙여 여러 버튼에 쓰면, 값을 한 번 바꿔 모두 함께 바꿀 수 있다. 정식 이름은 '디자인 토큰'이다.`},
 ];
+import {REWORDED} from './reworded-terms.js';
+const reword=term=>{
+ const pair=REWORDED.get(term.id);
+ return pair&&term.definition.includes(pair[0])?{...term,definition:term.definition.replace(pair[0],pair[1])}:term;
+};
 // Words already in the list: 스킬 gets a new text, the others get more added. Not if the admin has changed them since.
 const REWRITTEN=[
- {id:'glossary-r154',was:"Skill은 영어로 '기술', '능력'이라는 뜻이다. AI 분야에서는 특정 작업을 어떤 순서와 기준으로 수행해야 하는지 알려주는 지침과 관련 자료의 묶음을 뜻하기도 한다.",
-  definition:"Skill은 영어로 '기술, 능력'이라는 뜻이다. AI 분야에서는 특정 작업을 어떤 순서와 기준으로 해야 하는지 적어 둔 지침과 자료의 묶음을 말한다.",
+ {id:'glossary-r154',was:"Skill이라는 영어는 '기술', '능력'이라는 뜻이다. AI 분야에서는 특정 작업을 어떤 순서와 기준으로 수행해야 하는지 알려주는 지침과 관련 자료의 묶음을 뜻하기도 한다.",
+  definition:"Skill이라는 영어는 '기술, 능력'이라는 뜻이다. AI 분야에서는 특정 작업을 어떤 순서와 기준으로 해야 하는지 적어 둔 지침과 자료의 묶음을 말한다.",
   explanation:`"반복하는 작업은 스킬로 만들어 둡시다."라는 말을 들을 수 있다.
 
 새 직원에게 건네는 업무 설명서와 비슷하다. 상세페이지 제작 순서와 확인 항목을 스킬로 만들면, 매번 다시 설명하지 않아도 같은 기준으로 작업을 맡길 수 있다.`},
- {id:'glossary-r201',was:"Funnel은 영어로 '깔때기'라는 뜻이다. 마케팅과 UX에서는 사용자가 목표 행동을 완료하기까지 거치는 여러 단계를 분석하는 개념이다.",
+ {id:'glossary-r201',was:"Funnel이라는 영어는 '깔때기'라는 뜻이다. 마케팅과 UX에서는 사용자가 목표 행동을 완료하기까지 거치는 여러 단계를 분석하는 개념이다.",
   add:`AARRR(해적 지표)도 퍼널로 함께 알아 둔다. 사용자를 데려오기(Acquisition), 첫 좋은 경험(Activation), 다시 오기(Retention), 추천하기(Referral), 돈 내기(Revenue)의 다섯 단계로 나눠 어디에서 새는지 살피는 틀이다. 투자자 데이브 매클루어가 제안했고, 머리글자를 읽으면 해적이 내는 '아르' 소리처럼 들려 이런 별명이 붙었다. 실제 순서는 서비스마다 다를 수 있다.`},
  {id:'glossary-r187',was:"HTTP는 Hypertext Transfer Protocol의 줄임말이다. Hypertext는 '연결된 문서', Transfer는 '전송', Protocol은 '통신 규칙'이라는 뜻이다. 웹브라우저와 서버가 요청과 응답을 주고받을 때 사용하는 통신 규칙이다.",
   add:`'스트리밍 가능한 HTTP(Streamable HTTP)'라는 말도 듣는다. 스트리밍은 결과를 다 만든 뒤 한 번에 보내지 않고, 만들어지는 대로 조금씩 이어 보낸다는 뜻이다. Streamable HTTP는 새 HTTP가 아니라 MCP에서 AI와 도구 서버가 HTTP로 주고받는 방식의 이름이다. 짧은 답은 한 번에 보내고, 오래 걸리는 작업은 진행 상황을 나눠 보낼 수 있다. 음식이 한 접시씩 먼저 나오는 것과 비슷하다.`},
@@ -98,7 +103,7 @@ const REWRITTEN=[
 // Now inside the one 토큰 card: AI 토큰 and 디자인 토큰. They stay in the database, and are only left out of the site.
 const MERGED=new Set(['glossary-r128','glossary-r128-part-2']);
 export function withAdded(terms){
- const rewritten=terms.filter(term=>!MERGED.has(term.id)).map(term=>{
+ const rewritten=terms.filter(term=>!MERGED.has(term.id)).map(reword).map(term=>{
   const next=REWRITTEN.find(item=>item.id===term.id&&item.was===term.definition);
   if(!next)return term;
   if(next.add)return {...term,term:next.term??term.term,example:[term.example,next.add].filter(Boolean).join('\n\n')};
