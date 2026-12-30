@@ -424,7 +424,7 @@ main#main .admin-login form{max-width:500px}
 .board li+li{border-top:var(--border-width-sm) solid var(--border-subtle)}
 .board-item summary{display:flex;align-items:center;gap:var(--space-05);min-height:var(--control-height-lg);padding:var(--space-03) var(--space-05);cursor:pointer;list-style:none}
 .board-item summary::-webkit-details-marker{display:none}
-.board-item summary:hover{background:var(--layer-01)}
+.board-item summary:hover{background:var(--layer-canvas)}
 .board-item summary svg{flex:none;width:var(--icon-sm);height:var(--icon-sm);fill:none;stroke:currentColor;stroke-width:1.5}
 .board-item[open] summary svg{transform:rotate(180deg)}
 .board-title{flex:1;min-width:0}
