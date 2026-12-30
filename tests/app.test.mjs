@@ -246,7 +246,7 @@ test('the word screen reads its one word: name, meaning, example and story',asyn
   // Each subheading is its own sentence, in the order of the screen.
   const texts=said.map(item=>item.text);
   assert.ok(texts.indexOf('회사에서 이 단어를 언제 듣거나 보게 될까요?')>0&&texts.indexOf('회사에서 이 단어를 언제 듣거나 보게 될까요?')<texts.indexOf('관련 이야기'));
-  assert.ok(heard.includes(core.TERM_STORIES[id].split('.')[0].replaceAll('**','')));
+  assert.ok(heard.includes(core.TERM_STORIES[id].split('.')[0].replaceAll('**','').replace(/\s+/g,' ')));
   assert.equal(button.textContent,'음성 학습');
  }finally{ui.close();}
 });
