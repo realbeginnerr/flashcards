@@ -297,7 +297,7 @@ test('search lazily requests only the catalog and leaving during study loading n
   other.doc.querySelector('.brand').click();
   finish(terms);await wait(5);
   assert.equal(other.doc.querySelector('.flashcard'),null);
-  assert.ok(other.doc.querySelector('.grape-bunch'));
+  assert.ok(other.doc.querySelector('.study-field-section'));
  }finally{other.close();}
 });
 
@@ -472,7 +472,7 @@ test('header shows only the logo name without a side tagline',async()=>{
   assert.equal(ui.doc.querySelector('.header-login').getAttribute('aria-label'),'내 계정');
   assert.equal(ui.doc.querySelector('.header-login').getAttribute('href'),'#/login');
   assert.equal(ui.doc.querySelector('.header-admin'),null);
-  assert.deepEqual([...ui.doc.querySelectorAll('.header-menu-link')].map(link=>[link.textContent,link.getAttribute('href')]).flat(),['학습 현황','#/goal','학습 가이드','#/','단어장','#/study','자료실','#/library']);
+  assert.deepEqual([...ui.doc.querySelectorAll('.header-menu-link')].filter(link=>!link.hidden).map(link=>[link.textContent,link.getAttribute('href')]).flat(),['학습 가이드','#/','단어장','#/study','자료실','#/library']);
   assert.equal(ui.doc.querySelector('.header-menu-link[aria-current="page"]').textContent,'학습 가이드');
   assert.equal(ui.doc.title,'학습 가이드');
  }finally{ui.close();}
@@ -677,11 +677,11 @@ test('logo returns home after completing ten cards even when URL is already home
   assert.equal(ui.cloudState().completed['전체'].length,10);
  }finally{ui.close();}
 });
-test('an address without a route opens 목표, the first screen',async()=>{
+test('an address without a route opens 학습 가이드, the first screen',async()=>{
  const ui=await setup({hash:''});try{
-  assert.equal(ui.win.location.hash,'#/goal');
-  assert.equal(ui.doc.title,'학습 현황');
-  assert.ok(ui.doc.querySelector('.grape-bunch'));
+  assert.equal(ui.win.location.hash,'#/');
+  assert.equal(ui.doc.title,'학습 가이드');
+  assert.ok(ui.doc.querySelector('.study-field-section'));
  }finally{ui.close();}
 });
 
@@ -691,8 +691,8 @@ test('logo navigates to the first screen even when default link navigation is in
   const link=ui.doc.querySelector('.brand');
   link.addEventListener('click',event=>event.preventDefault());
   link.querySelector('.brand-mark').click();await wait(35);
-  assert.equal(ui.win.location.hash,'#/goal');
-  assert.ok(ui.doc.querySelector('.grape-bunch'));
+  assert.equal(ui.win.location.hash,'#/');
+  assert.ok(ui.doc.querySelector('.study-field-section'));
   assert.equal(ui.doc.querySelector('.flashcard'),null);
  }finally{ui.close();}
 });
@@ -825,13 +825,11 @@ test('search opens a screen of its own with one group each, the current page fir
  }finally{ui.close();}
 });
 
-test('teammates of every class are found, and a result opens their class on the goal screen',async()=>{
+test('teammates are left out of search while 학습 현황 is hidden, and its address still opens',async()=>{
  const ui=await setup({hash:'#/goal',authenticated:false,preloadStudy:false});try{
   search(ui,'헐크');await wait(10);
-  const row=ui.doc.querySelector('[data-group="goal"] a');
-  assert.equal(ui.doc.querySelector('.search-group').dataset.group,'goal');
-  assert.match(row.textContent,/헐크 · Jarviscraft테스트팀/);
-  ui.win.location.hash=row.getAttribute('href');await wait(150);
+  assert.equal(ui.doc.querySelectorAll('[data-group="goal"]').length,0);
+  ui.win.location.hash='#/goal/sample-appmoa/3';await wait(150);
   assert.equal(ui.doc.querySelector('[data-team-tab][aria-pressed="true"]').dataset.teamTab,'sample-appmoa');
   assert.equal(ui.doc.activeElement,ui.doc.querySelector('[data-member="3"]'));
  }finally{ui.close();}

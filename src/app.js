@@ -679,8 +679,8 @@ function goal(){const [,team,member]=location.hash.match(/^#\/goal\/([^/]+)\/(\d
 // 자료실: the board in library.js.
 function library(){session=null;dirty=false;render(libraryMarkup(e),{wide:true});}
 function route(){
- // 목표 is the first screen: an address without a route opens it. 가이드 stays at #/.
- if(!location.hash)history.replaceState(null,'','#/goal');
+ // 학습 가이드 (#/) is the first screen while 학습 현황 is put away.
+ if(!location.hash)history.replaceState(null,'','#/');
  if(location.hash==='#/goal'||location.hash.startsWith('#/goal/'))return goal();if(location.hash.startsWith('#/search'))return searchScreen();if(location.hash.startsWith('#/term/'))return openTerm();if(location.hash.startsWith(PAGE_STUDY_PREFIX))return openPageStudy();if(location.hash==='#/study')return openStudy();if(location.hash.startsWith('#/admin'))return admin();if(location.hash==='#/library')return library();if(location.hash.startsWith('#/login'))return userAccount();return home();}
 window.addEventListener('hashchange',()=>{if(dirty&&!canLeave()){history.replaceState(null,'','#/admin');return;}dirty=false;route();});
 document.addEventListener('click',ev=>{
@@ -689,7 +689,7 @@ document.addEventListener('click',ev=>{
  const destination=new URL(link.href,location.href);
  const homeControl=link.matches('.site-header .brand');
   if(!homeControl&&(destination.origin!==location.origin||destination.pathname!==location.pathname||!['#/','#/admin','#/login'].includes(destination.hash)))return;
- const route=homeControl?'#/goal':destination.hash;
+ const route=homeControl?'#/':destination.hash;
  // Explicitly handle application navigation, even when a host intercepts the
  // anchor default action or rewrites its href to an absolute same-site URL.
  ev.preventDefault();

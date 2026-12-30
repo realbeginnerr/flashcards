@@ -7,6 +7,8 @@ import {isDisbanded,loadLeave,teamsFor} from './team.js';
 export const SEARCH_LIMIT=5;
 const normalize=value=>String(value||'').trim().normalize('NFKC').toLocaleLowerCase();
 // Menu order: 목표, 가이드, 단어장.
+// 학습 현황 is put away for now, so its group (teammates) is not shown in the results.
+const PROGRESS_HIDDEN=true;
 const GROUPS=[['goal','학습 현황'],['guide','학습 가이드'],['study','단어장']];
 
 export function searchHash(query,from){return `#/search?q=${encodeURIComponent(query)}&from=${from}`;}
@@ -38,16 +40,16 @@ export function mountSearch({root,window,query,from,guides,getTerms,loadTerms,e,
   .map(term=>row(e,`./#/term/${encodeURIComponent(term.id)}`,term.term,bilingual(term),` target="_blank" rel="noopener noreferrer" aria-label="${e(term.term)} 뜻 보기 (새 창)"`));
  const box=root.ownerDocument.createElement('div');box.className='search-results';root.append(box);
  const paint=()=>{
-  const lists={goal:people,guide:found,study:terms?words():[]};
+  const lists={goal:PROGRESS_HIDDEN?[]:people,guide:found,study:terms?words():[]};
   const order=[...GROUPS.filter(([id])=>id===from),...GROUPS.filter(([id])=>id!==from)];
   const groups=order.map(([id,name])=>{
    const list=lists[id];
-   const note=id==='goal'?hidden:id!=='study'||terms?'':failed?'<p class="team-message" role="alert">단어를 불러오지 못했어요. 다시 검색해주세요.</p>':`<p class="team-message">${loadingMarkup('단어를 불러오는 중이에요.')}</p>`;
+   const note=id==='goal'?(PROGRESS_HIDDEN?'':hidden):id!=='study'||terms?'':failed?'<p class="team-message" role="alert">단어를 불러오지 못했어요. 다시 검색해주세요.</p>':`<p class="team-message">${loadingMarkup('단어를 불러오는 중이에요.')}</p>`;
    if(!list.length&&!note)return '';
    const shown=open.has(id)?list:list.slice(0,SEARCH_LIMIT);
    return `<section class="search-group" data-group="${id}" aria-labelledby="search-${id}"><h2 class="ai-group-title" id="search-${id}">${name}${list.length?` <span class="muted">${list.length}</span>`:''}</h2>${list.length?`<ul class="search-list">${shown.join('')}</ul>`:''}${note}${list.length>shown.length?`<button type="button" class="btn secondary" data-search-more="${id}">${name} 더 보기</button>`:''}</section>`;
   }).join('');
-  const total=people.length+found.length+(terms?words().length:0);
+  const total=lists.goal.length+found.length+(terms?words().length:0);
   const status=total?`${total}개를 찾았어요.`:terms||failed?'검색 결과가 없어요. 다른 단어로 검색해보세요.':'';
   box.innerHTML=`<p class="muted search-status" role="status">${status}</p>${groups}`;
  };

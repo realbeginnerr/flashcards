@@ -33,6 +33,8 @@
 .header-avatar-placeholder .avatar-person{fill:var(--text-secondary)}
 .header-menu{display:flex;align-items:center;gap:var(--space-06);margin-right:auto;margin-left:var(--space-06)}
 .site-header .header-menu-link{display:inline-flex;align-items:center;min-height:var(--control-height-lg);padding:var(--space-03) 0;color:var(--text-secondary);font-size:var(--type-body-size);line-height:20px;font-weight:var(--weight-regular);border-bottom:var(--border-width-md) solid transparent}
+/* 학습 현황 is put away for now (docs/prd.md). */
+.site-header .header-menu-link[hidden]{display:none}
 .site-header .header-menu-link:hover{color:var(--text-primary)}
 .site-header .header-menu-link[aria-current="page"]{color:var(--interactive);font-weight:var(--weight-semibold);border-bottom-color:var(--interactive)}
 @media (max-width:760px){.header-menu{gap:var(--space-04);margin-left:var(--space-02)}.site-header .header-menu-link{font-size:var(--type-body-size)}}
