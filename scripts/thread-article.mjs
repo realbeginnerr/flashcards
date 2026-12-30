@@ -16,15 +16,28 @@ function inline(value){
  // ==text== marks one of the page's few key sentences (max 5 per page) with a highlighter.
  return escape(text).replace(/==([^=]+)==/g,'<mark class="key-point">$1</mark>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\u0000(\d+)\u0000/g,(_,index)=>tokens[Number(index)]);
 }
+function quiz(rows,name){
+ const [question,...rest]=rows.filter(row=>row.trim());
+ const options=rest.filter(row=>/^[-*] /.test(row)),answer=options.findIndex(row=>row.startsWith('*'));
+ const explain=rest.find(row=>row.startsWith('> '))?.slice(2)??'';
+ if(options.filter(row=>row.startsWith('*')).length!==1)throw new Error('A quiz needs exactly one right answer: '+question);
+ const choices=options.map((row,i)=>`<label class="quiz-option"><input type="radio" name="${name}" value="${i}"><span>${escape(row.slice(2))}</span></label>`).join('');
+ return `<fieldset class="quiz" data-answer="${answer}" data-explain="${escape(explain)}"><legend><span class="quiz-label">퀴즈</span> ${escape(question)}</legend>${choices}<p class="quiz-result" role="status"></p></fieldset>`;
+}
 export function renderArticle(markdown,{idPrefix='section'}={}){
  const headings=[];
- let headingIndex=0;
+ let headingIndex=0,quizIndex=0;
  function blocks(input){
   const lines=input.split(/\r?\n/),out=[];
   const special=line=>/^(?:#{1,6} |```|>\s?|\s*(?:[-*] |\d+\. )|\|)/.test(line);
   for(let i=0;i<lines.length;){
    const line=lines[i];
    if(!line.trim()){i++;continue;}
+   if(line==='```quiz'){
+    const rows=[];i++;
+    while(i<lines.length&&!lines[i].startsWith('```'))rows.push(lines[i++]);
+    i++;out.push(quiz(rows,`${idPrefix}-quiz-${++quizIndex}`));continue;
+   }
    if(line.startsWith('```')){
     const code=[];i++;
     while(i<lines.length&&!lines[i].startsWith('```'))code.push(lines[i++]);

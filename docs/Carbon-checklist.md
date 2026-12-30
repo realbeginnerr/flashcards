@@ -44,6 +44,7 @@
 | Content switcher(낮은 대비) | 32 · 40 · 48 | 좌우 16 | 400, 선택 600 | 모서리 4px, 칸 사이 1px 선. 같은 내용을 바꿔 볼 때. 다른 내용은 탭. 칸 이름 3단어 이하. 글자 크기는 카본 14px 대신 우리 16px 기준. [명세](https://carbondesignsystem.com/building-blocks/core/components/content-switcher/specifications) |
 | 팝업(modal) | 닫기 48×48(아이콘 16) | 머리 16 | 제목 heading-03, 본문 body-01 | 아래 버튼 2개는 반씩 꽉 채움 |
 | 체크박스 | 상자 16×16 | 글자 왼 8 | body-compact-01 | |
+| 라디오(step 퀴즈) | 원 16×16 | 글자 왼 8 | body-compact-01(우리 16px) | 흰 타일 안에 세로로 놓음, 그림자 없음. 크기는 체크박스에 맞춘 우리 값 |
 | 글자 입력(글자·숫자·비밀번호·주소·검색) | 32 · 40 · 48 | 좌우 16 | 라벨 label-01(400), 입력 body-compact-01 | 아래 선 1px |
 | 접기·펼치기(accordion) | 32 · 40 · 48 | 좌 16 | body-01 | 화살표 16 |
 | 태그(tag) | 18 · 24 · 32 | 좌우 8 · 8 · 12 | label-01 12/16·400, 자간 0.32px | 모서리 16. ‘대표’·‘완료’ 뱃지는 24px |
