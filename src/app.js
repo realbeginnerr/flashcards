@@ -32,7 +32,7 @@ const RECALL_LIMIT_MS=Number(window.__RECALL_LIMIT_MS__)||10000;
 const levelBadge=id=>TERM_LEVELS[id]?`<span class="term-level" aria-label="난이도 레벨 ${TERM_LEVELS[id]} (5단계 중)">Lv${TERM_LEVELS[id]}</span>`:'';
 const tags=t=>`<div class="term-meta"><div class="tags">${levelBadge(t.id)}${t.categories.map(c=>`<span>${e(c)}</span>`).join('')}</div></div>`;
 const storyBlock=term=>TERM_STORIES[term.id]?`<section class="definition-example term-story"><h2>관련 이야기</h2><p class="preserve">${e(TERM_STORIES[term.id]).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')}</p></section>`:'';
-const exampleBlock=term=>term.explanation?`<section class="definition-example"><h2>업무 관련 예시</h2><p class="preserve">${e(term.explanation)}</p></section>`:'';
+const exampleBlock=term=>term.explanation?`<section class="definition-example"><h2>회사에서 이 단어를 언제 듣거나 보게 될까요?</h2><p class="preserve">${e(term.explanation)}</p></section>`:'';
 // A word that can be seen: a title under its meaning, then its picture once the owner gives one (public/images/terms/).
 const TERM_LOOKS={'glossary-r167':{title:'서버는 이렇게 생겼어요',image:'server.jpg'}};
 const lookBlock=term=>{const look=TERM_LOOKS[term.id];return look?`<section class="definition-example term-look"><h2>${e(look.title)}</h2>${look.image?`<img src="./images/terms/${e(look.image)}" alt="${e(term.term)} 생김새" loading="lazy">`:''}</section>`:'';};
@@ -202,7 +202,7 @@ const pieces=text=>text.match(/.{1,80}(?=\s|$)|\S+/g)??[];
 function speakWord(term,done){
  const story=TERM_STORIES[term.id]?.replaceAll('**','');
  // The subheadings written on the screen are read too, each before its text.
- const body=[term.definition,term.explanation&&`업무 관련 예시\n${term.explanation}`,story&&`관련 이야기\n${story}`].filter(Boolean).join('\n');
+ const body=[term.definition,term.explanation&&`회사에서 이 단어를 언제 듣거나 보게 될까요?\n${term.explanation}`,story&&`관련 이야기\n${story}`].filter(Boolean).join('\n');
  const parts=[term.term,...body.split(/(?<=[.?!])\s+|\n+/)].flatMap(part=>pieces(part.replace(/(?<=[A-Z])\/(?=[A-Z])/g,' ').trim())).map(part=>part.trim()).filter(Boolean);
  let i=0;
  const say=()=>{

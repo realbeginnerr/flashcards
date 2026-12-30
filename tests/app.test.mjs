@@ -196,7 +196,7 @@ test('음성 학습 reads a word without an mp3 in the machine voice, then goes 
   for(let i=0;i<200&&played.length<2;i++)said.at(-1).onend();
   assert.equal(played.length,2);
   // The whole card is read, in pieces short enough not to be cut off.
-  assert.ok(said.some(item=>item.text==='업무 관련 예시'));
+  assert.ok(said.some(item=>item.text==='회사에서 이 단어를 언제 듣거나 보게 될까요?'));
   assert.ok(said.every(item=>item.text.length<=80));
   player.onerror();
   const sentence=said.at(-1);
@@ -245,7 +245,7 @@ test('the word screen reads its one word: name, meaning, example and story',asyn
   assert.ok(heard.includes(term.term));
   // Each subheading is its own sentence, in the order of the screen.
   const texts=said.map(item=>item.text);
-  assert.ok(texts.indexOf('업무 관련 예시')>0&&texts.indexOf('업무 관련 예시')<texts.indexOf('관련 이야기'));
+  assert.ok(texts.indexOf('회사에서 이 단어를 언제 듣거나 보게 될까요?')>0&&texts.indexOf('회사에서 이 단어를 언제 듣거나 보게 될까요?')<texts.indexOf('관련 이야기'));
   assert.ok(heard.includes(core.TERM_STORIES[id].split('.')[0].replaceAll('**','')));
   assert.equal(button.textContent,'음성 학습');
  }finally{ui.close();}
@@ -374,7 +374,7 @@ test('card back renders example labels as same-size bold subheadings above their
   ui.click('flip');
   assert.equal(ui.doc.querySelector('.definition>p').textContent,structured.definition);
   const examples=[...ui.doc.querySelectorAll('.definition-example')];
-  assert.deepEqual(examples.map(node=>node.querySelector('h2').textContent),['업무 관련 예시']);
+  assert.deepEqual(examples.map(node=>node.querySelector('h2').textContent),['회사에서 이 단어를 언제 듣거나 보게 될까요?']);
   assert.equal(examples[0].querySelector('p').textContent,structured.explanation);
   assert.equal(ui.doc.querySelector('.example'),null);
   assert.match(styles,/\.back \.term-heading\{border-bottom:0;padding-bottom:0;margin-bottom:var\(--space-06\)\}/);
