@@ -432,5 +432,8 @@ main#main .admin-login form{max-width:500px}
 .board-date{flex:none;color:var(--text-secondary)}
 .board-body{margin:0;padding:var(--space-03) var(--space-05) var(--space-06)}
 .board-empty{padding:var(--space-09) var(--space-05);background:var(--background);text-align:center}
+.board-table{width:100%;margin:var(--space-05) 0 var(--space-06);border-collapse:collapse;text-align:left}
+.board-table th,.board-table td{height:var(--control-height-lg);padding:var(--space-03) var(--space-05);border-bottom:var(--border-width-sm) solid var(--border-subtle);text-align:left;vertical-align:middle}
+.board-table th{background:var(--layer-canvas);font-weight:var(--weight-semibold)}
 .board-link{margin-bottom:var(--space-05);overflow-wrap:anywhere}
 .board-link a{color:var(--link-term);text-decoration:underline}

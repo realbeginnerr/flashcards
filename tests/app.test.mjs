@@ -483,9 +483,11 @@ test('자료실 opens a post in place, without leaving the list',async()=>{
   const items=ui.doc.querySelectorAll('.board-item');
   assert.ok(items.length>=1);
   assert.equal(items[0].hasAttribute('open'),true);
-  assert.equal(items[0].querySelector('summary .board-title').textContent,'AI 소식 브리핑 스킬');
-  assert.ok(items[0].querySelector('.board-body').textContent.includes('GitHub'));
-  assert.equal(items[0].querySelector('.board-link a').getAttribute('href'),'https://github.com/realbeginnerr/ai-news-setup');
+  assert.equal(items[0].querySelector('summary .board-title').textContent,'스킬 모음');
+  assert.equal(items[0].querySelectorAll('.board-table tbody tr').length,5);
+  assert.equal(items[0].querySelector('.board-link a').getAttribute('href'),'https://claudeatlas.com/');
+  assert.equal(items[1].querySelector('summary .board-title').textContent,'AI 소식 브리핑 스킬');
+  assert.equal(items[1].querySelector('.board-link a').getAttribute('href'),'https://github.com/realbeginnerr/ai-news-setup');
   assert.equal(ui.doc.querySelectorAll('.board a[href^="#"]').length,0);
  }finally{ui.close();}
 });

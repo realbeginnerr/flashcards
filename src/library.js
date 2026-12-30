@@ -1,6 +1,15 @@
 // 자료실 (#/library): a board as an accordion, so a short post opens in place.
 // The posts are kept in this file, newest first. There is no writing screen.
 export const LIBRARY_POSTS=[
+ {id:2,title:'스킬 모음',date:'2026-12-30',body:'어려운 설명을 쉽게 해주는 스킬',
+  table:{head:['목적','추천'],rows:[
+   ['어려운 개념을 아주 쉽게 설명','ELI5'],
+   ['원리와 작동 방식을 이해','AI Tutor'],
+   ['상대방의 이해도를 고려한 교육','Teaching Skill'],
+   ['전문 용어를 쉬운 말로 바꾸기','Clear Explain'],
+   ['복잡한 내용을 순서대로 이해','Explain Step by Step'],
+  ]},
+  after:{label:'스킬 모아둔 웹사이트',href:'https://claudeatlas.com/'}},
  {id:1,title:'AI 소식 브리핑 스킬',date:'2026-12-28',link:'https://github.com/realbeginnerr/ai-news-setup',body:[
   '스킬이란? Claude에게 어떤 일을 하는 순서를 적어 준 설명서 묶음이에요.',
   '',
@@ -27,10 +36,12 @@ export const LIBRARY_POSTS=[
  ].join('\n')},
 ];
 
+const external=(e,label,href)=>`<p class="board-link">${label}: <a href="${e(href)}" target="_blank" rel="noopener noreferrer">${e(href)}<span class="sr-only">(새 창에서 열기)</span></a></p>`;
+const table=(e,{head,rows})=>`<table class="board-table"><thead><tr>${head.map(cell=>`<th scope="col">${e(cell)}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(cell=>`<td>${e(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 const chevron='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg>';
 
 export function libraryMarkup(e,posts=LIBRARY_POSTS){
- const items=posts.map((post,i)=>`<li><details class="board-item"${i?'':' open'}><summary><span class="board-title">${e(post.title)}</span><span class="board-date">${e(post.date)}</span>${chevron}</summary><div class="board-body">${post.link?`<p class="board-link">GitHub: <a href="${e(post.link)}" target="_blank" rel="noopener noreferrer">${e(post.link)}<span class="sr-only">(새 창에서 열기)</span></a></p>`:''}<p class="preserve">${e(post.body)}</p></div></details></li>`).join('');
+ const items=posts.map((post,i)=>`<li><details class="board-item"${i?'':' open'}><summary><span class="board-title">${e(post.title)}</span><span class="board-date">${e(post.date)}</span>${chevron}</summary><div class="board-body">${post.link?external(e,'GitHub',post.link):''}<p class="preserve">${e(post.body)}</p>${post.table?table(e,post.table):''}${post.after?external(e,post.after.label,post.after.href):''}</div></details></li>`).join('');
  const content=posts.length?`<ul class="board">${items}</ul>`:'<p class="board-empty">등록된 자료가 아직 없어요.</p>';
  return `<div class="home-sections library"><h1 class="sr-only" tabindex="-1">자료실</h1><section class="study-field-section" aria-labelledby="menu-page-title"><div class="start-panel"><div class="panel-heading"><h2 id="menu-page-title"><span aria-hidden="true">📂 </span><strong>자료실</strong></h2><p class="muted">내 AI를 잘 쓰는 데 도움이 되는 자료를 모아 두었어요</p></div>${content}</div></section></div>`;
 }
