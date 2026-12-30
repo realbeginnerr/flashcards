@@ -31,10 +31,15 @@ const RECALL_LIMIT_MS=Number(window.__RECALL_LIMIT_MS__)||10000;
 // The level of a word: Lv1 is very easy, a higher number is harder.
 const levelBadge=id=>TERM_LEVELS[id]?`<span class="term-level" aria-label="난이도 레벨 ${TERM_LEVELS[id]} (5단계 중)">Lv${TERM_LEVELS[id]}</span>`:'';
 const tags=t=>`<div class="term-meta"><div class="tags">${levelBadge(t.id)}${t.categories.map(c=>`<span>${e(c)}</span>`).join('')}</div></div>`;
-const storyBlock=term=>TERM_STORIES[term.id]?`<section class="definition-example term-story"><h2>이와 관련된 재미있는 이야기</h2><p class="preserve">${e(TERM_STORIES[term.id]).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')}</p></section>`:'';
-const exampleBlock=term=>term.explanation?`<section class="definition-example"><h2>회사에서 이 단어를 언제 듣거나 보게 될까요?</h2><p class="preserve">${e(term.explanation)}</p></section>`:'';
+// Pictures right under a section title: one shared by every word, and ones made for a single word.
+const sectionImage=(file,alt)=>file?`<img class="section-image" src="./images/terms/${e(file)}" alt="${e(alt)}" loading="lazy">`:'';
+const EXAMPLE_IMAGE='meeting.jpg';
+const STORY_IMAGES={'glossary-r167':{file:'postit.png',alt:'전원을 끄지 말라고 적은 노란 쪽지'}};
+const MEMORY_IMAGES={'glossary-r167':{file:'waiter.jpg',alt:'손님의 주문을 받는 웨이터'}};
+const storyBlock=term=>TERM_STORIES[term.id]?`<section class="definition-example term-story"><h2>이와 관련된 재미있는 이야기</h2>${sectionImage(STORY_IMAGES[term.id]?.file,STORY_IMAGES[term.id]?.alt)}<p class="preserve">${e(TERM_STORIES[term.id]).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')}</p></section>`:'';
+const exampleBlock=term=>term.explanation?`<section class="definition-example"><h2>회사에서 이 단어를 언제 듣거나 보게 될까요?</h2>${sectionImage(EXAMPLE_IMAGE,'회의하며 노트북을 보는 모습')}<p class="preserve">${e(term.explanation)}</p></section>`:'';
 // A word that can be seen: a title under its meaning, then its picture once the owner gives one (public/images/terms/).
-const memoryBlock=term=>MEMORY_AIDS[term.id]?`<section class="definition-example term-memory"><h2>${MEMORY_TITLE}</h2><p class="preserve">${e(MEMORY_AIDS[term.id])}</p></section>`:'';
+const memoryBlock=term=>MEMORY_AIDS[term.id]?`<section class="definition-example term-memory"><h2>${MEMORY_TITLE}</h2>${sectionImage(MEMORY_IMAGES[term.id]?.file,MEMORY_IMAGES[term.id]?.alt)}<p class="preserve">${e(MEMORY_AIDS[term.id])}</p></section>`:'';
 const TERM_LOOKS={'glossary-r167':{title:'서버는 이렇게 생겼어요',image:'server.jpg'}};
 const lookBlock=term=>{const look=TERM_LOOKS[term.id];return look?`<section class="definition-example term-look"><h2>${e(look.title)}</h2>${look.image?`<img src="./images/terms/${e(look.image)}" alt="${e(term.term)} 생김새" loading="lazy">`:''}</section>`:'';};
 const relationBlock=(value,label)=>value?`<section class="term-relation"><h2>${label}</h2><p class="preserve">${e(value)}</p></section>`:'';
