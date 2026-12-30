@@ -477,16 +477,16 @@ test('header shows only the logo name without a side tagline',async()=>{
   assert.equal(ui.doc.title,'학습 가이드');
  }finally{ui.close();}
 });
-test('자료실 opens a post in place, without leaving the list',async()=>{
+test('자료실 shows every post open, newest first',async()=>{
  const ui=await setup({hash:'#/library'});try{
   assert.equal(ui.doc.title,'자료실');
   const items=ui.doc.querySelectorAll('.board-item');
   assert.ok(items.length>=1);
-  assert.equal(items[0].hasAttribute('open'),true);
-  assert.equal(items[0].querySelector('summary .board-title').textContent,'스킬 모음');
+  assert.equal(ui.doc.querySelectorAll('.board details, .board summary, .board svg').length,0);
+  assert.equal(items[0].querySelector('.board-head .board-title').textContent,'스킬 모음');
   assert.equal(items[0].querySelectorAll('.board-table tbody tr').length,5);
   assert.equal(items[0].querySelector('.board-link a').getAttribute('href'),'https://claudeatlas.com/');
-  assert.equal(items[1].querySelector('summary .board-title').textContent,'AI 소식 브리핑 스킬');
+  assert.equal(items[1].querySelector('.board-head .board-title').textContent,'AI 소식 브리핑 스킬');
   assert.equal(items[1].querySelector('.board-link a').getAttribute('href'),'https://github.com/realbeginnerr/ai-news-setup');
   assert.equal(ui.doc.querySelectorAll('.board a[href^="#"]').length,0);
  }finally{ui.close();}

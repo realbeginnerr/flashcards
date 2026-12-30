@@ -1,4 +1,4 @@
-// 자료실 (#/library): a board as an accordion, so a short post opens in place.
+// 자료실 (#/library): a board whose short posts are all shown open.
 // The posts are kept in this file, newest first. There is no writing screen.
 export const LIBRARY_POSTS=[
  {id:2,title:'스킬 모음',date:'2026-12-30',body:'어려운 설명을 쉽게 해주는 스킬',
@@ -38,10 +38,8 @@ export const LIBRARY_POSTS=[
 
 const external=(e,label,href)=>`<p class="board-link">${label}: <a href="${e(href)}" target="_blank" rel="noopener noreferrer">${e(href)}<span class="sr-only">(새 창에서 열기)</span></a></p>`;
 const table=(e,{head,rows})=>`<table class="board-table"><thead><tr>${head.map(cell=>`<th scope="col">${e(cell)}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(cell=>`<td>${e(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-const chevron='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg>';
-
 export function libraryMarkup(e,posts=LIBRARY_POSTS){
- const items=posts.map((post,i)=>`<li><details class="board-item"${i?'':' open'}><summary><span class="board-title">${e(post.title)}</span><span class="board-date">${e(post.date)}</span>${chevron}</summary><div class="board-body">${post.link?external(e,'GitHub',post.link):''}<p class="preserve">${e(post.body)}</p>${post.table?table(e,post.table):''}${post.after?external(e,post.after.label,post.after.href):''}</div></details></li>`).join('');
+ const items=posts.map(post=>`<li><article class="board-item"><h3 class="board-head"><span class="board-title">${e(post.title)}</span><span class="board-date">${e(post.date)}</span></h3><div class="board-body">${post.link?external(e,'GitHub',post.link):''}<p class="preserve">${e(post.body)}</p>${post.table?table(e,post.table):''}${post.after?external(e,post.after.label,post.after.href):''}</div></article></li>`).join('');
  const content=posts.length?`<ul class="board">${items}</ul>`:'<p class="board-empty">등록된 자료가 아직 없어요.</p>';
  return `<div class="home-sections library"><h1 class="sr-only" tabindex="-1">자료실</h1><section class="study-field-section" aria-labelledby="menu-page-title"><div class="start-panel"><div class="panel-heading"><h2 id="menu-page-title"><span aria-hidden="true">📂 </span><strong>자료실</strong></h2><p class="muted">내 AI를 잘 쓰는 데 도움이 되는 자료를 모아 두었어요</p></div>${content}</div></section></div>`;
 }
