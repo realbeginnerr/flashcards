@@ -12,6 +12,7 @@ function inline(value){
  const token=html=>`\u0000${tokens.push(html)-1}\u0000`;
  let text=value.replace(/`([^`]+)`/g,(_,code)=>token(`<code>${escape(code)}</code>`));
  text=text.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,(_,label,url)=>token(`<a href="${escape(url)}" target="_blank" rel="noopener noreferrer">${escape(label)}</a>`));
+ text=text.replace(/\[([^\]]+)\]\((\.\/[a-z0-9-]+\.html(?:#[a-z0-9-]+)?)\)/g,(_,label,url)=>token(`<a href="${escape(url)}">${escape(label)}</a>`));
  // ==text== marks one of the page's few key sentences (max 5 per page) with a highlighter.
  return escape(text).replace(/==([^=]+)==/g,'<mark class="key-point">$1</mark>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\u0000(\d+)\u0000/g,(_,index)=>tokens[Number(index)]);
 }
