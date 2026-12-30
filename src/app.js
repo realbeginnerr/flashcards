@@ -41,7 +41,17 @@ const exampleBlock=term=>term.explanation?`<section class="definition-example"><
 // A word that can be seen: a title under its meaning, then its picture once the owner gives one (public/images/terms/).
 const memoryBlock=term=>MEMORY_AIDS[term.id]?`<section class="definition-example term-memory"><h2>${MEMORY_TITLE}</h2>${sectionImage(MEMORY_IMAGES[term.id]?.file,MEMORY_IMAGES[term.id]?.alt)}<p class="preserve">${e(MEMORY_AIDS[term.id])}</p></section>`:'';
 // Words worth learning together with a word, as cards at the very bottom of its screen: three at most.
-const RELATED_WORDS={'glossary-r167':['glossary-r158','glossary-r161']};
+const RELATED_WORDS={'glossary-r167':['glossary-r158','glossary-r161'],
+ 'glossary-r005':['glossary-r231','glossary-r158'],
+ 'glossary-r007':['glossary-r008'],
+ 'glossary-r008':['glossary-r007'],
+ 'glossary-r013':['glossary-r056','glossary-r014'],
+ 'glossary-r014':['glossary-r062','glossary-r232','glossary-r157'],
+ 'glossary-r017':['glossary-r021','glossary-r076'],
+ 'glossary-r020':['glossary-r021'],
+ 'glossary-r021':['glossary-r020','glossary-r076'],
+ 'glossary-r026':['glossary-r027'],
+ 'glossary-r027':['glossary-r026']};
 const relatedCard=t=>`<li><a class="related-card" href="#/term/${encodeURIComponent(t.id)}" target="_blank" rel="noopener">${tags(t)}<h3>${e(t.term)}</h3>${bilingual(t)?`<p class="english">${e(bilingual(t))}</p>`:''}</a></li>`;
 const relatedBlock=term=>{const list=(RELATED_WORDS[term.id]??[]).map(id=>terms.find(item=>item.id===id)).filter(Boolean).slice(0,3);return list.length?`<section class="definition-example term-related"><h2>관련 단어를 함께 학습하면 더 좋아요</h2><ul class="related-list">${list.map(relatedCard).join('')}</ul></section>`:'';};
 const TERM_LOOKS={'glossary-r167':{title:'서버는 이렇게 생겼어요',image:'server.jpg'}};
