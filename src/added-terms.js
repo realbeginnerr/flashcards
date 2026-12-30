@@ -81,19 +81,17 @@ AI에게 랜딩 페이지를 부탁하면 긴 코드를 대화에 늘어놓는 �
 [디자인 시스템에서]
 "색은 직접 넣지 말고 토큰을 써 주세요."라는 요청을 받을 수 있다. 예를 들어 주요 색에 color-primary라는 이름을 붙여 여러 버튼에 쓰면, 값을 한 번 바꿔 모두 함께 바꿀 수 있다. 정식 이름은 '디자인 토큰'이다.`},
 ];
-import {REWORDED,ADDED_WHY} from './reworded-terms.js';
+import {REWORDED,RETOLD} from './reworded-terms.js';
 import {polite} from './polite.js';
 // Applied last, so the texts above are still matched as they were written.
 // Read aloud, a slash between words sounds odd, so these two are written the way they are said.
 const said=text=>polite(text).replaceAll('웹/앱','웹이나 앱').replaceAll('UX/UI','UX와 UI');
 const politeTerm=term=>({...term,...Object.fromEntries(['definition','explanation','example','synonyms','antonyms'].filter(key=>typeof term[key]==='string').map(key=>[key,said(term[key])]))});
-// The live database may still keep this paragraph in the older example field.
-const explain=term=>{
- const pair=ADDED_WHY.get(term.id);
- if(!pair||[term.explanation,term.example].some(text=>text?.includes(pair[1].trim())))return term;
- const key=['explanation','example'].find(name=>term[name]?.includes(pair[0]));
- return key?{...term,[key]:term[key].replace(pair[0],pair[0]+pair[1])}:term;
-};
+// The live database may still keep a paragraph in the older example field, so both are looked at.
+const explain=term=>(RETOLD.get(term.id)??[]).reduce((next,[was,now])=>{
+ const key=['explanation','example'].find(name=>next[name]?.includes(was));
+ return key?{...next,[key]:next[key].replace(was,now)}:next;
+},term);
 const reword=term=>{
  const pair=REWORDED.get(term.id);
  return pair&&term.definition.includes(pair[0])?{...term,definition:term.definition.replace(pair[0],pair[1])}:term;
