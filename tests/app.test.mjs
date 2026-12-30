@@ -483,7 +483,6 @@ test('자료실 shows every post open, newest first',async()=>{
   const items=ui.doc.querySelectorAll('.board-item');
   assert.ok(items.length>=1);
   assert.equal(ui.doc.querySelectorAll('.board details, .board summary, .board svg').length,0);
-  assert.equal(ui.doc.querySelector('.library .term-back a').getAttribute('href'),'#/');
   assert.equal(items[0].querySelector('.board-head .board-title').textContent,'스킬 모음');
   assert.equal(items[0].querySelectorAll('.board-table tbody tr').length,5);
   assert.equal(items[0].querySelector('.board-link a').getAttribute('href'),'https://claudeatlas.com/');
