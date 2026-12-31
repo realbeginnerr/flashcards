@@ -39,7 +39,7 @@ async function setup({cards=terms,state,hash='#/',motion=false,mobile=false,auth
   ? (items,currentState,currentScope)=>core.nextBatch(items,currentState,currentScope,()=>0.999999)
   : (items,currentState,currentScope='전체')=>{const done=new Set(currentState.completed[currentScope]||[]);return core.eligible(items,currentScope).filter(card=>!done.has(card.id)).slice(0,10);};
  const calls={catalog:0,user:0,state:0};
- win.__replayRoutes=[];win.__events=[];win.__deps={libraryMarkup,linkTerms,TERM_LOOKS,track:(name,properties)=>win.__events.push([name,{...properties}]),...core,mountSearch,parseSearch,mountGoalBoard,loadingMarkup,skeletonCardsMarkup,watchSlowLoad,initHeader,setHeaderAccount,initAnalytics:()=>Promise.resolve(null),updateReplayForRoute:hash=>win.__replayRoutes.push(hash),nextBatch:testNextBatch,e:core.escapeHtml,configured:true,loadCatalog:async()=>{calls.catalog++;return catalogLoader?catalogLoader():cards;},currentAdmin:async()=>admin,login:async()=>{admin=true;},logout:async()=>{admin=false;},currentUser:async()=>{calls.user++;return user;},userLogin:async email=>{user={uid:'approved-user',email,emailVerified:true};},requestPasswordSetup:async email=>{passwordSetupEmail=email;},userLogout:async()=>{user=null;},loadStudyState:async()=>{calls.state++;return savedCloudState;},saveStudyState:async value=>{savedCloudState=value;},requestAccountDeletion:async()=>{deletionRequested=true;},writeTerm:async value=>{saved=value;},deleteTerm:async()=>{},seedCatalog:async()=>{}};
+ win.__replayRoutes=[];win.__events=[];win.__deps={libraryMarkup,linkTerms,TERM_LOOKS,track:(name,properties)=>win.__events.push([name,{...properties}]),...core,mountSearch,parseSearch,mountGoalBoard,loadingMarkup,skeletonCardsMarkup,watchSlowLoad,initHeader,setHeaderAccount,initAnalytics:()=>Promise.resolve(null),updateReplayForRoute:hash=>win.__replayRoutes.push(hash),nextBatch:testNextBatch,e:core.escapeHtml,configured:true,loadCatalog:async()=>{calls.catalog++;return catalogLoader?catalogLoader():cards;},currentAdmin:async()=>admin,login:async()=>{admin=true;user={uid:'admin-user',email:'admin@example.com',emailVerified:true};},logout:async()=>{admin=false;},currentUser:async()=>{calls.user++;return user;},userLogin:async email=>{user={uid:'approved-user',email,emailVerified:true};},requestPasswordSetup:async email=>{passwordSetupEmail=email;},userLogout:async()=>{user=null;},loadStudyState:async()=>{calls.state++;return savedCloudState;},saveStudyState:async value=>{savedCloudState=value;},requestAccountDeletion:async()=>{deletionRequested=true;},writeTerm:async value=>{saved=value;},deleteTerm:async()=>{},seedCatalog:async()=>{}};
  const body=source.replace(/^import .*;\r?\n/gm,'');
  const bindings=Object.keys(win.__deps).join(',');
  win.eval(`{ ${manualClock?'const Date=class extends window.Date {static now(){return window.__testClock.now;}};':''} const {${bindings}} = window.__deps; ${body} window.__prepareStudy=async()=>{await ensureStudyData();if(!location.hash||location.hash==='#/')home();}; }`);
@@ -568,7 +568,8 @@ test('approved user can open login, request password setup and sign in',async()=
   assert.equal(ui.passwordSetupEmail(),'approved@example.com');
   form.elements.password.value='secure-password';
   form.dispatchEvent(new ui.win.Event('submit',{bubbles:true,cancelable:true}));await wait(10);
-  assert.match(ui.doc.querySelector('h1').textContent,/내 계정/);
+  assert.match(ui.doc.querySelector('h1').textContent,/마이 페이지/);
+  assert.equal(ui.doc.querySelector('.account-page a[href="#/admin"]'),null);
   assert.match(ui.doc.querySelector('.admin-login').textContent,/approved@example.com/);
  }finally{ui.close();}
 });
@@ -649,9 +650,11 @@ test('HTML in term data is text, not executable markup',async()=>{
  const cards=[{...terms[0],term:'<img src=x onerror=alert(1)>',definition:'<script>alert(1)</script>',englishTerm:''}];
  const ui=await setup({cards});try{ui.click('start');assert.equal(ui.doc.querySelector('h1 img'),null);ui.click('flip');assert.match(ui.doc.querySelector('.definition').textContent,/<script>/);assert.equal(ui.doc.querySelector('.definition script'),null);}finally{ui.close();}
 });
-test('admin Google login leads to list and shared editor validates categories',async()=>{
+test('admin Google login leads to 마이 페이지, then the list, and the shared editor validates categories',async()=>{
  const ui=await setup({hash:'#/admin',authenticated:false});try{
  assert.equal(ui.doc.querySelector('h1').textContent,'로그인');assert.equal(ui.win.location.hash,'#/login');ui.click('login');await wait(35);
+ assert.equal(ui.doc.querySelector('h1').textContent,'마이 페이지');assert.equal(ui.win.location.hash,'#/login');
+ ui.doc.querySelector('.account-page a[href="#/admin"]').click();await wait(35);
  assert.match(ui.doc.querySelector('h1').textContent,/단어 관리/);assert.equal(ui.win.location.hash,'#/admin');assert.equal(ui.doc.querySelector('.header-login').getAttribute('aria-label'),'관리자 계정');ui.click('add');
  const form=ui.doc.querySelector('#term-form');form.elements.term.value='새 단어';form.elements.definition.value='새 뜻';
  form.dispatchEvent(new ui.win.Event('submit',{bubbles:true,cancelable:true}));await wait(10);
