@@ -163,6 +163,16 @@ const STORIES={
  'glossary-r182':"USP는 광고인 '로서 리브스'가 널리 알린 말로 알려져 있어요.\n리브스는 'M&M's' 초콜릿 광고에 \"손이 아니라 입에서 녹아요\"라는 말을 썼어요.\n겉을 감싼 초콜릿의 다른 점을 한 문장으로 알린 거예요.",
  // https://getbootstrap.com/docs/4.0/about/history/
  'glossary-r183':"Bootstrap은 '트위터'의 '마크 오토'와 '제이컵 손턴'이 만들었어요.\n회사 안에서 화면을 비슷한 모양으로 만들려고 시작했어요.\n2011년에 누구나 쓸 수 있게 공개했어요.",
+ // https://www.google.com/press/pressrel/urchin.html
+ 'glossary-r202':"GA는 처음부터 '구글'이 만든 것이 아니에요.\n'어친(Urchin)'이라는 회사가 홈페이지 방문을 분석하는 도구를 만들었어요.\n2005년에 '구글'이 그 회사를 사들여 GA로 키웠어요.",
+ // https://dev.to/mohsinalipro/the-weird-story-behind-n8n-why-its-spelled-that-way-and-what-it-really-means-3c3c
+ 'glossary-r227':"이 도구를 만든 '얀 오버하우저'는 처음에 'nodemation'이라고 불렀어요.\n이름이 길어 명령 창에 적기 번거로웠다고 해요.\n그래서 첫 n과 끝 n 사이의 8글자를 숫자 8로 줄여 n8n이 됐어요.",
+ // https://www.businesswire.com/news/home/20220222005231/en/Integromat-Evolves
+ 'glossary-r228':"Make의 옛 이름은 '인테그로맷'이에요.\n2022년 2월에 'Make'라는 새 이름으로 바꿨어요.\n그래서 옛 설명 글에는 '인테그로맷'이라고 적혀 있기도 해요.",
+ // https://multicians.org/shell.html
+ 'glossary-r239':"'셸'이라는 이름은 프랑스의 컴퓨터 학자 '루이 푸쟁'이 지었다고 해요.\n1964년 무렵 'Multics'라는 컴퓨터 체계를 만들 때였어요.\n안쪽의 핵심을 감싼 바깥 껍데기라는 그림으로 이해할 수 있어요.",
+ // https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f
+ 'added-llm-wiki':"'LLM 위키'라는 생각은 '안드레 카파시'가 2026년 4월에 소개하며 널리 알려졌어요.\nAI에게 자료를 읽히고 위키를 가꾸게 하자는 제안이었어요.",
 
 };
 export const TERM_STORIES=Object.fromEntries(Object.entries(STORIES).map(([id,story])=>[id,polite(story)]));

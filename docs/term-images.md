@@ -271,5 +271,26 @@ Unsplash에서 받은 사진은 Unsplash 사용 조건(https://unsplash.com/lice
 | r196-memo.jpg | 갈라진 나뭇가지 | https://unsplash.com/photos/Gtpt1M7MtdQ |
 | r200-memo.jpg | 함께 음식을 맛보는 가족 | https://unsplash.com/photos/Yl7Y8DhyzyY |
 | r154-story.jpg | 책상에 놓인 서류 묶음 | https://unsplash.com/photos/xQsoV7Zf5iw |
+| r202-memo.jpg | 가게 앞을 오가는 사람들 | https://unsplash.com/photos/LDCYYkVp_WU |
+| r202-story.jpg | 보라색 성게 | https://unsplash.com/photos/KryqgBqVKKI |
+| r203-memo.jpg | 승강기의 층 단추 | https://unsplash.com/photos/BoQ3FmPQgZI |
+| r212-memo.jpg | 도구가 갖춰진 부엌 | https://unsplash.com/photos/mxs5EVBPPaM |
+| r213-memo.jpg | 비어 있는 가게 안 | https://unsplash.com/photos/qo7wDUI3224 |
+| r227-memo.jpg | 돌아가는 물레방아 | https://unsplash.com/photos/gIl5b7JPREo |
+| r227-story.jpg | 숫자 8 표지 | https://unsplash.com/photos/KBKIn4YGMgY |
+| r228-memo.jpg | 긴 운반 띠 | https://unsplash.com/photos/tkpK5vuBqaY |
+| r228-story.jpg | 줄에 달린 빈 이름표 | https://unsplash.com/photos/EbUHz58Jba8 |
+| r235-memo.jpg | 작은 접시에 음식을 담는 손 | https://unsplash.com/photos/oT4ZgWJP5cA |
+| r239-memo.jpg | 주문을 적는 손 | https://unsplash.com/photos/guXX_Wm-wnY |
+| r239-story.jpg | 조개껍데기 | https://unsplash.com/photos/loZ_0TCJNUY |
+| radded-cohort-memo.jpg | 함께 졸업하는 학생들 | https://unsplash.com/photos/_kd5cxwZOK4 |
+| radded-cohort-story.jpg | 로마 병사 차림의 사람들 | https://unsplash.com/photos/xzir-fCqSV8 |
+| radded-llm-wiki-memo.jpg | 책장에서 카드를 넘기는 손 | https://unsplash.com/photos/TUACvo50lQ4 |
+| radded-llm-wiki-story.jpg | 작은 서랍이 많은 목록함 | https://unsplash.com/photos/wKfAiJTgyK8 |
+| radded-hook-memo.jpg | 문의 잠금 손잡이 | https://unsplash.com/photos/tVIv23vcuz4 |
+| radded-mcp-memo.jpg | 여러 갈래의 충전 줄 | https://unsplash.com/photos/yh0UtueiZ-I |
+| radded-artifact-memo.jpg | 건물 모형 | https://unsplash.com/photos/hoIkcgbU2R8 |
+| radded-e2e-memo.jpg | 식당에서 식사하는 사람들 | https://unsplash.com/photos/N7lT_n1wxPQ |
+| radded-token-memo.jpg | 쌓여 있는 작은 표 | https://unsplash.com/photos/PyO1DiAFPPQ |
 
 server.jpg, meeting.jpg, postit.png, waiter.jpg는 대표님이 준 파일이며 출처를 확인하지 못했다.
