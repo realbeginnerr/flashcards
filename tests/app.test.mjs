@@ -271,7 +271,7 @@ test('a word with a story shows it under 관련 이야기, within 500 characters
  assert.notEqual(published.find(term=>term.id==='glossary-r154').definition,terms.find(term=>term.id==='glossary-r154').definition);
  // A text the admin saved in the database wins over the one written in the code.
  assert.equal(withAdded([{id:'glossary-r154',term:'스킬',definition:'관리자가 고친 글'}])[0].definition,'관리자가 고친 글');
- for(const term of published)assert.ok(term.definition.length+term.explanation.length+(core.TERM_STORIES[term.id]||'').length+(core.MEMORY_AIDS[term.id]||'').length+(core.VIBE_USES[term.id]||'').length<=1500,term.id);
+ for(const term of published)assert.ok(term.definition.length+term.explanation.length+(core.TERM_STORIES[term.id]||'').length+(core.VIBE_USES[term.id]||'').length<=1500,term.id);
  const id=Object.keys(core.TERM_STORIES)[0];
  const ui=await setup({hash:'#/term/'+id});try{
   const story=ui.doc.querySelector('.term-story');

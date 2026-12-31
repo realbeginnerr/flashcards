@@ -5,7 +5,7 @@ import {mountGoalBoard} from './grapes.js';
 import {mountSearch,parseSearch} from './search.js';
 import {loadingMarkup,skeletonCardsMarkup,watchSlowLoad} from './loading.js';
 import {initAnalytics,updateReplayForRoute,track} from './analytics.js';
-import {CATEGORIES,emptyState,eligible,unknownCards,nextBatch,rate,completeBatch,resetScope,bilingual,escapeHtml as e,TERM_LEVELS,TERM_STORIES,MEMORY_TITLE,MEMORY_AIDS,VIBE_TITLE,VIBE_USES} from './core.js';
+import {CATEGORIES,emptyState,eligible,unknownCards,nextBatch,rate,completeBatch,resetScope,bilingual,escapeHtml as e,TERM_LEVELS,TERM_STORIES,MEMORY_TITLE,MEMORY_AIDS,PRACTICE_TITLE,practiceText,VIBE_TITLE,VIBE_USES} from './core.js';
 import {loadCatalog,configured,currentAdmin,login,logout,currentUser,userLogin,requestPasswordSetup,userLogout,loadStudyState,saveStudyState,requestAccountDeletion,writeTerm,deleteTerm,seedCatalog} from './cloud.js';
 const main=document.querySelector('#main'),notice=document.querySelector('#notice');
 initAnalytics();
@@ -44,7 +44,7 @@ const exampleBlock=term=>term.explanation?`<section class="definition-example"><
 // A word that can be seen: a title under its meaning, then its picture once the owner gives one (public/images/terms/).
 // '위와 동일' stands alone: a photo would make the short answer look like a section of its own.
 const vibeBlock=term=>VIBE_USES[term.id]?`<section class="definition-example term-vibe"><h2>${VIBE_TITLE}</h2>${VIBE_USES[term.id]==='위와 동일'?'':sectionImage('vibe.jpg','노트북으로 혼자 일하는 모습')}<p class="preserve">${e(VIBE_USES[term.id])}</p></section>`:'';
-const memoryBlock=term=>MEMORY_AIDS[term.id]?`<section class="definition-example term-memory"><h2>${MEMORY_TITLE}</h2>${sectionImage(MEMORY_IMAGES[term.id]?.file,MEMORY_IMAGES[term.id]?.alt)}<p class="preserve">${e(MEMORY_AIDS[term.id])}</p></section>`:'';
+const memoryBlock=term=>MEMORY_AIDS[term.id]?`<section class="definition-example term-memory"><h2>${MEMORY_TITLE}</h2>${sectionImage(MEMORY_IMAGES[term.id]?.file,MEMORY_IMAGES[term.id]?.alt)}<p class="preserve">${e(MEMORY_AIDS[term.id])}</p></section><section class="definition-example term-practice"><h2>${PRACTICE_TITLE}</h2><p class="preserve">${e(practiceText(term.term))}</p></section>`:'';
 // Words worth learning together with a word, as cards at the very bottom of its screen: three at most.
 const RELATED_WORDS={
  'glossary-r144-part-2':['glossary-r144','glossary-r110'],
@@ -484,7 +484,7 @@ const pieces=text=>text.match(/.{1,80}(?=\s|$)|\S+/g)??[];
 function speakWord(term,done){
  const story=TERM_STORIES[term.id]?.replaceAll('**','');
  // The subheadings written on the screen are read too, each before its text.
- const body=[term.definition,term.explanation&&`회사에서 이 단어를 언제 듣거나 보게 될까요?\n${term.explanation}`,VIBE_USES[term.id]&&`${VIBE_TITLE}\n${VIBE_USES[term.id]}`,story&&`이와 관련된 재미있는 이야기\n${story}`,MEMORY_AIDS[term.id]&&`${MEMORY_TITLE}\n${MEMORY_AIDS[term.id]}`].filter(Boolean).join('\n');
+ const body=[term.definition,term.explanation&&`회사에서 이 단어를 언제 듣거나 보게 될까요?\n${term.explanation}`,VIBE_USES[term.id]&&`${VIBE_TITLE}\n${VIBE_USES[term.id]}`,story&&`이와 관련된 재미있는 이야기\n${story}`,MEMORY_AIDS[term.id]&&`${MEMORY_TITLE}\n${MEMORY_AIDS[term.id]}\n${PRACTICE_TITLE}\n${practiceText(term.term)}`].filter(Boolean).join('\n');
  const parts=[term.term,...body.split(/(?<=[.?!])\s+|\n+/)].flatMap(part=>pieces(part.replace(/(?<=[A-Z])\/(?=[A-Z])/g,' ').trim())).map(part=>part.trim()).filter(Boolean);
  let i=0;
  const say=()=>{
