@@ -93,6 +93,18 @@ const STORIES={
  'glossary-r225':"W3C는 웹을 만든 사람이 세웠어요.\n1994년 10월, 팀 버너스리가 미국의 대학 MIT에 이 모임을 만들었어요.\n웹이 여러 갈래로 나뉘지 않고 함께 자라려면 약속이 필요했기 때문이에요.",
  // https://www.theregister.com/2015/04/29/visual_studio_code/
  'glossary-r236':"VS Code는 마이크로소프트가 내놓았어요.\n'마이크로소프트'는 윈도우를 만든 회사예요.\n2015년 4월 개발자 행사에서 이 프로그램을 처음 알렸어요.\n윈도우뿐 아니라 맥과 리눅스에서도 무료로 쓸 수 있게 해서 눈길을 끌었어요.",
+ // https://cameronmcefee.com/work/the-octocat/
+ 'glossary-r004':"GitHub의 상징은 고양이와 문어를 섞은 그림이에요.\n이 그림의 이름은 '옥토캣'이에요.\n영국의 그림 작가 사이먼 옥슬리가 그린 그림에서 시작했어요.\nGitHub가 그 그림의 권리를 사서 마스코트로 삼았어요. '마스코트'는 상징 캐릭터예요.",
+ // https://www.theregister.com/2025/11/06/vibe_coding_escape_the_clutches/
+ 'glossary-r006':"'바이브 코딩'은 글 하나에서 퍼진 말이에요.\n2025년 2월에 AI 연구자 안드레이 카파시가 인터넷에 쓴 표현이에요.\n그는 '느낌에 몸을 맡기고 코드를 잊는다'는 뜻으로 이 말을 소개했어요.\n그해 영국의 콜린스 사전이 이 말을 올해의 단어로 뽑았어요.",
+ // https://www.designcouncil.org.uk/our-resources/the-double-diamond/history-of-the-double-diamond/
+ 'glossary-r009':"이 마름모 그림은 영국의 디자인 진흥 기관이 퍼뜨렸어요.\n기관 이름은 '디자인 카운슬'이에요. 이 기관은 사람들이 디자인을 널리 쓰게 도와요.\n2003년에 \"디자인 과정을 어떻게 설명하지?\"라는 질문이 나왔어요.\n기관의 팀이 여러 디자인 일을 살펴 2004년에 이 그림을 내놓았어요.",
+ // https://en.wikipedia.org/wiki/Jiro_Kawakita
+ 'glossary-r011':"이 방법은 'KJ법'이라고도 불려요.\n'KJ'는 일본의 학자 가와키타 지로의 이름 앞 글자를 딴 것이에요.\n그는 1960년대에 현장에서 모은 많은 기록을 정리하려고 이 방법을 다듬었어요.\n지금은 디자인 회의에서 이 방법으로 쪽지를 붙이는 모습을 자주 볼 수 있어요.",
+ // https://www.nngroup.com/people/don-norman/
+ 'glossary-r018':"'사용자 경험'이라는 말은 컴퓨터 회사의 직함에도 쓰였어요.\n'직함'은 일하는 자리의 이름이에요.\n1990년대에 도널드 노먼은 컴퓨터 회사 애플에서 일했어요.\n그의 팀 이름이 '사용자 경험' 사무실이었어요. 노먼의 팀은 화면만이 아니라 사람이 겪는 일 전체를 보려 했어요.",
+ // https://blog.adobe.com/en/publish/2025/02/19/celebrating-35-years-of-creativity-community-innovation-with-adobe-photoshop
+ 'glossary-r029':"유명한 사진 고치기 도구에도 처음에는 겹이 없었어요.\n'포토샵'이라는 도구예요.\n1994년에 나온 세 번째 판에서 레이어 기능이 생겼어요.\n그래서 사람들이 그림의 한 부분만 따로 고칠 수 있게 되었어요.",
 
 };
 export const TERM_STORIES=Object.fromEntries(Object.entries(STORIES).map(([id,story])=>[id,polite(story)]));

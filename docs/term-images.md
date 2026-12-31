@@ -102,5 +102,30 @@ Unsplash에서 받은 사진은 Unsplash 사용 조건(https://unsplash.com/lice
 | r232-memo.jpg | 물건을 늘어놓은 진열대 | https://unsplash.com/photos/UWpGHf8pKwU |
 | r236-memo.jpg | 작업대에서 일하는 사람 | https://unsplash.com/photos/lQIUbkn6jj4 |
 | r236-story.jpg | 코드가 보이는 노트북 | https://unsplash.com/photos/m_HRfLhgABo |
+| r003-memo.jpg | 펜으로 글을 적는 손 | https://unsplash.com/photos/8eSrC43qdro |
+| r004-memo.jpg | 사진을 모아 둔 앨범 | https://unsplash.com/photos/73OJLcahQHg |
+| r004-story.jpg | 검은 고양이 | https://unsplash.com/photos/cOiUy0eBY0Q |
+| r006-memo.jpg | 머리를 다듬는 미용사 | https://unsplash.com/photos/8HkPnJhC5Ic |
+| r006-story.jpg | 컴퓨터 앞의 마이크 | https://unsplash.com/photos/ZDNyhmgkZlQ |
+| r009-memo.jpg | 메뉴판을 보는 사람 | https://unsplash.com/photos/LrTFJXXoCWc |
+| r009-story.jpg | 다이아몬드 | https://unsplash.com/photos/4yWWIEKOBaU |
+| r010-memo.jpg | 완만한 경사로 | https://unsplash.com/photos/_Utig1ddVlM |
+| r011-memo.jpg | 칸을 나눠 정리한 서랍 | https://unsplash.com/photos/f2VMQ7cdtqU |
+| r011-story.jpg | 벽에 붙인 쪽지 | https://unsplash.com/photos/ETRPjvb0KM0 |
+| r011-card-sorting-memo.jpg | 정리된 냉장고 속 | https://unsplash.com/photos/3A0qRjOesX4 |
+| r016-memo.jpg | 나무 손잡이 도장 | https://unsplash.com/photos/7PMGUqYQpYc |
+| r018-memo.jpg | 가게 주인 | https://unsplash.com/photos/APW4dNHPxJs |
+| r019-memo.jpg | 기기의 버튼 | https://unsplash.com/photos/VeU-4x4I7Xs |
+| r023-memo.jpg | 조각을 붙인 모자이크 | https://unsplash.com/photos/Z5VMR-7s4JY |
+| r024-memo.jpg | 여러 가게가 있는 백화점 | https://unsplash.com/photos/BV5-REqa3R8 |
+| r025-memo.jpg | 색이 번지는 노을 하늘 | https://unsplash.com/photos/27HiryxnHJk |
+| r028-memo.jpg | 접시와 식기를 놓은 상 | https://unsplash.com/photos/yLfsEMVbOWA |
+| r029-memo.jpg | 겹겹이 놓인 샌드위치 재료 | https://unsplash.com/photos/0X6sEvSJxas |
+| r029-story.jpg | 사진을 고치는 화면 | https://unsplash.com/photos/PevdsGAUrKA |
+| r032-memo.jpg | 과일 가게 | https://unsplash.com/photos/ZHz6o4tHp8k |
+| r033-memo.jpg | 작은 부엌 | https://unsplash.com/photos/pDlVM1XeOhE |
+| r034-memo.jpg | 진열 선반이 있는 가게 | https://unsplash.com/photos/t18do8VtNKI |
+| r035-memo.jpg | 손뼉을 마주치는 두 사람 | https://unsplash.com/photos/_0Sw8lB5GVU |
+| r036-memo.jpg | 줄지어 놓인 의자 | https://unsplash.com/photos/2xaF4TbjXT0 |
 
 server.jpg, meeting.jpg, postit.png, waiter.jpg는 대표님이 준 파일이며 출처를 확인하지 못했다.
