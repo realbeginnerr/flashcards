@@ -253,5 +253,6 @@ export const TERM_LEVELS={
  'added-ssh':4, // SSH
  'added-router':2, // 라우터
  'added-e2e':3, // E2E 테스트
+ 'added-warehouse':3, // 웨어하우스
  'added-token':3, // 토큰
 };

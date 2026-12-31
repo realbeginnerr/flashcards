@@ -102,6 +102,7 @@ const RELATED_WORDS={
  'added-mcp':['added-agent','glossary-r154'],
  'added-artifact':['added-llm','glossary-r172'],
  'added-e2e':['glossary-r172','glossary-r196'],
+ 'added-warehouse':['glossary-r158','glossary-r208'],
  'added-token':['added-llm','glossary-r041'],
  
  'glossary-r129':['glossary-r110','glossary-r133'],

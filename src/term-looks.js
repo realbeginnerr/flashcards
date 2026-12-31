@@ -168,6 +168,7 @@ export const TERM_LOOKS={
  'glossary-r147':{title:'드로잉·디자인·개발 모드는 이렇게 생겼어요',image:'r147-figma.jpg',alt:'피그마 툴바의 모드 바꾸기 버튼'},
  'glossary-r022':{title:'인스턴스는 이렇게 생겼어요',image:'r022-figma.jpg',alt:'피그마에서 고른 인스턴스와 원본 이름'},
  'glossary-r012':{title:'컨스트레인트는 이렇게 생겼어요',image:'r012-figma.jpg',alt:'피그마의 Constraints 설정'},
+ 'added-warehouse':{title:"웨어하우스 코드는 이렇게 생겼어요",code:"-- 모아 둔 시청 기록에서\n-- 지난달에 가장 많이 본 동영상 10개 찾기\nSELECT video_title, SUM(watch_minutes) AS total\nFROM warehouse.watch_history\nWHERE watched_on BETWEEN '2026-11-01' AND '2026-11-30'\nGROUP BY video_title\nORDER BY total DESC\nLIMIT 10;",keys:["warehouse.watch_history","SUM(watch_minutes)","GROUP BY"],note:"유튜브 같은 서비스에서, 모아 둔 시청 기록으로 지난달 인기 동영상을 찾는 코드예요."},
  'added-token':{title:'토큰은 이렇게 생겼어요',image:'added-token-figma.jpg',alt:'피그마 변수 표의 이름 붙인 값들'},
  'glossary-r092':{title:'디자인 시스템은 이렇게 생겼어요',image:'r092-figma.jpg',alt:'피그마에 모아 둔 색, 글자 스타일과 컴포넌트'},
  'glossary-r060':{title:'컴포넌트 구조는 이렇게 생겼어요',image:'r060-figma.jpg',alt:'피그마 레이어에 펼친 컴포넌트 속 구성'},
