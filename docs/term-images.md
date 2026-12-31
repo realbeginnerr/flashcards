@@ -81,7 +81,7 @@ Unsplash에서 받은 사진은 Unsplash 사용 조건(https://unsplash.com/lice
 | r157-memo.jpg | 옷걸이에 걸린 옷 | https://unsplash.com/photos/ojZ4wJNUM5w |
 | r157-story.jpg | 여러 자루의 붓 | https://unsplash.com/photos/sjsT8VDkN28 |
 | r158-memo.jpg | 작은 서랍이 많은 기록함 | https://unsplash.com/photos/wKfAiJTgyK8 |
-| r161-memo.jpg | 꽃을 파는 가판대 | https://unsplash.com/photos/DPVxZH2EjoE |
+| r161-memo.jpg | 비어 있는 임대용 가게 자리 | https://unsplash.com/photos/JSybkRgSy0U |
 | r165-memo.jpg | 손질해 둔 음식 재료 | https://unsplash.com/photos/SYqJ0EEHuvI |
 | r169-memo.jpg | 벽에 붙은 집 번호판 | https://unsplash.com/photos/6Nxy8b62JiI |
 | r174-memo.jpg | 물방울이 떨어지는 수도꼭지 | https://unsplash.com/photos/IYE0ImQlY90 |
