@@ -269,7 +269,7 @@ const RELATED_WORDS={
  'glossary-r161':['glossary-r167','glossary-r169'],
  'glossary-r165':['glossary-r185','glossary-r074'],
  'glossary-r169':['glossary-r188'],
- 'glossary-r178':['glossary-r190','glossary-r167'],
+ 'glossary-r178':['glossary-r190','glossary-r167','added-mcp'],
  'glossary-r179':['glossary-r165','glossary-r185'],
  'glossary-r185':['glossary-r165'],
  'glossary-r188':['glossary-r169'],
