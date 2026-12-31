@@ -63,5 +63,18 @@ const STORIES={
  'glossary-r048':"구글에는 말장난 같은 이름이 있어요.\n검색 결과의 순서를 정하는 방법을 '페이지랭크'라고 해요.\n웹 페이지의 순위라는 뜻처럼 들려요.\n그런데 만든 사람 래리 페이지의 성도 페이지예요.",
  // #C0FFEE = rgb(192,255,238), checked by arithmetic
  'glossary-r049':"색 이름표에는 '커피'도 숨어 있어요.\n16진수에는 A부터 F까지 글자가 있어서 낱말처럼 적을 수 있어요.\n#C0FFEE는 영어 coffee(커피)를 닮았어요.\n그런데 실제로 넣어 보면 갈색이 아니라 옅은 민트색이에요.",
+ // https://home.dartmouth.edu/about/artificial-intelligence-ai-coined-dartmouth
+ 'glossary-r051-part-2':"'인공지능'이라는 이름은 돈을 부탁하는 글에서 나왔어요.\n'인공지능'은 AI를 우리말로 부르는 이름이에요.\n1955년에 존 매카시와 동료들이 여름 연구 모임을 열 돈을 신청했어요.\n그 신청서 제목에 이 말이 처음 쓰인 것으로 알려져 있어요. 모임은 1956년 여름에 열렸어요.",
+ // https://resources.rework.com/libraries/history-of-project-management/history-of-work-breakdown-structure
+ 'glossary-r054':"WBS라는 방식은 큰 무기를 만드는 일과 함께 자랐어요.\n1950년대 말 미국 해군은 '폴라리스'라는 미사일을 만들고 있었어요.\n'미사일'은 멀리 날아가는 무기예요. 일이 너무 많아서 잘게 묶어 관리해야 했어요.\n1960년대에 미국 국방부는 이 방식을 문서의 기준으로 정했어요.",
+ // https://www.w3.org/press-releases/2001/svg1
+ 'glossary-r065':"SVG는 여러 회사가 함께 정한 약속이에요.\n2001년 9월에 웹의 기준을 정하는 단체가 SVG의 첫 정식 기준을 발표했어요.\n'웹'은 인터넷으로 보는 화면들을 말해요. 이 단체의 이름은 'W3C'예요.\n약속이 같아야 어느 회사의 프로그램에서도 그림이 비슷하게 보이기 때문이에요.",
+ // https://www.etymonline.com/word/navigation
+ 'glossary-r070':"'내비게이션'이라는 말에는 배가 숨어 있어요.\n이 말은 옛 라틴어 '나비가레'에서 왔어요. '배를 몰다'라는 뜻이에요.\n그 안의 '나비스'가 '배'예요.\n바다에서 길을 찾던 말이 이제는 앱 속 길 안내에도 쓰이는 거예요.",
+ // https://en.wikipedia.org/wiki/HotWired
+ 'glossary-r076':"초기의 인터넷 광고 배너는 \"여기를 눌러 본 적 있나요?\"라고 물었어요.\n1994년 10월 '핫와이어드'라는 인터넷 잡지에 통신 회사 AT&T의 배너가 실렸어요.\n이 배너에는 \"눌러 보게 될 거예요.\"라는 말도 있었어요.\n가장 널리 알려진 초기 배너예요. 다만 그 전에도 누르는 광고는 있었어요.",
+ // https://en.wikipedia.org/wiki/Alvy_Ray_Smith
+ 'glossary-r089':"그림의 비치는 정도를 컴퓨터에 함께 적는 방법이 있어요.\n이름은 '알파 채널'이에요.\n1970년대 후반 미국의 앨비 레이 스미스와 에드 캣멀이 만들었어요.\n두 사람은 뒤에 영화 회사 '픽사'를 세우는 데 함께했어요.\n이 일이 담긴 그림 합치기 기술은 아카데미 기술상을 받았어요.",
+
 };
 export const TERM_STORIES=Object.fromEntries(Object.entries(STORIES).map(([id,story])=>[id,polite(story)]));

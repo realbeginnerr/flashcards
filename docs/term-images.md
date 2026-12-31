@@ -41,5 +41,31 @@ Unsplash에서 받은 사진은 Unsplash 사용 조건(https://unsplash.com/lice
 | r049-memo.jpg | 물감이 묻은 팔레트 | https://unsplash.com/photos/rixN0q0IamQ |
 | r049-story.jpg | 커피 컵 | https://unsplash.com/photos/FWIV8I2h-s0 |
 | vibe.jpg | 노트북으로 혼자 일하는 모습(모든 카드 공통) | https://unsplash.com/photos/8UnGiO4yesk |
+| r083-memo.jpg | 수첩의 네모 칸에 표시하는 손 | https://unsplash.com/photos/fXlL5I0IvK0 |
+| r084-memo.jpg | 방울토마토를 나누는 손 | https://unsplash.com/photos/qgHGDbbSNm8 |
+| r054-memo.jpg | 이삿짐 상자를 옮기는 사람 | https://unsplash.com/photos/wS40ELZROLE |
+| r089-memo.jpg | 창에 드리운 얇은 흰 천 | https://unsplash.com/photos/7YHk02A1CBQ |
+| r070-story.jpg | 노을 속의 돛단배 | https://unsplash.com/photos/NJCEGWjzA38 |
+| r070-memo.jpg | 배의 운전대 | https://unsplash.com/photos/eUMEWE-7Ewg |
+| r065-memo.jpg | 뜨개질하는 손 | https://unsplash.com/photos/WddCult7llk |
+| r051-part-2-memo.jpg | 요리를 담는 요리사의 손 | https://unsplash.com/photos/-eKZLpj7U0E |
+| r076-story.jpg | 오래된 작은 컴퓨터 | https://unsplash.com/photos/PoL7eR-p4Z0 |
+| r052-memo.jpg | 서류가 어질러진 책상 | https://unsplash.com/photos/6jA6eVsRJ6Q |
+| r054-story.jpg | 바다 위의 잠수함 | https://unsplash.com/photos/1efN83nrhEo |
+| r071-memo.jpg | 도시락에 나눠 담은 음식 | https://unsplash.com/photos/FttWZx9-wCk |
+| r056-memo.jpg | 지휘하는 지휘자 | https://unsplash.com/photos/mqqcU42QOwU |
+| r097-memo.jpg | 나란히 놓인 양념 병 | https://unsplash.com/photos/1I9bMlIAIBM |
+| r088-memo.jpg | 줄지어 붙인 노란 쪽지 | https://unsplash.com/photos/-1_RZL8BGBM |
+| r051-part-2-story.jpg | 오래된 타자기 | https://unsplash.com/photos/HwL5Yn048FY |
+| r053-memo.jpg | 봉투와 빈 카드 | https://unsplash.com/photos/xmddEHyCisc |
+| r074-memo.jpg | 책장이 늘어선 도서관 | https://unsplash.com/photos/GxCLXVWAJMY |
+| r072-memo.jpg | 크기가 다른 나무 그릇 | https://unsplash.com/photos/3ezszOmPsd0 |
+| r065-story.jpg | 선과 곡선을 그린 도면 | https://unsplash.com/photos/MUCuKXPyAKA |
+| r062-memo.jpg | 벽에 진열한 책 | https://unsplash.com/photos/xFcoLGuhdGs |
+| r069-memo.jpg | 노선도를 짚는 손가락 | https://unsplash.com/photos/yhNVwsKTSaI |
+| r076-memo.jpg | 길에 걸린 주황색 현수막 | https://unsplash.com/photos/1BfVsl3iugU |
+| r087-memo.jpg | 접시에 담긴 붕어빵 | https://unsplash.com/photos/MIMgqOQLnOc |
+| r089-story.jpg | 색이 비치는 유리판 | https://unsplash.com/photos/dRz_6yWMPsI |
+| r086-memo.jpg | 서로 어깨에 팔을 두른 친구들 | https://unsplash.com/photos/PGnqT0rXWLs |
 
 server.jpg, meeting.jpg, postit.png, waiter.jpg는 대표님이 준 파일이며 출처를 확인하지 못했다.
