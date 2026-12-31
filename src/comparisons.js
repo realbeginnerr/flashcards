@@ -25,6 +25,18 @@ const SDK_API={
  ],
 };
 
+const SERVER_HOSTING={
+ columns:['서버','호스팅'],
+ rows:[
+  ['무엇인가',['늘 켜 두고, 부탁을 받으면 홈페이지나 정보를 보내 주는 컴퓨터예요.','내 홈페이지를 올려 둘 서버 자리를 빌려주는 서비스예요.']],
+  ['가게에 비유하면',['장사를 하는 건물이에요.','건물 안의 가게 자리를 빌리는 일이에요.']],
+  ['내가 하는 일',['직접 두면 컴퓨터를 사고, 켜 두고, 고쳐야 해요.','요금제를 고르고 내 홈페이지 파일을 올려요.']],
+  ['언제 보게 되나',['"서버가 멈췄어요"처럼 일하는 컴퓨터를 말할 때 봐요.','홈페이지를 남들이 볼 수 있게 올릴 때 봐요.']],
+  ['돈이 드는 곳',['컴퓨터값, 전기요금, 관리하는 수고가 들어요.','빌리는 요금을 내요. 무료로 시작하는 곳도 있어요.']],
+  ['둘의 관계',['호스팅 서비스도 서버를 써서 홈페이지를 보여 줘요.','서버를 직접 사지 않고 빌려 쓰는 방법이에요.']],
+ ],
+};
+
 // A table that belongs to the last question and answer under a word's meaning.
 export const QA_TABLES={
  'glossary-r190':{label:'실행하는 곳에 따른 SDK 종류',columns:['종류','실행되는 곳','주로 쓰는 경우'],rows:[
@@ -43,4 +55,6 @@ export const COMPARISONS={
  'glossary-r218':STORAGE,
  'added-warehouse':STORAGE,
  'glossary-r158':STORAGE,
+ 'glossary-r161':SERVER_HOSTING,
+ 'glossary-r167':SERVER_HOSTING,
 };
