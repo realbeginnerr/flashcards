@@ -86,7 +86,7 @@ Unsplash에서 받은 사진은 Unsplash 사용 조건(https://unsplash.com/lice
 | r169-memo.jpg | 벽에 붙은 집 번호판 | https://unsplash.com/photos/6Nxy8b62JiI |
 | r174-memo.jpg | 물방울이 떨어지는 수도꼭지 | https://unsplash.com/photos/IYE0ImQlY90 |
 | r174-story.jpg | 날개를 편 나방 | https://unsplash.com/photos/jjBTUJoHq2k |
-| r178-memo.jpg | 은행 창구 | https://unsplash.com/photos/wlJ7QToOZxI |
+| r178-memo.jpg | 식당 주문 창구에서 주문하는 손님 | https://unsplash.com/photos/C7NUMtdeOqg |
 | r179-memo.jpg | 칸을 조립한 선반 | https://unsplash.com/photos/gNB_zp_NdDE |
 | r179-story.jpg | 쌓여 있는 조립 블록 | https://unsplash.com/photos/kn-UmDZQDjM |
 | r185-memo.jpg | 붓글씨를 쓰는 손 | https://unsplash.com/photos/vJqSAasmCEY |
