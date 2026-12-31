@@ -144,7 +144,7 @@ export const TERM_LOOKS={
  'glossary-r165':{title:'라이브러리는 이렇게 생겼어요',image:'r165-look.svg',alt:'라이브러리와 프레임워크 비교'},
  'glossary-r185':{title:'프레임워크는 이렇게 생겼어요',image:'r185-look.svg',alt:'라이브러리와 프레임워크 비교'},
  'glossary-r115':{title:'변수는 이렇게 생겼어요',image:'r115-figma.jpg',alt:'피그마의 변수 표'},
- 'glossary-r115-part-2':{title:'상수는 이렇게 생겼어요',image:'r115-part-2-look.svg',alt:'변수와 상수 비교'},
+ 'glossary-r115-part-2':{title:'상수는 이렇게 생겼어요',code:"// 유튜브 동영상 제목은 100자까지 쓸 수 있어요\nconst MAX_TITLE_LENGTH = 100;\n\nif (title.length > MAX_TITLE_LENGTH) {\n  alert('제목은 100자까지 쓸 수 있어요.');\n}",note:'유튜브에 동영상을 올리는 화면을 만든다면 이렇게 써요. MAX_TITLE_LENGTH가 상수예요. 한 번 100으로 정하면 프로그램이 도는 동안 바꾸지 않아요.'},
  'glossary-r231':{title:'백엔드는 이렇게 생겼어요',image:'r231-look.svg',alt:'프론트엔드와 백엔드 비교'},
  'glossary-r211':{title:'컴파일은 이렇게 생겼어요',image:'r211-look.svg',alt:'명령 글을 컴퓨터가 실행하게 바꾸는 흐름'},
  'glossary-r170':{title:'웹 호환성은 이렇게 생겼어요',image:'r170-look.svg',alt:'여러 인터넷 창과 기기에서 똑같이 보이는 화면'},
