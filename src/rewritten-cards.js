@@ -1275,7 +1275,11 @@ export const REWRITTEN_CARDS={
 // A new title, where the old one named something else than the card explains.
 const TITLES={'glossary-r037':'어레인지(앞뒤 순서)'};
 
+// The server card's text comes from the stored list, so its key sentence is marked here.
+const KEY_SENTENCES={'glossary-r167':'이때 요청받은 것을 내주는 컴퓨터나 프로그램을 서버라고 해요.'};
 export const rewriteCard=term=>{
+ const key=KEY_SENTENCES[term.id];
+ if(key&&term.definition?.includes(key)&&!term.definition.includes(`==${key}==`))return {...term,definition:term.definition.replace(key,`==${key}==`)};
  const next=REWRITTEN_CARDS[term.id];
  return next&&term.definition?.startsWith(next.was)?{...term,term:TITLES[term.id]??term.term,definition:next.definition,explanation:next.explanation,example:''}:term;
 };
