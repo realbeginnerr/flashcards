@@ -21,7 +21,7 @@
 --text-inverse:var(--neutral-0);--text-inverse-secondary:var(--neutral-40);--text-inverse-tint:var(--neutral-10);--text-inverse-disabled:var(--neutral-60);
 --interactive:var(--neutral-80);--interactive-hover:var(--neutral-90);--interactive-active:var(--neutral-90);--interactive-disabled:var(--neutral-40);
 --link:var(--neutral-80);--focus:var(--neutral-80);--overlay:var(--neutral-90);
---support-success:#4aa660;--support-warning:#f8c166;--support-error:#ec4e20;
+--support-success:#4aa660;--support-warning:#f8c166;--code-key:#a2191f;--support-error:#ec4e20;
 /* project exceptions: glossary links stay blue to differ from other links; key sentences use a yellow highlighter */
 --link-term:#1a5fd0;--link-term-hover:#0f4aa8;--highlight:#fbe7a1;
 
