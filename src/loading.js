@@ -1,9 +1,18 @@
 // Loading components. Rules: docs/prd.md section 10.
-// skeletonCardsMarkup: a card or list screen is loading. loadingMarkup: any other wait.
-// Skeleton cards have the same box as the guide cards, so the screen does not jump when data arrives.
-export function skeletonCardsMarkup(count){
- const card='<li><div class="card ai-task-card skeleton-card"><span class="skeleton skeleton-icon"></span><span class="skeleton skeleton-title"></span><span class="skeleton skeleton-line"></span></div></li>';
- return `<ul class="ai-task-grid skeleton-grid" aria-hidden="true">${card.repeat(count)}</ul>`;
+// The skeletons have the same boxes as what is coming, so the screen does not jump when data arrives.
+// skeletonWordsMarkup: 단어장. skeletonTermMarkup: one word's page. skeletonResultsMarkup: search rows.
+// loadingMarkup: any other wait.
+const bar=kind=>`<span class="skeleton skeleton-${kind}"></span>`;
+export function skeletonWordsMarkup(count){
+ const row=`<li class="word-row skeleton-row"><div class="word-text">${bar('tag')}${bar('title')}${bar('line')}${bar('line')}</div>${bar('check')}</li>`;
+ return `<div class="skeleton-grid" aria-hidden="true"><div class="word-bar"><div class="word-filters">${bar('filter').repeat(3)}</div>${bar('filter')}</div><ul class="word-list">${row.repeat(count)}</ul></div>`;
+}
+export function skeletonTermMarkup(){
+ return `<article class="flashcard back skeleton-grid" aria-hidden="true">${bar('tag')}${bar('title')}${bar('line')}${bar('media')}${bar('line').repeat(3)}</article>`;
+}
+export function skeletonResultsMarkup(count){
+ const row=`<li><span class="home-search-result">${bar('line')}</span></li>`;
+ return `<ul class="search-list skeleton-grid" aria-hidden="true">${row.repeat(count)}</ul>`;
 }
 // Elapsed time, not a predicted time, decides when to say more. Returns a function that stops watching.
 export const SLOW_AFTER_MS=8000,STUCK_AFTER_MS=20000;

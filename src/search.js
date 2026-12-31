@@ -1,7 +1,7 @@
 // The search results screen (docs/prd.md 6장 ‘검색창 정책’): teammates, guides and words,
 // shown as groups with a heading each, the group of the page the search came from first.
 // Names are looked at first, then the text inside: a guide's step page, a word's meaning and questions.
-import {loadingMarkup} from './loading.js';
+import {skeletonResultsMarkup,watchSlowLoad} from './loading.js';
 import {loadDiary} from './grapes.js';
 import {isDisbanded,loadLeave,teamsFor} from './team.js';
 
@@ -57,13 +57,14 @@ export function mountSearch({root,window,query,from,guides,getTerms,loadTerms,e,
   return [...named.map(term=>wordRow(term,'')),...inside.map(([term,found])=>wordRow(term,found))];
  };
  const box=root.ownerDocument.createElement('div');box.className='search-results';root.append(box);
+ let wait='';
  const paint=()=>{
   const found=guideList(),wordList=terms?words():[];
   const lists={goal:PROGRESS_HIDDEN?[]:people,guide:found,study:wordList};
   const order=[...GROUPS.filter(([id])=>id===from),...GROUPS.filter(([id])=>id!==from)];
   const groups=order.map(([id,name])=>{
    const list=lists[id];
-   const note=id==='goal'?(PROGRESS_HIDDEN?'':hidden):id!=='study'||terms?'':failed?'<p class="team-message" role="alert">단어를 불러오지 못했어요. 다시 검색해주세요.</p>':`<p class="team-message">${loadingMarkup('단어를 불러오는 중이에요.')}</p>`;
+   const note=id==='goal'?(PROGRESS_HIDDEN?'':hidden):id!=='study'||terms?'':failed?'<p class="team-message" role="alert">단어를 불러오지 못했어요. 다시 검색해주세요.</p>':`<div role="status">${wait?'<p class="team-message">조금 오래 걸리고 있어요.</p>':'<span class="sr-only">단어를 불러오는 중이에요.</span>'}</div>${wait==='stuck'?'<button type="button" class="btn primary" data-action="reload">다시 시도</button>':''}${skeletonResultsMarkup(3)}`;
    if(!list.length&&!note)return '';
    const shown=open.has(id)?list:list.slice(0,SEARCH_LIMIT);
    return `<section class="search-group" data-group="${id}" aria-labelledby="search-${id}"><h2 class="ai-group-title" id="search-${id}">${name}${list.length?` <span class="muted">${list.length}</span>`:''}</h2>${list.length?`<ul class="search-list">${shown.join('')}</ul>`:''}${note}${list.length>shown.length?`<button type="button" class="btn secondary" data-search-more="${id}">${name} 더 보기</button>`:''}</section>`;
@@ -80,7 +81,11 @@ export function mountSearch({root,window,query,from,guides,getTerms,loadTerms,e,
   box.querySelectorAll(`[data-group="${id}"] li`)[SEARCH_LIMIT]?.querySelector('a')?.focus({preventScroll:true});
  });
  paint();
- if(!terms)loadTerms().then(list=>{terms=list;},()=>{failed=true;}).then(()=>{if(box.isConnected)paint();});
+ if(!terms){
+  const more=step=>()=>{wait=step;paint();};
+  const stop=watchSlowLoad({status:box,onSlow:more('slow'),onStuck:more('stuck')});
+  loadTerms().then(list=>{terms=list;},()=>{failed=true;}).then(()=>{stop();if(box.isConnected)paint();});
+ }
  // Without the page texts the guides are still found by name.
  loadGuideText?.().then(text=>{pages=text;if(box.isConnected)paint();},()=>{});
 }

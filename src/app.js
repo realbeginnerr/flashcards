@@ -4,7 +4,7 @@ import {linkTerms} from './term-links.js';
 import {TERM_LOOKS} from './term-looks.js';
 import {mountGoalBoard} from './grapes.js';
 import {mountSearch,parseSearch} from './search.js';
-import {loadingMarkup,skeletonCardsMarkup,watchSlowLoad} from './loading.js';
+import {loadingMarkup,skeletonWordsMarkup,skeletonTermMarkup,watchSlowLoad} from './loading.js';
 import {initAnalytics,updateReplayForRoute,track} from './analytics.js';
 import {CATEGORIES,emptyState,eligible,unknownCards,nextBatch,rate,completeBatch,resetScope,bilingual,escapeHtml as e,TERM_LEVELS,TERM_STORIES,MEMORY_TITLE,MEMORY_AIDS,PRACTICE_TITLE,practiceText,VIBE_TITLE,VIBE_USES} from './core.js';
 import {loadCatalog,configured,currentAdmin,login,logout,currentUser,userLogin,requestPasswordSetup,userLogout,loadStudyState,saveStudyState,requestAccountDeletion,writeTerm,deleteTerm,seedCatalog} from './cloud.js';
@@ -792,10 +792,22 @@ function finish(){
  const completedScope=s.scope==='전체'?'전체 단어':`${HOME_CATEGORY_LABELS[s.scope]||s.scope} 관련 단어`;
  render(`<section class="complete-panel"><img class="completion-image" src="./boongeoppang-complete.png" alt="완성된 붕어빵"><h1 tabindex="-1">${allDone?`${e(completedScope)}를 모두 학습했어요.`:'이번 학습을 마쳤어요.'}</h1><p class="muted">조금 더 익숙해진 단어가 생겼네요.</p><div class="result-stats"><div><span>학습한 카드</span><strong>${s.queue.length}<small>장</small></strong></div><div><span>알아요</span><strong>${known}<small>장</small></strong></div><div><span>몰라요</span><strong>${unknown.length}<small>장</small></strong></div></div><div class="complete-actions">${unknown.length?button(`틀린 단어 복습 ${arrow}`,'review-session',next.length||allDone?'secondary':'primary'):'<p class="muted">이번에 모른다고 표시한 단어가 없어요.</p>'}${next.length?button(`${next.length<10?'남은 '+next.length+'장':'다음 10장'} 학습 ${arrow}`,'next'):allDone?button('처음부터 다시 학습','restart'):''}${button('처음으로','to-study','text-button')}</div></section>`);
 }
+// Every wait that is not a button says more after 8 seconds and offers a reload after 20.
+function watchWait(status){
+ return watchSlowLoad({status,
+  onSlow:()=>{(status.querySelector('.loading-text')||status).textContent='조금 오래 걸리고 있어요.';},
+  onStuck:()=>status.insertAdjacentHTML('afterend',`<div class="start-actions">${button('다시 시도','reload','primary')}</div>`)});
+}
+// A pressed button shows that it is working and cannot be pressed again.
+function setBusy(control,on){control.disabled=on;if(on)control.setAttribute('aria-busy','true');else control.removeAttribute('aria-busy');}
+function checkingLogin(){
+ render(`<div class="loading" role="status">${loadingMarkup('로그인 상태를 확인하는 중이에요.')}</div>`);
+ watchWait(main.querySelector('.loading'));
+}
 async function userAccount(){
  session=null;dirty=false;
  if(!configured){render(`<section class="admin-login"><h1 tabindex="-1">로그인</h1><p>로그인 연결을 준비 중이에요.</p></section>`);return;}
- render(`<div class="loading" role="status">${loadingMarkup('로그인 상태를 확인하는 중이에요.')}</div>`);
+ checkingLogin();
  try{
   const user=await currentUser();activeUser=user;
   // Everyone lands on 마이 페이지 after logging in. The admin also gets the way into 단어 관리 (#/admin) there.
@@ -813,7 +825,7 @@ async function userAccount(){
 async function admin(){
  session=null;
  if(!configured){history.replaceState(null,'','#/login');return userAccount();}
- render(`<div class="loading" role="status">${loadingMarkup('로그인 상태를 확인하는 중이에요.')}</div>`);
+ checkingLogin();
  try{const user=await currentAdmin();if(user){setHeaderUser(user,true);await ensureCatalog();return adminList();}history.replaceState(null,'','#/login');return userAccount();}catch(err){render(`<section class="empty-state"><h1 tabindex="-1">로그인을 준비하지 못했어요.</h1><p>${e(err.message)}</p>${button('다시 시도','admin')}</section>`);}
 }
 function adminList(){
@@ -840,8 +852,8 @@ async function saveForm(form){
  if(sources.some(url=>!/^https?:\/\//i.test(url))){form.querySelector('#form-error').textContent='참고 출처는 https:// 또는 http://로 시작하는 URL을 입력해주세요.';return;}
  let sourceObjects;try{sourceObjects=sources.map(url=>({title:new URL(url).hostname,url}));}catch{form.querySelector('#form-error').textContent='참고 출처의 URL 형식을 확인해주세요.';return;}
  const value={id:editing?.id||'term-'+crypto.randomUUID(),...Object.fromEntries(['term','englishTerm','imageUrl','definition','explanation','synonyms','antonyms'].map(key=>[key,values.get(key)])),example:'',categories,importance:Number(values.get('importance')),sources:sourceObjects};
- busy=true;const submit=form.querySelector('[type=submit]');submit.disabled=true;submit.textContent='저장 중…';form.querySelector('#form-error').textContent='';
- try{await writeTerm(value,editing);dirty=false;terms=await loadCatalog();adminList();message('단어를 저장했어요.');}catch(err){form.querySelector('#form-error').textContent=err.message;}finally{busy=false;if(submit.isConnected){submit.disabled=false;submit.textContent='저장';}}
+ busy=true;const submit=form.querySelector('[type=submit]');setBusy(submit,true);submit.textContent='저장 중…';form.querySelector('#form-error').textContent='';
+ try{await writeTerm(value,editing);dirty=false;terms=await loadCatalog();adminList();message('단어를 저장했어요.');}catch(err){form.querySelector('#form-error').textContent=err.message;}finally{busy=false;if(submit.isConnected){setBusy(submit,false);submit.textContent='저장';}}
 }
 async function startStudyOnDemand(target,mode='normal'){
  if(!studyReady){
@@ -862,10 +874,10 @@ main.addEventListener('submit',async ev=>{
  if(ev.target.id==='term-form'){ev.preventDefault();saveForm(ev.target);return;}
  if(ev.target.id==='user-login-form'){
   ev.preventDefault();if(busy)return;const form=ev.target,error=form.querySelector('#login-error'),submit=form.querySelector('[type=submit]');
-  busy=true;submit.disabled=true;error.textContent='';
+  busy=true;setBusy(submit,true);error.textContent='';
    try{await userLogin(form.elements.email.value,form.elements.password.value);activeUser=await currentUser();const saved=await loadStudyState();if(saved)state=saved;else await saveStudyState(state);await userAccount();}
   catch(err){error.textContent=err.code==='auth/invalid-credential'?'이메일 또는 비밀번호를 확인해주세요.':err.message;}
-  finally{busy=false;if(submit.isConnected)submit.disabled=false;}
+  finally{busy=false;if(submit.isConnected)setBusy(submit,false);}
  }
 });
 main.addEventListener('click',async ev=>{
@@ -900,33 +912,33 @@ main.addEventListener('click',async ev=>{
   case 'reload':location.reload();break;
   case 'admin':await admin();break;
    case 'user-account':await userAccount();break;
-   case 'user-logout':await userLogout();activeUser=null;state=emptyState();setHeaderUser(null);await userAccount();break;
+   case 'user-logout':setBusy(target,true);await userLogout();activeUser=null;state=emptyState();setHeaderUser(null);await userAccount();break;
    case 'password-change':{
     const user=await currentUser();if(!user)break;
-    target.disabled=true;try{await requestPasswordSetup(user.email);message('비밀번호 변경 메일을 보냈어요.');}catch(err){banner(err.message);}finally{target.disabled=false;}break;
+    setBusy(target,true);try{await requestPasswordSetup(user.email);message('비밀번호 변경 메일을 보냈어요.');}catch(err){banner(err.message);}finally{setBusy(target,false);}break;
    }
    case 'show-delete-request':render(`<section class="admin-login delete-request"><p class="eyebrow">계정 삭제</p><h1 tabindex="-1">계정 삭제를 요청할까요?</h1><div class="delete-warning"><p>요청을 확인하고 삭제하기까지 약 1일이 소요될 수 있어요.</p><p>계정이 삭제되면 암기 기록을 포함한 모든 학습 기록은 다시 복구할 수 없어요.</p></div>${button('삭제 요청 보내기','confirm-account-delete','danger')}${button('취소','user-account','secondary')}</section>`);break;
    case 'confirm-account-delete':
-    busy=true;target.disabled=true;
+    busy=true;setBusy(target,true);
     try{await requestAccountDeletion();render(`<section class="admin-login"><p class="eyebrow">요청 완료</p><h1 tabindex="-1">삭제 요청을 보냈어요.</h1><p>관리자가 확인한 뒤 약 1일 이내에 처리할게요.<br>삭제가 완료되면 암기 기록은 복구할 수 없어요.</p>${button('마이페이지로','user-account','secondary')}</section>`);}
-    catch(err){banner(err.code==='permission-denied'?'이미 삭제 요청을 보냈거나 요청을 저장할 수 없어요.':err.message);target.disabled=false;}
+    catch(err){banner(err.code==='permission-denied'?'이미 삭제 요청을 보냈거나 요청을 저장할 수 없어요.':err.message);setBusy(target,false);}
     finally{busy=false;}break;
    case 'password-setup':{
     const form=target.closest('form'),email=form.elements.email,error=form.querySelector('#login-error');
     if(!email.reportValidity())break;
-    busy=true;target.disabled=true;error.textContent='';
+    busy=true;setBusy(target,true);error.textContent='';
     try{await requestPasswordSetup(email.value);error.textContent='비밀번호 설정 메일을 보냈어요. 메일함을 확인해주세요.';}
     catch(err){error.textContent=err.code==='auth/invalid-email'?'이메일 주소를 확인해주세요.':err.message;}
-    finally{busy=false;target.disabled=false;}
+    finally{busy=false;setBusy(target,false);}
     break;
    }
-  case 'login':busy=true;target.disabled=true;try{await login();studyReady=false;studyPromise=null;await userAccount();}catch(err){const error=main.querySelector('#login-error,#admin-error');if(error)error.textContent=err.code==='auth/popup-closed-by-user'?'로그인을 취소했어요. 다시 시도할 수 있어요.':err.message;}finally{busy=false;target.disabled=false;}break;
-  case 'logout':if(canLeave()){await logout();dirty=false;activeUser=null;state=emptyState();setHeaderUser(null);history.replaceState(null,'','#/login');await userAccount();}break;
+  case 'login':busy=true;setBusy(target,true);try{await login();studyReady=false;studyPromise=null;await userAccount();}catch(err){const error=main.querySelector('#login-error,#admin-error');if(error)error.textContent=err.code==='auth/popup-closed-by-user'?'로그인을 취소했어요. 다시 시도할 수 있어요.':err.message;}finally{busy=false;setBusy(target,false);}break;
+  case 'logout':if(canLeave()){setBusy(target,true);await logout();dirty=false;activeUser=null;state=emptyState();setHeaderUser(null);history.replaceState(null,'','#/login');await userAccount();}break;
   case 'add':editor();break;
   case 'edit':editor(terms.find(t=>t.id===target.dataset.id));break;
   case 'cancel':if(canLeave())adminList();break;
-  case 'delete':if(confirm(`‘${editing.term}’ 단어를 삭제할까요? 삭제 후에는 되돌릴 수 없어요.`)){busy=true;target.disabled=true;try{await deleteTerm(editing);dirty=false;terms=await loadCatalog();adminList();message('단어를 삭제했어요.');}catch(err){main.querySelector('#form-error').textContent=err.message;}finally{busy=false;target.disabled=false;}}break;
-  case 'seed':if(confirm('검토한 초기 단어 239개를 이 프로젝트에 등록할까요?')){busy=true;target.disabled=true;try{await seedCatalog();terms=await loadCatalog();adminList();message('초기 단어를 등록했어요.');}catch(err){main.querySelector('#admin-error').textContent=err.message;}finally{busy=false;target.disabled=false;}}break;
+  case 'delete':if(confirm(`‘${editing.term}’ 단어를 삭제할까요? 삭제 후에는 되돌릴 수 없어요.`)){busy=true;setBusy(target,true);try{await deleteTerm(editing);dirty=false;terms=await loadCatalog();adminList();message('단어를 삭제했어요.');}catch(err){main.querySelector('#form-error').textContent=err.message;}finally{busy=false;setBusy(target,false);}}break;
+  case 'seed':if(confirm('검토한 초기 단어 239개를 이 프로젝트에 등록할까요?')){busy=true;setBusy(target,true);try{await seedCatalog();terms=await loadCatalog();adminList();message('초기 단어를 등록했어요.');}catch(err){main.querySelector('#admin-error').textContent=err.message;}finally{busy=false;setBusy(target,false);}}break;
  }
 });
 window.addEventListener('beforeunload',ev=>{if(dirty){ev.preventDefault();ev.returnValue='';}});
@@ -937,8 +949,10 @@ async function openPageStudy(){
  const ids=[...new Set(decodeURIComponent(requestedHash.slice(PAGE_STUDY_PREFIX.length)).split(',').map(id=>id.trim()).filter(Boolean))];
  render(`<section class="study-entry"><h1 class="sr-only" tabindex="-1">이 페이지 단어 학습</h1><div class="study-load-status" role="status"></div></section>`);
  const status=main.querySelector('.study-load-status');status.innerHTML=loadingMarkup('단어를 불러오는 중이에요.');
+ const stopWatching=watchWait(status);
  try{await ensureStudyData();}
- catch(error){if(location.hash===requestedHash){status.textContent=error.message;main.querySelector('.study-entry').insertAdjacentHTML('beforeend',button('다시 시도','retry','primary'));}return;}
+ catch(error){if(location.hash===requestedHash){status.textContent=error.message;main.querySelector('.study-entry .start-actions')?.remove();main.querySelector('.study-entry').insertAdjacentHTML('beforeend',button('다시 시도','retry','primary'));}return;}
+ finally{stopWatching();}
  if(location.hash!==requestedHash)return;
  const byId=new Map(terms.map(term=>[term.id,term]));
  begin('page',ids.map(id=>byId.get(id)).filter(Boolean));
@@ -947,12 +961,11 @@ async function openPageStudy(){
 async function openStudy(){
  session=null;dirty=false;
  const requestedHash=location.hash;
- render(`<div class="home-sections wordbook study-entry"><h1 class="sr-only" tabindex="-1">단어장</h1><section class="study-field-section"><div class="start-panel"><div class="panel-heading">${STUDY_HEADING}</div><div class="study-load-status" role="status"><span class="sr-only">단어를 불러오는 중이에요.</span></div>${categoryGroupsMarkup(categories=>skeletonCardsMarkup(categories.length))}</div></section></div>`,{wide:true});
+ render(`<div class="home-sections wordbook study-entry"><h1 class="sr-only" tabindex="-1">단어장</h1><section class="study-field-section"><div class="start-panel"><div class="panel-heading">${STUDY_HEADING}</div><div class="study-load-status" role="status"><span class="sr-only">단어를 불러오는 중이에요.</span></div>${skeletonWordsMarkup(6)}</div></section></div>`,{wide:true});
  const status=main.querySelector('.study-load-status');
- const offer=(action)=>status.insertAdjacentHTML('afterend',`<div class="start-actions">${button('다시 시도',action,'primary')}</div>`);
- const stopWatching=watchSlowLoad({status,onSlow:()=>{status.textContent='조금 오래 걸리고 있어요.';},onStuck:()=>offer('reload')});
+ const stopWatching=watchWait(status);
  try{await ensureStudyData();}
- catch(error){if(location.hash===requestedHash){status.textContent=error.message;main.querySelectorAll('.skeleton-grid,.study-entry .ai-group-title').forEach(node=>node.remove());main.querySelector('.study-entry .start-actions')?.remove();offer('retry');}return;}
+ catch(error){if(location.hash===requestedHash){status.textContent=error.message;main.querySelector('.skeleton-grid')?.remove();main.querySelector('.study-entry .start-actions')?.remove();status.insertAdjacentHTML('afterend',`<div class="start-actions">${button('다시 시도','retry','primary')}</div>`);}return;}
  finally{stopWatching();}
  if(location.hash!==requestedHash)return;
  showWordbook();
@@ -960,7 +973,8 @@ async function openStudy(){
 async function openTerm(){
  const requestedHash=location.hash;
  session=null;
- render('<section class="study-entry"><h1 tabindex="-1">단어를 불러오고 있어요</h1></section>');
+ render(`<section class="study-shell term-detail"><h1 class="sr-only" tabindex="-1">단어를 불러오고 있어요</h1><div class="study-load-status" role="status"></div>${skeletonTermMarkup()}</section>`,{wide:true});
+ const stopWatching=watchWait(main.querySelector('.study-load-status'));
  try{
   const id=decodeURIComponent(requestedHash.slice('#/term/'.length));
   await ensureCatalog();
@@ -972,7 +986,7 @@ async function openTerm(){
   linkTerms(main.querySelector('.term-detail .definition'),terms,term.id);
  }catch{
   if(location.hash===requestedHash)render(`<section class="empty-state"><h1 tabindex="-1">단어를 불러오지 못했어요.</h1><p>잠시 후 다시 시도해주세요.</p>${button('다시 시도','retry')}</section>`);
- }
+ }finally{stopWatching();}
 }
 // Search results, on a screen of their own (docs/prd.md 6장 ‘검색창 정책’).
 function searchScreen(){
