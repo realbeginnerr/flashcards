@@ -5,7 +5,7 @@ import {polite} from './polite.js';
 const STORIES={
  // 서버 (the owner approved this text on 2026-12-30). https://home.cern/science/computing/the-birth-of-the-web/short-history-web/
  'glossary-r167':`"전원을 끄지 마세요!"
-세계 첫 웹 서버에는 손으로 쓴 쪽지가 붙어 있었어요. 웹을 만든 팀 버너스리가 유럽의 CERN이라는 연구소에서 쓰던 컴퓨터였어요. 쪽지에는 빨간 잉크로 이렇게 적혀 있었어요. "이 기계는 서버예요. 전원을 끄지 마세요!!"
+'웹'은 인터넷으로 보는 화면들을 말해요. 세계 첫 웹 서버에는 손으로 쓴 쪽지가 붙어 있었어요. 웹을 만든 팀 버너스리가 유럽의 CERN이라는 연구소에서 쓰던 컴퓨터였어요. 쪽지에는 빨간 잉크로 이렇게 적혀 있었어요. "이 기계는 서버예요. 전원을 끄지 마세요!!"
 서버가 꺼지면 다른 컴퓨터가 홈페이지를 받아 올 수 없거든요. 그래서 지금도 서버는 밤낮없이 켜 두는 경우가 많아요.`,
  // 5 Whys (the owner's text of 2026-12-22, rewritten in the site's voice)
  // Source not given, and searching did not find this project, so the designer is not named (owner, 2026-12-28).
@@ -32,15 +32,15 @@ const STORIES={
 2025년 12월에는 이 형식이 누구나 쓸 수 있는 공개 표준이 됐다. 코딩을 몰라도 자신의 디자인 노하우를 적어 두면, 이 형식을 지원하는 여러 AI에서 다시 꺼내 쓸 수 있다.`,
  // Level 1, first ten (2026-12-30): written by Claude from the sources above each story.
  // https://news.mit.edu/2021/amplitude-analytics-0824 https://www.ycombinator.com/blog/sonalight-yc-w12-team-relaunches-as-a-new-mobile-analytics-service-amplitude
- 'glossary-r005':"원래는 말을 알아듣는 앱을 만들던 사람들이었어요.\n앰플리튜드를 만든 사람들은 처음에 '소나라이트'라는 음성 앱을 만들었어요.\n그 앱을 살피려고 직접 만든 분석 도구가 있었어요. 다른 회사들이 그 도구를 더 탐냈어요.\n그래서 곁다리였던 도구를 주인공으로 바꿨어요. 그것이 앰플리튜드예요.",
+ 'glossary-r005':"원래는 말을 알아듣는 앱을 만들던 사람들이었어요.\n앰플리튜드를 만든 사람들은 처음에 '소나라이트'라는 음성 앱을 만들었어요.\n그 앱을 살피려고 사람들이 한 일을 세는 도구도 직접 만들었어요. 다른 회사들이 그 도구를 더 탐냈어요.\n그래서 곁다리였던 도구를 주인공으로 바꿨어요. 그것이 앰플리튜드예요.",
  // https://www.opb.org/article/2025/05/22/nike-to-start-selling-its-products-directly-on-amazon-s-us-website-again/
- 'glossary-r007':"나이키는 아마존에서 직접 파는 일을 그만둔 적이 있어요.\n2019년에 나이키는 자기 가게에서 손님을 직접 만나겠다고 했어요.\n아마존은 미국의 큰 인터넷 시장이에요. 그런데 2025년에 나이키는 다시 아마존에서 팔겠다고 발표했어요.\n자사몰이 있어도 손님이 많은 시장은 버리기 어렵다는 이야기예요.",
+ 'glossary-r007':"나이키는 아마존에서 직접 파는 일을 그만둔 적이 있어요.\n2019년에 나이키는 자기 가게에서 손님을 직접 만나겠다고 했어요.\n아마존은 미국의 큰 인터넷 시장이에요. 그런데 2025년에 나이키는 다시 아마존에서 팔겠다고 발표했어요.\n회사에 자사몰이 있어도 손님이 많은 시장은 버리기 어렵다는 이야기예요.",
  // https://www.ebayinc.com/stories/news/meet-the-buyer-of-the-broken-laser-pointer/ https://time.com/4018841/first-item-sold-listed-ebay/
  'glossary-r008':"첫 손님이 사 간 물건은 고장 난 것이었어요.\n1995년, 미국의 인터넷 시장 이베이를 만든 사람이 고장 난 레이저 포인터를 올렸어요.\n레이저 포인터는 빨간 빛으로 화면을 가리키는 작은 막대예요. 그런데 이것이 14.83달러에 팔렸어요.\n산 사람은 고장 난 레이저 포인터를 모은다고 말했다고 전해져요.",
  // https://web.media.mit.edu/~ascii/papers/norman_chapter1_2013.pdf
  'glossary-r013':"밀어야 할지 당겨야 할지 헷갈리는 문에는 별명이 있어요. '노먼 문'이에요.\n디자인 학자 도널드 노먼이 책에서 그런 문 이야기를 했기 때문이에요.\n노먼은 문을 못 열면 사람 탓이 아니라고 봤어요. 여는 방법을 알려 주지 않은 디자인 탓이라는 거예요.",
  // https://home.cern/science/computing/the-birth-of-the-web/short-history-web/
- 'glossary-r014':"세계 첫 홈페이지의 주제는 홈페이지였어요.\n유럽의 연구소 CERN에서 일하던 팀 버너스리가 만들었어요.\n그 화면은 웹이 무엇이고 어떻게 쓰는지 알려 주는 안내문이었어요. 처음 생긴 것이라 설명부터 필요했기 때문이에요.",
+ 'glossary-r014':"세계 첫 홈페이지의 주제는 홈페이지였어요.\n유럽의 연구소 CERN에서 일하던 팀 버너스리가 만들었어요.\n'웹'은 인터넷으로 보는 화면들을 말해요. 그 화면은 웹이 무엇이고 어떻게 쓰는지 알려 주는 안내문이었어요. 처음 생긴 것이라 설명부터 필요했기 때문이에요.",
  // https://gds.blog.gov.uk/2014/03/14/what-we-mean-when-we-talk-about-content-design/ https://contentdesign.london/blog/history-of-content-design-in-the-uk-government
  'glossary-r017':"'콘텐츠 디자이너'라는 이름은 일부러 새로 지은 것이기도 해요.\n영국 정부의 안내 홈페이지를 만들던 팀이 이 이름을 골랐어요.\n글의 틀린 글자만 고치는 일이 아니라는 것을 알리고 싶었기 때문이에요.",
  // https://www.coca-colacompany.com/about-us/history/haddon-sundblom-and-the-coca-cola-santas
