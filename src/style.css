@@ -445,3 +445,4 @@ main#main .admin-login form{max-width:500px}
 .term-feedback .feedback-actions{display:flex;flex-wrap:wrap;gap:var(--space-04);margin-top:var(--space-05)}
 .term-feedback .btn{text-decoration:none}
 .term-feedback .feedback-hint{margin-top:var(--space-04);color:var(--text-secondary);font-size:var(--type-label-size)}
+.related-card .tags>span:not(.term-level){background:var(--layer-hover)}
