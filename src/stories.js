@@ -115,6 +115,14 @@ const STORIES={
  'glossary-r073':"이 이름은 옛날 라디오에서 왔다고 해요.\n특히 자동차 라디오에는 방송을 골라 두는 버튼이 줄지어 있었어요.\n운전하는 사람이 한 버튼을 누르면 눌려 있던 버튼이 튀어나왔어요.\n화면의 동그라미도 똑같이 하나만 눌려요.",
  // https://www.cs.cmu.edu/~bam/papers/percentdoneCHI85.pdf
  'glossary-r082':"1985년에 연구자 브래드 마이어스가 진행 표시를 시험했어요.\n48명이 진행 표시가 있는 화면과 없는 화면을 써 봤어요.\n열 명 가운데 아홉 명 가까이가 진행 표시를 좋아했어요.\n마이어스는 표시가 정확하지 않아도 없는 것보다 낫게 여겼다고 말했어요.",
+ // https://www.etymonline.com/word/navigation
+ 'glossary-r096':"'내비게이션'은 원래 바다에서 쓰던 말이에요.\n옛 라틴말에서 '나비스'는 '배'를 뜻해요.\n여기에 '몰다'라는 뜻의 말이 붙었어요.\n배를 모는 일이 길을 찾는 일이 되었어요.\n이제는 화면의 메뉴 길에도 이 말을 써요.",
+ // https://www.merriam-webster.com/dictionary/audience
+ 'glossary-r100':"'오디언스'는 '듣는다'는 말에서 왔어요.\n옛 라틴말 '아우디레'가 '듣다'라는 뜻이에요.\n영어에서도 처음에는 '듣는 일'을 뜻했어요.\n나중에 '듣는 사람들'을 가리키게 되었어요.\n이제는 광고를 '보는' 사람들도 오디언스라고 불러요.",
+ // https://en.wikipedia.org/wiki/Cyrill_Demian
+ 'glossary-r124':"'아코디언'이라는 악기 이름은 1829년 특허에 쓰였어요.\n'특허'는 새 발명을 지켜 주는 권리예요.\n오스트리아 빈의 시릴 데미안이 이 악기의 특허를 받았어요.\n이름은 '화음'을 뜻하는 독일말에서 왔다고 해요.\n'화음'은 여러 음이 함께 나는 소리예요.",
+ // https://news.microsoft.com/source/2001/10/15/microsoft-hails-10-years-of-publisher
+ 'glossary-r126':"마이크로소프트의 '퍼블리셔'라는 도구가 위저드를 알렸어요.\n1991년 무렵에 나온, 안내문을 만드는 도구예요.\n디자인을 모르는 사람도 질문에 답하면 문서가 만들어졌어요.\n회사는 이 안내 기능을 '위저드'라고 불렀어요.",
 
 };
 export const TERM_STORIES=Object.fromEntries(Object.entries(STORIES).map(([id,story])=>[id,polite(story)]));

@@ -152,5 +152,30 @@ Unsplash에서 받은 사진은 Unsplash 사용 조건(https://unsplash.com/lice
 | r081-memo.jpg | 전화 수화기 | https://unsplash.com/photos/JYGnB9gTCls |
 | r082-memo.jpg | 컵에 물을 따르는 모습 | https://unsplash.com/photos/4bFKX8G419Q |
 | r082-story.jpg | 불러오는 중을 알리는 막대 그림 | https://unsplash.com/photos/jf1EomjlQi0 |
+| r086-part-2-memo.jpg | 색인표가 달린 서류 | https://unsplash.com/photos/bSlHKWxxXak |
+| r090-memo.jpg | 도구를 꽂아 둔 통 | https://unsplash.com/photos/B1Nam3whxYk |
+| r093-memo.jpg | 과일에 손을 뻗는 모습 | https://unsplash.com/photos/Dwj_hJom_Sc |
+| r094-memo.jpg | 종이에 글을 적는 손 | https://unsplash.com/photos/333oj7zFsdg |
+| r095-memo.jpg | 칸을 나눈 도시락 | https://unsplash.com/photos/lE_WxCJo7cA |
+| r096-memo.jpg | 노선도를 가리키는 손 | https://unsplash.com/photos/yhNVwsKTSaI |
+| r096-story.jpg | 바다 위의 돛단배 | https://unsplash.com/photos/NJCEGWjzA38 |
+| r099-memo.jpg | 여러 가지 낚시 미끼 | https://unsplash.com/photos/viq9Ztqi3Vc |
+| r100-memo.jpg | 거리에 모인 사람들 | https://unsplash.com/photos/aBl4Ly2A_ww |
+| r100-story.jpg | 자리를 채운 관객 | https://unsplash.com/photos/gcDwzUGuUoI |
+| r105-memo.jpg | 여러 가지 손 도구 | https://unsplash.com/photos/Rf9eElW3Qxo |
+| r108-memo.jpg | 물이 새는 관 | https://unsplash.com/photos/n2ZufifTbSo |
+| r108-story.jpg | 공장의 조립 설비 | https://unsplash.com/photos/sz1CHL7Pky0 |
+| r109-memo.jpg | 창문 블라인드 | https://unsplash.com/photos/h2QZxsSlx0I |
+| r113-memo.jpg | 환영 글이 적힌 발판 | https://unsplash.com/photos/o93echtXf84 |
+| r116-memo.jpg | 빵이 놓인 선반 | https://unsplash.com/photos/2-U0A2tNYhM |
+| r117-memo.jpg | 길거리 음식 가게 | https://unsplash.com/photos/QAkqxrH6mvc |
+| r124-memo.jpg | 접이식 부채 | https://unsplash.com/photos/RQs43yKfKDc |
+| r124-story.jpg | 아코디언을 연주하는 모습 | https://unsplash.com/photos/JZNTlZj-jXg |
+| r126-memo.jpg | 주문을 적는 점원 | https://unsplash.com/photos/guXX_Wm-wnY |
+| r126-story.jpg | 옛날 컴퓨터 화면 | https://unsplash.com/photos/1cTFuvI14J4 |
+| r127-memo.jpg | 옷걸이에 걸린 옷 | https://unsplash.com/photos/o2eCY8LiK7k |
+| r130-memo.jpg | 세탁기와 빨래 바구니 | https://unsplash.com/photos/5cpBWEl6y6c |
+| r133-memo.jpg | 마주 앉아 이야기하는 두 사람 | https://unsplash.com/photos/ELnxUDFs6ec |
+| r134-memo.jpg | 자리를 마련한 긴 식탁 | https://unsplash.com/photos/O38Id_cyV4M |
 
 server.jpg, meeting.jpg, postit.png, waiter.jpg는 대표님이 준 파일이며 출처를 확인하지 못했다.
