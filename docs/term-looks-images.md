@@ -24,5 +24,25 @@
 | r083-look.jpg | 가입 화면의 체크박스 | https://www.flickr.com/photos/9411449@N05/3978121391 (CC BY 2.0, Rosenfeld Media, 크기를 줄임) |
 | r081-look.jpg | 동그랗게 도는 로딩 표시 | https://commons.wikimedia.org/wiki/File:Ajax_loader_metal_512.gif (CC BY-SA 4.0, Krishprakash24gmail, 크기를 줄임) |
 | r098-look.jpg | 파일 창 위쪽의 경로 표시(빨간 테두리) | https://commons.wikimedia.org/w/index.php?curid=6340932 (CC BY-SA 3.0, EnEdC, 크기를 줄임) |
+| r099-look.jpg | 하늘을 배경으로 선 큰 광고판 | https://images.unsplash.com/photo-1533069027836-fa937181a8ce |
+| r100-look.jpg | 무대를 보며 환호하는 관객 | https://images.unsplash.com/photo-1501386761578-eac5c94b800a |
+| r188-look.jpg | 노트북 자판 위의 자물쇠 | https://images.unsplash.com/photo-1614064641938-3bbee52942c7 |
+| r145-look.jpg | 책상 위의 컴퓨터 화면과 자판 | https://images.unsplash.com/photo-1587831990711-23ca6441447b |
+| r158-look.jpg | 덮개를 연 하드디스크 | https://images.unsplash.com/photo-1601737487795-dab272f52420 |
+| r156-look.jpg | 저장 장치가 줄지어 꽂힌 서버 | https://images.unsplash.com/photo-1762163516269-3c143e04175c |
+| r113-look.jpg | 'welcome'이라고 적힌 팻말 | https://images.unsplash.com/photo-1595853035070-59a39fe84de3 |
+| r105-look.jpg | 휴대폰을 써 보는 사람과 옆에서 적는 사람 | https://images.unsplash.com/photo-1585624882829-f92c2d4cd89d |
+| r108-look.jpg | 화이트보드에 적으며 의논하는 손 | https://images.unsplash.com/photo-1532622785990-d2c36a76f5a6 |
+| r131-look.jpg | 화면 위쪽에 검은 알약 모양이 있는 휴대폰 | https://images.unsplash.com/photo-1663373460363-448cf1bf9402 |
+| r205-look.jpg | 리눅스에서 명령어를 치는 화면 | https://images.unsplash.com/photo-1629654297299-c8506221ca97 |
+| r237-look.jpg | 설치 과정이 글자로 올라가는 검은 화면 | https://images.unsplash.com/photo-1608742213509-815b97c30b36 |
+| r123-look.jpg | 비스듬히 내려다본 방 그림 | https://images.unsplash.com/photo-1663851360815-784f3ba447f2 |
+| r047-look.jpg | 화면 설계가 바둑판처럼 줄지어 놓인 종이 | https://images.unsplash.com/photo-1629752187687-3d3c7ea3a21b |
+| r110-look.jpg | 들판에서 장비를 들고 조사하는 사람 | https://images.unsplash.com/photo-1610079874911-4487134bc8b9 |
+| r201-look.jpg | 알갱이를 거르는 깔때기 | https://images.unsplash.com/photo-1696359784048-8b74c02ac4cc |
+| r046-look.jpg | 빨강, 초록, 파랑 원이 겹친 그림 | https://www.flickr.com/photos/14829735@N00/3350940973 (CC BY 2.0, dullhunk, 크기를 줄임) |
+| r068-look.jpg | 색상표 위에 놓인 확대경 | https://www.rawpixel.com/image/432506/free-photo-image-printer-printing-press-cmyk (CC0, Markus Spiske, 크기를 줄임) |
+| r082-look.jpg | 60%까지 찬 설치 진행 막대 | https://www.flickr.com/photos/11414938@N00/2872599460 (CC BY 2.0, codepo8, 크기를 줄임) |
+| r109-look.jpg | 아래로 펼쳐진 메뉴 목록 | https://www.flickr.com/photos/71946503@N05/16363520383 (CC BY-SA 2.0, Judith E. Bell, 크기를 줄임) |
 
 server.jpg는 대표님이 준 파일이며 출처를 확인하지 못했다.
