@@ -25,7 +25,7 @@
 | r105-look.jpg | 휴대폰을 써 보는 사람과 옆에서 적는 사람 | https://images.unsplash.com/photo-1585624882829-f92c2d4cd89d |
 | r108-look.jpg | 화이트보드에 적으며 의논하는 손 | https://images.unsplash.com/photo-1532622785990-d2c36a76f5a6 |
 | r131-look.jpg | 화면 위쪽에 검은 알약 모양이 있는 휴대폰 | https://images.unsplash.com/photo-1663373460363-448cf1bf9402 |
-| r205-look.jpg | 리눅스에서 명령어를 치는 화면 | https://images.unsplash.com/photo-1629654297299-c8506221ca97 |
+| r205-look.jpg | 우분투 리눅스에 로그인한 뒤의 바탕 화면 | https://commons.wikimedia.org/wiki/File:Ubuntu_25.10_default_desktop_-_English.png (GPL) |
 | r237-look.jpg | 설치 과정이 글자로 올라가는 검은 화면 | https://images.unsplash.com/photo-1608742213509-815b97c30b36 |
 | r123-look.jpg | 비스듬히 내려다본 방 그림 | https://images.unsplash.com/photo-1663851360815-784f3ba447f2 |
 | r110-look.jpg | 들판에서 장비를 들고 조사하는 사람 | https://images.unsplash.com/photo-1610079874911-4487134bc8b9 |

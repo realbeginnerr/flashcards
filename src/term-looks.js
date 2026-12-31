@@ -31,7 +31,7 @@ export const TERM_LOOKS={
  'glossary-r105':{title:'유용성 테스트는 이렇게 생겼어요',image:'r105-look.jpg',alt:'휴대폰을 써 보는 사람과 옆에서 적는 사람',note:'유용성은 \'유용성 테스트\'로 자주 만나요. 써 보게 하고 도움이 되는지 살펴보는 일이에요.'},
  'glossary-r108':{title:'5 Whys 회의는 이렇게 생겼어요',image:'r108-look.jpg',alt:'화이트보드에 적으며 의논하는 손',note:'5 Whys는 회의에서 \'왜?\'를 다섯 번 이어 물으며 원인을 찾는 방법이에요.'},
  'glossary-r131':{title:'다이나믹 아일랜드는 이렇게 생겼어요',image:'r131-look.jpg',alt:'화면 위쪽에 검은 알약 모양이 있는 휴대폰'},
- 'glossary-r205':{title:'리눅스는 이렇게 생겼어요',image:'r205-look.jpg',alt:'리눅스에서 명령어를 치는 화면'},
+ 'glossary-r205':{title:'리눅스는 이렇게 생겼어요',image:'r205-look.jpg',alt:'우분투 리눅스에 로그인한 뒤의 바탕 화면',note:'리눅스의 한 종류인 ‘우분투’에 로그인하면 처음 보이는 화면이에요. 왼쪽 줄의 그림을 눌러 프로그램을 열어요.',credit:'화면: Ubuntu 25.10 (Wikimedia Commons, GPL)',creditUrl:'https://commons.wikimedia.org/wiki/File:Ubuntu_25.10_default_desktop_-_English.png'},
  'glossary-r237':{title:'터미널은 이렇게 생겼어요',image:'r237-look.jpg',alt:'설치 과정이 글자로 올라가는 검은 화면'},
  'glossary-r123':{title:'아이소메트릭은 이렇게 생겼어요',image:'r123-look.jpg',alt:'비스듬히 내려다본 방 그림'},
  'glossary-r047':{title:'그리드는 이렇게 생겼어요',image:'r047-figma.jpg',alt:'피그마 화면에 세로 칸 그리드를 켠 모습'},
