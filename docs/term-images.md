@@ -202,5 +202,22 @@ Unsplash에서 받은 사진은 Unsplash 사용 조건(https://unsplash.com/lice
 | r199-memo.jpg | 마주 앉아 이야기하는 사람들 | https://unsplash.com/photos/wLXJ1Q-_S88 |
 | r199-story.jpg | 단추가 많은 옛 조종 장치 | https://unsplash.com/photos/h-g51nVu9U4 |
 | r207-memo.jpg | 음반과 재생기 | https://unsplash.com/photos/GTIutdltrkA |
+| r211-memo.jpg | 김이 오르는 밥 | https://unsplash.com/photos/f9my1cgdwu4 |
+| r214-memo.jpg | 콘센트에 꽂개를 꽂는 손 | https://unsplash.com/photos/fZirmwarM0E |
+| r214-story.jpg | 노트북 컴퓨터 | https://unsplash.com/photos/qu8w7x-0gw4 |
+| r215-memo.jpg | 길에서 지도를 보는 손 | https://unsplash.com/photos/fhkI-d1ie8Q |
+| r215-story.jpg | 거미줄 | https://unsplash.com/photos/wlOv3cf41iE |
+| r216-memo.jpg | 오려 붙인 신문 조각과 가위 | https://unsplash.com/photos/SxUvVUho3PE |
+| r218-memo.jpg | 부엌에서 음식을 만드는 사람들 | https://unsplash.com/photos/OvqrJgk0WQQ |
+| r230-memo.jpg | 김치찌개 | https://unsplash.com/photos/1_SenAyTAXg |
+| r237-memo.jpg | 주방에 걸린 주문 쪽지 | https://unsplash.com/photos/s26Waan4roY |
+| r237-story.jpg | 글자를 치는 타자기 | https://unsplash.com/photos/4v9Kk01mEbY |
+| r240-memo.jpg | 리모컨 | https://unsplash.com/photos/o2jCdW8nTis |
+| radded-agent-memo.jpg | 장바구니에 담은 채소 | https://unsplash.com/photos/Gk8LG7dsHWA |
+| radded-agent-story.jpg | 작은 흰색 로봇 | https://unsplash.com/photos/2EJCSULRwC8 |
+| radded-llm-memo.jpg | 텔레비전을 보는 사람 | https://unsplash.com/photos/e8MrFrag9js |
+| radded-obsidian-memo.jpg | 실에 꿴 구슬 | https://unsplash.com/photos/_mwtWouyvc4 |
+| radded-obsidian-story.jpg | 작은 서랍이 많은 카드함 | https://unsplash.com/photos/lRoX0shwjUQ |
+| radded-router-memo.jpg | 안내 창구 | https://unsplash.com/photos/iOBTE2xsYko |
 
 server.jpg, meeting.jpg, postit.png, waiter.jpg는 대표님이 준 파일이며 출처를 확인하지 못했다.
