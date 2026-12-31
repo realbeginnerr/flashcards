@@ -8,7 +8,6 @@
 | r164-look.jpg | 숫자와 그래프가 모인 화면 | https://images.unsplash.com/photo-1526628953301-3e589a6a8b74 |
 | r018-look.jpg | 마주 앉아 이야기하는 두 사람 | https://images.unsplash.com/photo-1573497620053-ea5300f94f21 |
 | r161-look.jpg | 서버가 줄지어 선 방 | https://images.unsplash.com/photo-1584169417032-d34e8d805e8b |
-| r162-look.jpg | 화면에 적힌 HTML 코드 | https://images.unsplash.com/photo-1542831371-29b0f74f9713 |
 | r015-look.jpg | 벽에 붙인 지도에 메모를 붙이는 손 | https://images.unsplash.com/photo-1586863065451-6a82fa7e81b9 |
 | r011-look.jpg | 벽의 메모를 살펴보는 사람 | https://images.unsplash.com/photo-1758876201723-9f050343325c |
 | r020-look.jpg | 태블릿에 사진을 모아 놓은 화면 | https://images.unsplash.com/photo-1652404445394-99b607de5e95 |
