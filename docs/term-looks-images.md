@@ -44,5 +44,25 @@
 | r068-look.jpg | 색상표 위에 놓인 확대경 | https://www.rawpixel.com/image/432506/free-photo-image-printer-printing-press-cmyk (CC0, Markus Spiske, 크기를 줄임) |
 | r082-look.jpg | 60%까지 찬 설치 진행 막대 | https://www.flickr.com/photos/11414938@N00/2872599460 (CC BY 2.0, codepo8, 크기를 줄임) |
 | r109-look.jpg | 아래로 펼쳐진 메뉴 목록 | https://www.flickr.com/photos/71946503@N05/16363520383 (CC BY-SA 2.0, Judith E. Bell, 크기를 줄임) |
+| r016-look.jpg | 여러 색의 조립 블록 | https://images.unsplash.com/photo-1772920909185-05b854e3858f |
+| r075-look.jpg | 같은 사이트를 띄운 노트북과 휴대폰 | https://images.unsplash.com/photo-1577100078279-b3445eae827c |
+| r102-look.jpg | 화면의 연결 순서를 그린 화이트보드 | https://images.unsplash.com/photo-1573166364266-356ef04ae798 |
+| r064-look.jpg | 서로 다른 쪽을 가리키는 두 표지판 | https://images.unsplash.com/photo-1652125681931-9499489a25f5 |
+| r202-look.jpg | 방문 기록 그래프가 있는 화면 | https://images.unsplash.com/photo-1551288049-bebda4e38f71 |
+| r148-look.jpg | 여러 아이콘을 모아 놓은 화면 | https://images.unsplash.com/photo-1506729623306-b5a934d88b53 |
+| r059-look.jpg | 영상 편집 프로그램을 다루는 손 | https://images.unsplash.com/photo-1528109966604-5a6a4a964e8d |
+| r178-look.jpg | 번호가 적힌 단자에 꽂힌 선 | https://images.unsplash.com/photo-1544197150-b99a580bb7a8 |
+| r213-look.jpg | 서버 장비가 늘어선 복도 | https://images.unsplash.com/photo-1584169417032-d34e8d805e8b |
+| r004-look.jpg | GitHub 등 개발 도구 로고 스티커 | https://images.unsplash.com/photo-1588686031323-ec683d066691 |
+| r133-look.jpg | 네모 칸에 표시하는 손 | https://images.unsplash.com/photo-1754548930574-6a995e5eb5a7 |
+| r030-look.jpg | 태블릿에 선을 그리는 손 | https://images.unsplash.com/photo-1599252441131-5aafffcf7740 |
+| r031-look.jpg | 작은 점이 모여 구름이 된 그림 | https://images.unsplash.com/photo-1650963310446-011fc6a28367 |
+| r007-look.jpg | 카드를 들고 노트북으로 결제하는 손 | https://images.unsplash.com/photo-1563013544-824ae1b704d3 |
+| r033-look.jpg | 태블릿에 그린 앱 화면 설계 | https://images.unsplash.com/photo-1618788372246-79faff0c3742 |
+| r034-look.jpg | 공책에 화면 모양을 그리는 손 | https://images.unsplash.com/photo-1581464668854-0da56c32393c |
+| r039-look.jpg | 태블릿, 노트북, 색상표를 쓰는 책상 | https://images.unsplash.com/photo-1572044162444-ad60f128bdea |
+| r056-look.jpg | 서서 설명하는 사람과 앉아 듣는 팀 | https://images.unsplash.com/photo-1542744173-8e7e53415bb0 |
+| r169-look.jpg | 검색창에 URL을 적으라는 안내가 있는 화면 | https://images.unsplash.com/photo-1586125674857-4eb86880905d |
+| r181-look.jpg | 하늘로 발사되는 로켓 | https://images.unsplash.com/photo-1517976487492-5750f3195933 |
 
 server.jpg는 대표님이 준 파일이며 출처를 확인하지 못했다.
