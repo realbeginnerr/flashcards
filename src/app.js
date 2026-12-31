@@ -514,7 +514,7 @@ const aiTasks=[
  ['식단 관리','M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 3c-2 1-3 4-3 8h3v10','식단 계획, 식사 기록 업무 포함'],
  ['운동 관리','M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12','운동 계획, 운동 기록 업무 포함']
 ];
-const guidePages={'Threads 마케팅':'./thread-marketer.html','상세 페이지 디자인':'./detail-page-designer.html','웹사이트/모바일앱 UXUI 디자인':'./uxui-designer.html','웹사이트 개발':'./web-development.html','모바일앱 개발':'./app-development.html','프로젝트 관리 (PM)':'./project-management.html'};
+const guidePages={'Threads 마케팅':'./thread-marketer.html','상세 페이지 디자인':'./detail-page-designer.html','웹사이트/모바일앱 UXUI 디자인':'./uxui-designer.html','웹사이트 개발':'./web-development.html','모바일앱 개발':'./app-development.html','프로젝트 관리 (PM)':'./project-management.html','사업 아이템 고르기':'./business-item.html'};
 function home(){
  session=null;dirty=false;editing=null;
  const studySection=studyFieldSection(true);
