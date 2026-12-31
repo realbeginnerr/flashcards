@@ -85,4 +85,6 @@
 | r196-look.jpg | 본줄기에서 갈라진 나뭇가지 | https://images.unsplash.com/photo-1521675333836-36e707ac1d20 |
 | r240-look.jpg | 컴퓨터 자판 | https://images.unsplash.com/photo-1574012716378-0ca6f4c18c08 |
 
+`.svg` 파일은 사진으로 보여 주기 어려운 화면 용어를 직접 그린 그림이다. `scripts/term-look-drawings.mjs`가 만들며 외부 출처가 없다.
+
 server.jpg는 대표님이 준 파일이며 출처를 확인하지 못했다.
