@@ -108,6 +108,8 @@ input:not([type=radio]):not([type=checkbox]),textarea{font-size:var(--type-body-
 /* The word screen: its section titles are 20px, and every picture has 24px above and below. */
 .term-detail .definition-example h2,.term-detail .term-relation h2{font-size:var(--type-heading-03-size);line-height:var(--type-heading-03-line);letter-spacing:var(--type-heading-03-track)}
 .term-detail .term-look img,.term-detail .definition .section-image,.term-detail .term-reference-media{margin-block:var(--space-06)}
+/* A faint edge, so a white picture does not melt into the white card. */
+.term-detail .term-look img,.term-detail .definition .section-image,.term-detail .term-reference-media{box-sizing:border-box;border:var(--border-width-sm) solid var(--border-subtle)}
 
 /* Home: learning Bento first, centered introduction second. */
 .home-sections{display:flex;flex-direction:column;gap:clamp(72px,9vw,112px)}
