@@ -446,3 +446,5 @@ main#main .admin-login form{max-width:500px}
 .term-feedback .btn{text-decoration:none}
 .term-feedback .feedback-hint{margin-top:var(--space-04);color:var(--text-secondary);font-size:var(--type-label-size)}
 .related-card .tags>span:not(.term-level){background:var(--layer-hover)}
+.term-qa{margin:var(--space-06) 0}
+.term-qa h3{margin:0 0 var(--space-02);font-size:inherit;line-height:inherit;font-weight:var(--weight-semibold)}

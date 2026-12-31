@@ -81,6 +81,18 @@ test('every word page asks what was hard, just above the related words',async()=
   assert.match(ask.querySelector('.feedback-hint').textContent,/복사했어요/);
  }finally{ui.close();}
 });
+test('a question and answer in a word text gets its own title, without a divider',async()=>{
+ const ui=await setup({cards:published,hash:'#/term/glossary-r167',preloadStudy:false,authenticated:false});
+ try{
+  const blocks=[...ui.doc.querySelectorAll('.term-detail .term-qa')];
+  assert.ok(blocks.length>0);
+  for(const block of blocks){
+   assert.equal(block.querySelector('h3').textContent,'관련 질문 & 대답');
+   assert.match(block.querySelector('p').textContent,/^Q\.[\s\S]*\nA\./);
+  }
+  assert.deepEqual([...ui.doc.querySelectorAll('.term-detail .definition .preserve')].filter(p=>!p.closest('.term-qa')&&/^Q\./m.test(p.textContent)).map(p=>p.textContent),[]);
+ }finally{ui.close();}
+});
 test('deleted term links show a useful empty state',async()=>{
  const ui=await setup({hash:'#/term/missing-term',preloadStudy:false});
  try{assert.equal(ui.doc.querySelector('h1').textContent,'이 단어를 찾을 수 없어요.');}
