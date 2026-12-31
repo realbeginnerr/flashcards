@@ -1,6 +1,6 @@
 // Links the other words of this site inside a word page (docs/term-definition-guide.md 3장 ‘단어 링크’).
 // Each word is linked once, where it first appears, and opens in a new window.
-const SKIP='a,button,h1,h2,h3,h4,h5,h6,summary,code,pre,.english,.term-feedback,.term-related,.references';
+const SKIP='a,button,h1,h2,h3,h4,h5,h6,summary,code,pre,.english,.term-feedback,.term-related,.references,.compare-table th';
 const escapePattern=text=>text.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 // ‘마진 (여백)’ is written as ‘마진’ in a sentence, and ‘AS-IS / TO-BE’ as either half.
 const namesOf=term=>[term.term,term.englishTerm].flatMap(raw=>{const name=raw?.trim()??'';return [name,...name.replace(/\([^)]*\)/g,'').split(' / ')];}).map(name=>name.trim().toLowerCase()).filter(name=>name.length>=2);
