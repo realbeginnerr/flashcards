@@ -65,6 +65,20 @@ test('a word page shows the vibe coding moment right under the work one',async()
   assert.match(vibe.querySelector('p').textContent,/바이브 코딩/);
  }finally{ui.close();}
 });
+test('references have their own section on a word page, and none without references',async()=>{
+ for(const sources of [[{title:'공식 안내',url:'https://example.com/a'}],[]]){
+  const cards=terms.map(term=>term.id==='glossary-r167'?{...term,sources}:term);
+  const ui=await setup({cards,hash:'#/term/glossary-r167',preloadStudy:false,authenticated:false});
+  try{
+   const section=ui.doc.querySelector('.term-detail .term-references');
+   if(!sources.length){assert.equal(section,null);continue;}
+   assert.equal(section.querySelector('h2').textContent,'참고 자료');
+   assert.equal(section.querySelector('a').href,'https://example.com/a');
+   assert.equal(section.querySelector('a').target,'_blank');
+  }finally{ui.close();}
+ }
+});
+
 test('every word page asks what was hard, just above the related words',async()=>{
  const ui=await setup({hash:'#/term/glossary-r167',preloadStudy:false,authenticated:false});
  try{

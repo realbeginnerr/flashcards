@@ -450,3 +450,4 @@ main#main .admin-login form{max-width:500px}
 .term-qa h3{margin:0 0 var(--space-02);font-size:inherit;line-height:inherit;font-weight:var(--weight-semibold)}
 
 .definition a.term-link,.definition a.term-link:visited{color:var(--link-term);text-decoration:underline;text-underline-offset:3px}.definition a.term-link:hover{color:var(--link-term-hover)}
+.term-references a{display:block;min-height:40px;text-decoration:underline;overflow-wrap:anywhere}
