@@ -16,6 +16,8 @@ const path=(d,stroke=BRAND,width=5,fill='none')=>`<path d="${d}" fill="${fill}" 
 // 그림에서 그 말이 가리키는 곳의 이름표
 const tag=(x,y,value)=>{const w=value.length*17+24;return box(x-w/2,y-18,w,30,BRAND,'none',15)+text(x,y+3,value,{size:16,fill:WHITE,weight:700,anchor:'middle'});};
 const screen=(x=40,y=30,w=420,h=240)=>box(x,y,w,h,WHITE,LINE,12);
+// 왼쪽에서 오른쪽으로 읽는 흐름 그림. 칸 안의 줄바꿈은 |, 마지막 칸이 결과다.
+const flow=(title,steps,caption)=>text(250,55,title,{size:20,weight:700,anchor:'middle'})+steps.map((step,i)=>{const x=20+i*168,done=i===steps.length-1,rows=step.split('|');return box(x,100,124,100,done?BRAND:WHITE,done?BRAND:LINE,12)+rows.map((row,j)=>text(x+62,156-(rows.length-1)*13+j*26,row,{size:17,weight:700,fill:done?WHITE:INK,anchor:'middle'})).join('')+(done?'':path(`M${x+134} 150 L${x+158} 150 M${x+148} 140 L${x+158} 150 L${x+148} 160`,MUTED,4));}).join('')+text(250,252,caption,{size:16,fill:MUTED,anchor:'middle'});
 
 export const DRAWINGS={
  r057:box(80,30,340,240,TINT,BRAND,8,'stroke-dasharray="8 6"')+box(140,90,220,120,WHITE,LINE)+text(250,157,'요소',{anchor:'middle'})+tag(250,62,'마진')+line(84,150,136,150,BRAND,3)+line(364,150,416,150,BRAND,3)+text(250,250,'요소 바깥의 빈 곳',{size:16,fill:MUTED,anchor:'middle'}),
@@ -58,6 +60,26 @@ export const DRAWINGS={
  r146:screen(60,30,380,240)+box(85,55,330,80,SOFT)+box(85,150,150,90,TINT)+box(250,150,165,90,SOFT)+box(75,142,170,108,'none',BRAND,0,'stroke-dasharray="8 6"')+tag(160,196,'잘라낼 영역'),
  r203:screen()+['소개','가격','문의'].map((v,i)=>text(70+i*70,65,v,{fill:i===1?BRAND:INK,weight:i===1?700:400})).join('')+line(52,80,448,80)+bar(70,105,200,SOFT)+bar(70,130,260,SOFT)+box(70,165,360,80,TINT,BRAND)+text(250,212,'가격 부분',{weight:700,anchor:'middle'})+path('M160 72 C240 90 330 110 300 158 M286 148 L300 160 L310 143',BRAND,4),
  r209:box(40,100,140,100,BRAND)+text(110,145,'한 번',{fill:WHITE,weight:700,anchor:'middle'})+text(110,172,'로그인',{fill:WHITE,weight:700,anchor:'middle'})+['메일','일정표','문서함'].map((v,i)=>{const y=45+i*80;return line(182,150,318,y+25,BRAND,3)+box(320,y,140,50,TINT,BRAND)+text(390,y+32,v,{weight:700,anchor:'middle'});}).join(''),
+ r062:flow('퍼블리싱',['디자인|그림','코드로|옮기기','눌러 보는|화면'],'그림이 실제로 움직이는 화면이 돼요'),
+ r172:flow('빌드',['사람이 쓴|코드','빌드','내놓을|파일'],'서비스에 올릴 수 있게 묶어요'),
+ r173:flow('커밋',['파일|고치기','고친 것|고르기','기록된|묶음'],'무엇을 고쳤는지 메모와 함께 남겨요'),
+ r174:flow('디버깅',['잘못|발견','원인|찾기','고치고|확인'],'버그(벌레)를 잡는 순서예요'),
+ r176:flow('VPN',['내 컴퓨터','잠긴|통로','회사|컴퓨터'],'남이 엿보기 어려운 길로 다녀요'),
+ r186:flow('Git',['첫 번째|저장','두 번째|저장','지금|상태'],'저장 지점이 남아 예전으로 돌아갈 수 있어요'),
+ r187:flow('HTTP',['인터넷 창|“주세요”','서버','인터넷 창|“받았어요”'],'묻고 답하는 약속이에요'),
+ r191:flow('파싱',['긴 글자|덩어리','규칙대로|쪼개기','이름·값|목록'],'영수증에서 품목과 값을 가려 적듯이'),
+ r197:flow('캐싱',['처음|불러오기','가까이|저장','다음엔|바로 꺼냄'],'자주 쓰는 자료를 가까이 둬요'),
+ r199:flow('컴파일러',['사람이 쓴|명령','컴파일러|(통역)','컴퓨터용|명령'],'사람의 말을 컴퓨터의 말로 바꾸는 도구예요'),
+ r206:flow('렌더링',['코드와|자료','그려 내기','눈에 보이는|화면'],'글자로 된 코드가 화면이 돼요'),
+ r208:flow('SQL',['“서울 손님만|보여 줘”','데이터|베이스','찾은|목록'],'데이터베이스에 시키는 언어예요'),
+ r210:flow('TDD',['검사|먼저 쓰기','기능|만들기','검사|통과'],'통과 기준을 먼저 정하고 만들어요'),
+ r215:flow('웹 크롤링',['첫|화면','링크|따라가기','여러 화면|수집'],'거미가 거미줄을 다니듯 돌아다녀요'),
+ r218:flow('로컬',['내 컴퓨터|(로컬)','확인|끝나면','서버에|올리기'],'내놓기 전에는 내 컴퓨터 안에서만 보여요'),
+ r226:flow('PR',['내가 고친|코드','동료의|검토','원본에|합치기'],'합쳐 달라고 요청하는 기능이에요'),
+ r229:flow('SSOT',['원본|하나','여기서만|고치기','모두 같은|정보'],'기준이 하나라서 헷갈리지 않아요'),
+ r230:flow('의존성',['도구|(라이브러리)','기대어|쓰기','내 앱이|움직임'],'손전등이 건전지에 기대는 것과 비슷해요'),
+ r232:flow('프론트엔드',['디자인','화면|만들기','사람이|보고 누름'],'식당으로 치면 손님이 앉는 식탁이에요'),
+ r233:flow('라우트',['주소|입력','길 찾기','맞는|화면'],'주소마다 보여 줄 화면을 이어 둬요'),
 };
 
 const svg=body=>`<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="600" viewBox="0 0 500 300" font-family="Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif">${box(0,0,500,300,BG,'none',0)}${body}</svg>\n`;
