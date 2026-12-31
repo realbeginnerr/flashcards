@@ -257,5 +257,8 @@ export const TERM_LEVELS={
  'added-sop':2, // SOP
  'added-schema':3, // 스키마
  'added-query':2, // 쿼리
+ 'added-seo':2, // SEO
+ 'added-geo':3, // GEO
+ 'added-satellite':2, // 위성 사이트
  'added-token':3, // 토큰
 };

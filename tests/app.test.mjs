@@ -311,7 +311,7 @@ test('음성 학습 reads a word without an mp3 in the machine voice, then goes 
 
 test('a word with a story shows it under 관련 이야기, within 500 characters and 1,500 in all',async()=>{
  for(const [id,story] of Object.entries(core.TERM_STORIES)){assert.ok(published.some(term=>term.id===id),id);assert.ok(story.length<=500,id);}
- assert.equal(published.length,terms.length+17);
+ assert.equal(published.length,terms.length+20);
  assert.ok(!published.some(term=>term.term==='AI 토큰'||term.term==='디자인 토큰'));
  assert.ok(published.some(term=>term.term==='접근 토큰'));
  const funnel=published.find(term=>term.id==='glossary-r201');

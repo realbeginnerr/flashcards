@@ -110,6 +110,9 @@ const RELATED_WORDS={
  'added-sop':['added-agent','added-harness'],
  'added-schema':['glossary-r158','glossary-r208'],
  'added-query':['glossary-r208','glossary-r158','added-schema'],
+ 'added-seo':['added-geo','added-satellite','glossary-r201'],
+ 'added-geo':['added-seo','added-llm','added-satellite'],
+ 'added-satellite':['added-seo','added-geo','glossary-r159'],
  'added-warehouse':['glossary-r158','glossary-r218','glossary-r208'],
  'added-token':['added-llm','glossary-r041'],
  
