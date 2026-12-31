@@ -983,7 +983,9 @@ function searchScreen(){
  const field=document.querySelector('#home-term-search');if(field)field.value=query;
  if(!query)return;
  const guides=aiTasks.map(([title,,description])=>({title,description,href:guidePages[title]}));
- mountSearch({root:main.querySelector('.search .start-panel'),window,query,from,guides,getTerms:()=>catalogReady?terms:null,loadTerms:async()=>{await ensureCatalog();return terms;},e,bilingual});
+ mountSearch({root:main.querySelector('.search .start-panel'),window,query,from,guides,getTerms:()=>catalogReady?terms:null,loadTerms:async()=>{await ensureCatalog();return terms;},e,bilingual,
+  termText:term=>[term.definition,term.explanation,term.example,VIBE_USES[term.id],TERM_STORIES[term.id]].filter(Boolean).join(' '),
+  loadGuideText:async()=>{const reply=await fetch('./guide-text.json');if(!reply.ok)throw new Error('guide text');return reply.json();}});
 }
 // The goal screen is one screen per class: my card first, my classmates' cards after it.
 // ‘#/goal/<class>/<n>’, from a search result, opens that class at that teammate’s card.

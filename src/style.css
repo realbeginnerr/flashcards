@@ -335,7 +335,7 @@ button.calendar-day:not(:disabled):hover{background:var(--layer-brand)}
 /* Search results: one group after another, rows like the header’s result rows. */
 .search-group{margin-top:var(--space-07)}
 .search-list{display:grid;gap:var(--space-04);margin:0;padding:0;list-style:none}
-.search-list .home-search-result{color:var(--text-primary);text-decoration:none;flex-wrap:wrap}
+.search-list .home-search-result{color:var(--text-primary);text-decoration:none;flex-wrap:wrap}.search-list .search-snippet{width:100%;color:var(--text-secondary);font-size:var(--type-label-size);line-height:var(--type-label-line);overflow-wrap:anywhere}
 .search-list .home-search-result.is-disabled{opacity:.5}
 .search-list .home-search-result.is-disabled:hover{border-color:var(--border-subtle)}
 .search-group>.btn{margin-top:var(--space-04)}

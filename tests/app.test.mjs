@@ -68,6 +68,16 @@ test('the share button next to 암기 완료 copies the word address and says so
   assert.equal(ui.doc.querySelector('#toast').textContent,'링크를 복사했어요.');
  }finally{ui.close();}
 });
+test('search also looks inside guide pages and word meanings, names first',async()=>{
+ const win=(await setup({hash:'#/',preloadStudy:false}));try{
+  const root=win.doc.createElement('div');win.doc.body.append(root);
+  const list=[{id:'a',term:'창고',englishTerm:'',definition:'물건을 두는 곳'},{id:'b',term:'선반',englishTerm:'',definition:'창고 안에 두는 것'}];
+  mountSearch({root,window:win.win,query:'창고',from:'study',guides:[{title:'정리',description:'설명',href:'./x.html'}],getTerms:()=>list,loadTerms:async()=>list,e:core.escapeHtml,bilingual:()=>'',loadGuideText:async()=>({'./x.html':'먼저 창고를 만들어요.'})});
+  await wait(10);
+  assert.deepEqual([...root.querySelectorAll('[data-group="study"] .search-term')].map(node=>node.textContent),['창고','선반']);
+  assert.equal(root.querySelector('[data-group="guide"] .search-snippet').textContent,'먼저 창고를 만들어요.');
+ }finally{win.close();}
+});
 test('a word page shows the vibe coding moment right under the work one',async()=>{
  const ui=await setup({hash:'#/term/glossary-r167',preloadStudy:false,authenticated:false});
  try{
