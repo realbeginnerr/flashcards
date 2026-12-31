@@ -25,6 +25,7 @@ const compare=(title,sides,caption,pick=1)=>text(250,45,title,{size:20,weight:70
 const duties=(title,items)=>text(250,38,title,{size:20,weight:700,anchor:'middle'})+items.map(([head,note],i)=>{const x=20+(i%2)*235,y=60+Math.floor(i/2)*112;return box(x,y,225,102,WHITE,LINE,12)+circle(x+28,y+30,14,BRAND)+text(x+28,y+35,String(i+1),{size:15,weight:700,fill:WHITE,anchor:'middle'})+text(x+52,y+36,head,{size:17,weight:700})+text(x+112,y+76,note,{size:15,fill:MUTED,anchor:'middle'});}).join('');
 
 export const DRAWINGS={
+ 'added-sop':screen(70,20,360,262)+text(100,64,'환불 처리 SOP',{size:22,weight:700})+line(100,80,400,80,BRAND,3)+['주문 번호 확인하기','받은 물건 상태 살펴보기','결제한 방법으로 돌려주기','손님에게 처리 결과 알리기'].map((v,i)=>{const y=114+i*40;return circle(112,y,13,BRAND)+text(112,y+5,String(i+1),{size:14,fill:WHITE,weight:700,anchor:'middle'})+text(136,y+6,v,{size:17});}).join(''),
  r056:duties('리드 디자이너가 하는 일',[['방향 정하기','어떤 모습으로 만들지'],['작업 살펴보기','팀원 화면에 의견 주기'],['일 나누기','누가 언제까지 할지'],['다른 팀과 맞추기','기획자·개발자와 상의']]),
  r069:screen()+box(52,42,396,54,TINT,BRAND)+text(72,76,'로고',{weight:700})+['상품','이벤트','고객센터'].map((v,i)=>text(180+i*80,76,v,{size:17})).join('')+bar(70,130,240)+bar(70,160,330,SOFT)+bar(70,185,300,SOFT)+tag(250,235,'GNB')+line(250,215,250,102,BRAND,3,'6 6'),
  r073:screen(90,40,320,220)+text(120,85,'받는 방법 (하나만 선택)',{size:17,weight:700})+['택배','직접 방문','문 앞 배송'].map((v,i)=>{const y=128+i*46;return circle(134,y,12,WHITE,i===0?BRAND:MUTED)+(i===0?circle(134,y,6,BRAND):'')+text(160,y+6,v);}).join(''),

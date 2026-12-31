@@ -254,5 +254,8 @@ export const TERM_LEVELS={
  'added-router':2, // 라우터
  'added-e2e':3, // E2E 테스트
  'added-warehouse':3, // 웨어하우스
+ 'added-sop':2, // SOP
+ 'added-schema':3, // 스키마
+ 'added-query':2, // 쿼리
  'added-token':3, // 토큰
 };

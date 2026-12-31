@@ -102,6 +102,9 @@ const RELATED_WORDS={
  'added-mcp':['added-agent','glossary-r154'],
  'added-artifact':['added-llm','glossary-r172'],
  'added-e2e':['glossary-r172','glossary-r196'],
+ 'added-sop':['added-agent','added-harness'],
+ 'added-schema':['glossary-r158','glossary-r208'],
+ 'added-query':['glossary-r208','glossary-r158','added-schema'],
  'added-warehouse':['glossary-r158','glossary-r208'],
  'added-token':['added-llm','glossary-r041'],
  
