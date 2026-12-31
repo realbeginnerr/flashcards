@@ -407,7 +407,7 @@ button.calendar-day:not(:disabled):hover{background:var(--layer-brand)}
 /* Every screen fills the same 1000px body; a form to type in stays short enough to read. */
 main#main .study-shell,main#main .admin-shell,main#main .empty-state,main#main .admin-login{max-width:none}
 main#main .admin-login form{max-width:500px}
-.term-detail .term-meta{align-items:center}
+.term-detail .term-meta{align-items:center;flex-wrap:wrap}.term-detail .term-meta .tags{flex:1 0 auto}
 .tags>span.term-level{background:var(--background);border:var(--border-width-sm) solid var(--border-subtle);color:var(--text-primary)}
 .term-detail .term-meta .word-rate{margin-left:auto}
 /* Only the written parts open the detail screen, not the empty space beside them. */
@@ -427,6 +427,8 @@ main#main .admin-login form{max-width:500px}
 .term-actions{display:flex;align-items:center;gap:var(--space-04);margin-left:auto}
 .btn.listen-button{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-03);width:auto;min-width:0;min-height:var(--control-height-md);height:var(--control-height-md);margin:0;padding:0 var(--space-05);white-space:nowrap}
 .listen-button svg{flex:none;width:var(--icon-sm);height:var(--icon-sm);fill:currentColor}
+.word-rate.labelled{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-03);width:auto;height:var(--control-height-md);padding:0 var(--space-05);font:inherit;white-space:nowrap;border-radius:var(--radius-button-lg)}
+.word-rate.labelled svg{width:var(--icon-sm);height:var(--icon-sm)}
 
 /* 자료실: every post is open, one card each. */
 .board{display:flex;flex-direction:column;gap:var(--space-06);margin:0;padding:0;list-style:none}

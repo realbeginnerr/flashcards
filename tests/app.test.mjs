@@ -202,6 +202,7 @@ test('the detail screen has the same check button, opened by its address too',as
  const term=terms[0],saved=core.rate(core.emptyState(),terms[1].id,'unknown');
  const ui=await setup({hash:'#/term/'+encodeURIComponent(term.id),preloadStudy:false,cloudState:saved});try{
   const check=ui.doc.querySelector('.term-detail .word-rate');
+  assert.equal(check.textContent,'암기 완료');
   assert.equal(check.getAttribute('aria-pressed'),'false');
   check.click();await wait(30);
   assert.equal(check.getAttribute('aria-pressed'),'true');

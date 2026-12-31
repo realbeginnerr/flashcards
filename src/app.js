@@ -417,7 +417,7 @@ const WORD_SORTS={
  '레벨 높은순':(a,b)=>(TERM_LEVELS[b.id]??0)-(TERM_LEVELS[a.id]??0)||byName(a,b),
 };
 const listed=()=>eligible(terms,wordFilter).filter(t=>wordLevel==='전체'||`Lv${TERM_LEVELS[t.id]}`===wordLevel).sort(WORD_SORTS[wordSort]);
-const checkButton=t=>`<button type="button" class="word-rate" data-action="word-rate" data-id="${e(t.id)}" data-value="known" aria-pressed="${state.ratings[t.id]==='known'}" aria-label="${e(t.term)} 알아요" title="알아요">${checkIcon}</button>`;
+const checkButton=(t,label='')=>`<button type="button" class="word-rate${label?' labelled':''}" data-action="word-rate" data-id="${e(t.id)}" data-value="known" aria-pressed="${state.ratings[t.id]==='known'}" aria-label="${e(t.term)} ${label||'알아요'}" title="${label||'알아요'}">${checkIcon}${label?`<span>${label}</span>`:''}</button>`;
 const wordRow=t=>{
  const english=bilingual(t);
  // Only what is written opens the detail screen. The title is the one link for the keyboard; these repeat it for the mouse.
@@ -942,7 +942,7 @@ async function openTerm(){
   const term=terms.find(item=>item.id===id);
   if(!term)return empty('이 단어를 찾을 수 없어요.','삭제되었거나 링크가 변경되었을 수 있어요.');
   const english=bilingual(term);
-  render(`<section class="study-shell term-detail"><div class="term-back"><a href="#/study"><span aria-hidden="true">← </span>단어목록으로 돌아가기</a></div><article class="flashcard back">${tags(term).replace(/<\/div>$/,`<div class="term-actions">${listenButton()}${checkButton(term)}</div></div>`)}<div class="term-heading"><p class="eyebrow">단어 뜻</p><h1 tabindex="-1">${e(term.term)}</h1>${english?`<p class="english">${e(english)}</p>`:''}</div>${referenceMedia(term)}<div class="definition">${prose(term.definition)}${lookBlock(term)}${exampleBlock(term)}${vibeBlock(term)}${storyBlock(term)}${memoryBlock(term)}${relationBlock(term.synonyms,'비슷한 말')}${relationBlock(term.antonyms,'반대말')}${referenceBlock(term)}${feedbackBlock(term)}${relatedBlock(term)}</div></article></section>`,{wide:true});
+  render(`<section class="study-shell term-detail"><div class="term-back"><a href="#/study"><span aria-hidden="true">← </span>단어목록으로 돌아가기</a></div><article class="flashcard back">${tags(term).replace(/<\/div>$/,`<div class="term-actions">${listenButton()}${checkButton(term,'암기 완료')}</div></div>`)}<div class="term-heading"><p class="eyebrow">단어 뜻</p><h1 tabindex="-1">${e(term.term)}</h1>${english?`<p class="english">${e(english)}</p>`:''}</div>${referenceMedia(term)}<div class="definition">${prose(term.definition)}${lookBlock(term)}${exampleBlock(term)}${vibeBlock(term)}${storyBlock(term)}${memoryBlock(term)}${relationBlock(term.synonyms,'비슷한 말')}${relationBlock(term.antonyms,'반대말')}${referenceBlock(term)}${feedbackBlock(term)}${relatedBlock(term)}</div></article></section>`,{wide:true});
   linkTerms(main.querySelector('.term-detail .definition'),terms,term.id);
  }catch{
   if(location.hash===requestedHash)render(`<section class="empty-state"><h1 tabindex="-1">단어를 불러오지 못했어요.</h1><p>잠시 후 다시 시도해주세요.</p>${button('다시 시도','retry')}</section>`);
