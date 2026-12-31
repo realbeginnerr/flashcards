@@ -413,6 +413,9 @@ button.calendar-day:not(:disabled):hover{background:var(--layer-brand)}
 /* Every screen fills the same 1000px body; a form to type in stays short enough to read. */
 main#main .study-shell,main#main .admin-shell,main#main .empty-state,main#main .admin-login{max-width:none}
 main#main .admin-login form{max-width:500px}
+/* The login screen is one centred column, every button as wide as the column. */
+main#main .admin-login.user-login{max-width:500px;margin-inline:auto;text-align:center}
+main#main .user-login .btn{width:100%;justify-content:center;padding-inline:var(--space-05)}
 .term-detail .term-meta{align-items:center;flex-wrap:wrap}.term-detail .term-meta .tags{flex:1 0 auto}
 .tags>span.term-level{background:var(--background);border:var(--border-width-sm) solid var(--border-subtle);color:var(--text-primary)}
 .term-detail .term-meta .word-rate{margin-left:auto}
