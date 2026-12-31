@@ -141,7 +141,7 @@ test('a question and answer in a word text gets its own title, without a divider
   const blocks=[...ui.doc.querySelectorAll('.term-detail .term-qa')];
   assert.ok(blocks.length>0);
   for(const block of blocks){
-   assert.equal(block.querySelector('h3').textContent,'관련 질문 & 대답');
+   assert.equal(block.querySelector('h3').textContent,'💡 관련 질문 & 대답');
    assert.match(block.querySelector('p').textContent,/^Q\.[\s\S]*\nA\./);
   }
   assert.deepEqual([...ui.doc.querySelectorAll('.term-detail .definition .preserve')].filter(p=>!p.closest('.term-qa')&&/^Q\./m.test(p.textContent)).map(p=>p.textContent),[]);
