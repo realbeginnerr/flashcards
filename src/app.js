@@ -51,7 +51,7 @@ const exampleBlock=term=>term.explanation?`<section class="definition-example"><
 const vibeBlock=term=>VIBE_USES[term.id]?`<section class="definition-example term-vibe"><h2>${VIBE_TITLE}</h2>${VIBE_USES[term.id]==='위와 동일'?'':sectionImage('vibe.jpg','노트북으로 혼자 일하는 모습')}<p class="preserve">${e(VIBE_USES[term.id])}</p></section>`:'';
 const memoryBlock=term=>MEMORY_AIDS[term.id]?`<section class="definition-example term-memory"><h2>${MEMORY_TITLE}</h2>${sectionImage(MEMORY_IMAGES[term.id]?.file,MEMORY_IMAGES[term.id]?.alt)}<p class="preserve">${e(MEMORY_AIDS[term.id])}</p><h3>${PRACTICE_TITLE}</h3><p class="preserve">${e(practiceText(term.term))}</p></section>`:'';
 // Words worth learning together with a word, as cards at the very bottom of its screen: three at most.
-const comparisonBlock=term=>{const table=COMPARISONS[term.id];return table?`<section class="definition-example term-compare"><h2>${COMPARISON_TITLE}</h2><div class="compare-scroll" tabindex="0" role="region" aria-label="비교표"><table class="board-table compare-table"><thead><tr><th scope="col">비교 항목</th>${table.columns.map(name=>`<th scope="col">${e(name)}</th>`).join('')}</tr></thead><tbody>${table.rows.map(([label,cells])=>`<tr><th scope="row">${e(label)}</th>${cells.map(cell=>`<td>${e(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`:'';};
+const comparisonBlock=term=>{const tables=[].concat(COMPARISONS[term.id]||[]);return tables.length?`<section class="definition-example term-compare"><h2>${COMPARISON_TITLE}</h2>${tables.map(table=>`<div class="compare-scroll" tabindex="0" role="region" aria-label="비교표"><table class="board-table compare-table"><thead><tr><th scope="col">비교 항목</th>${table.columns.map(name=>`<th scope="col">${e(name)}</th>`).join('')}</tr></thead><tbody>${table.rows.map(([label,cells])=>`<tr><th scope="row">${e(label)}</th>${cells.map(cell=>`<td>${e(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`).join('')}</section>`:'';};
 const RELATED_WORDS={
  'glossary-r144-part-2':['glossary-r144','glossary-r110'],
  'glossary-r204':['glossary-r226','glossary-r238'],
@@ -272,8 +272,8 @@ const RELATED_WORDS={
  'glossary-r136':['glossary-r135'],
  'glossary-r150':['glossary-r088'],
  'glossary-r157':['glossary-r062'],
- 'glossary-r158':['added-warehouse','glossary-r218','glossary-r167'],
- 'glossary-r161':['glossary-r167','glossary-r169'],
+ 'glossary-r158':['glossary-r161','glossary-r167','added-warehouse'],
+ 'glossary-r161':['glossary-r167','glossary-r158','glossary-r169'],
  'glossary-r165':['glossary-r185','glossary-r074'],
  'glossary-r169':['glossary-r188'],
  'glossary-r178':['glossary-r190','glossary-r167','added-mcp'],
