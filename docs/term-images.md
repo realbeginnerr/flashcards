@@ -177,5 +177,30 @@ Unsplash에서 받은 사진은 Unsplash 사용 조건(https://unsplash.com/lice
 | r130-memo.jpg | 세탁기와 빨래 바구니 | https://unsplash.com/photos/5cpBWEl6y6c |
 | r133-memo.jpg | 마주 앉아 이야기하는 두 사람 | https://unsplash.com/photos/ELnxUDFs6ec |
 | r134-memo.jpg | 자리를 마련한 긴 식탁 | https://unsplash.com/photos/O38Id_cyV4M |
+| r137-memo.jpg | 무대의 붉은 막 | https://unsplash.com/photos/WW1jsInXgwM |
+| r145-memo.jpg | 거실에 놓인 텔레비전 | https://unsplash.com/photos/Wx23XPAlseI |
+| r148-memo.jpg | 길의 교통 표지판 | https://unsplash.com/photos/Vaugz0s98pI |
+| r149-memo.jpg | 층이 있는 케이크 | https://unsplash.com/photos/_K-yx6wIgt8 |
+| r153-memo.jpg | 할 일을 적은 공책 | https://unsplash.com/photos/pcpsVsyFp_s |
+| r153-story.jpg | 펜촉으로 쓴 손글씨 | https://unsplash.com/photos/y02jEX_B0O0 |
+| r155-memo.jpg | 작은 집 모형과 돋보기 | https://unsplash.com/photos/HvmqfefQwYw |
+| r156-memo.jpg | 줄지은 보관함 | https://unsplash.com/photos/CAokgx1GGKE |
+| r156-story.jpg | 뭉게구름 | https://unsplash.com/photos/gJILnne_HFg |
+| r159-memo.jpg | 번호가 적힌 우편함 | https://unsplash.com/photos/YzfdQh4GfrI |
+| r162-memo.jpg | 신문을 펼쳐 든 사람 | https://unsplash.com/photos/XjBexNCfjg8 |
+| r162-story.jpg | 쌓아 둔 문서 | https://unsplash.com/photos/0LaBRkmH4fM |
+| r164-memo.jpg | 점수를 적는 표 | https://unsplash.com/photos/2cPzM3mam_0 |
+| r170-memo.jpg | 여러 모양의 꽂개 | https://unsplash.com/photos/7jqFgIS-wZI |
+| r173-memo.jpg | 산길 안내 팻말 | https://unsplash.com/photos/kBz2uZ6YGEM |
+| r177-memo.jpg | 함께 일하는 주방 | https://unsplash.com/photos/80GJUuOhXgA |
+| r184-memo.jpg | 와플 | https://unsplash.com/photos/dEUyLofZe5o |
+| r184-story.jpg | 파란 하늘을 나는 새 | https://unsplash.com/photos/MPb_BQJNXv0 |
+| r187-memo.jpg | 음식을 내주는 점원 | https://unsplash.com/photos/NQZiQxuIyFk |
+| r189-memo.jpg | 도구를 담은 가방 | https://unsplash.com/photos/L94dWXNKwrY |
+| r191-memo.jpg | 장 봐 온 채소와 과일 | https://unsplash.com/photos/8RaUEd8zD-U |
+| r193-memo.jpg | 펼쳐 놓은 요리책 | https://unsplash.com/photos/rN_RMqSXRKw |
+| r199-memo.jpg | 마주 앉아 이야기하는 사람들 | https://unsplash.com/photos/wLXJ1Q-_S88 |
+| r199-story.jpg | 단추가 많은 옛 조종 장치 | https://unsplash.com/photos/h-g51nVu9U4 |
+| r207-memo.jpg | 음반과 재생기 | https://unsplash.com/photos/GTIutdltrkA |
 
 server.jpg, meeting.jpg, postit.png, waiter.jpg는 대표님이 준 파일이며 출처를 확인하지 못했다.

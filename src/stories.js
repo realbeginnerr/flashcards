@@ -123,6 +123,16 @@ const STORIES={
  'glossary-r124':"'아코디언'이라는 악기 이름은 1829년 특허에 쓰였어요.\n'특허'는 새 발명을 지켜 주는 권리예요.\n오스트리아 빈의 시릴 데미안이 이 악기의 특허를 받았어요.\n이름은 '화음'을 뜻하는 독일말에서 왔다고 해요.\n'화음'은 여러 음이 함께 나는 소리예요.",
  // https://news.microsoft.com/source/2001/10/15/microsoft-hails-10-years-of-publisher
  'glossary-r126':"마이크로소프트의 '퍼블리셔'라는 도구가 위저드를 알렸어요.\n1991년 무렵에 나온, 안내문을 만드는 도구예요.\n디자인을 모르는 사람도 질문에 답하면 문서가 만들어졌어요.\n회사는 이 안내 기능을 '위저드'라고 불렀어요.",
+ // https://en.wikipedia.org/wiki/Markdown
+ 'glossary-r153':"마크다운은 2004년에 존 그루버가 내놓았어요.\n그루버는 전자 우편을 쓰는 버릇에서 가장 많이 배웠다고 했어요.\n사람들은 편지에서 별표로 말을 강조하곤 했어요.\n그루버는 그런 기호를 글쓰기 규칙으로 만들었어요.",
+ // https://www.weforum.org/stories/2015/03/why-do-we-call-it-the-cloud
+ 'glossary-r156':"왜 하필 '구름'일까요?\n통신 기술자는 복잡한 연결망을 그림에 다 그리지 않았어요.\n기술자는 속을 몰라도 되는 부분을 구름 모양으로 그렸어요.\n그 구름 그림이 인터넷 너머를 가리키는 말이 되었다고 해요.",
+ // https://contentsnare.com/html-history/
+ 'glossary-r162':"팀 버너스리는 스위스의 연구소 'CERN'에서 일했어요.\n그 사람은 연구 문서를 서로 연결해 읽는 방법을 만들었어요.\n1991년에 나온 설명서에는 표시가 18가지 있었어요.\n지금의 HTML은 그때보다 표시가 훨씬 많아요.",
+ // https://en.wikipedia.org/wiki/Flutter_(software)
+ 'glossary-r184':"Flutter의 처음 이름은 '스카이'(하늘)였어요.\n구글은 2015년에 이 도구를 '스카이'라는 이름으로 소개했어요.\n화면을 1초에 120번 그릴 만큼 빠르게 하겠다고 했어요.\n같은 해에 이름이 Flutter로 바뀌었어요.",
+ // https://spectrum.ieee.org/from-punch-cards-to-python
+ 'glossary-r199':"그레이스 호퍼는 1952년에 'A-0'이라는 초기의 컴파일러를 만들었어요.\n호퍼는 처음에 사람들이 이것을 쓰려 하지 않았다고 돌아봤어요.\n사람들은 컴퓨터가 셈만 할 수 있다고 여겼기 때문이에요.",
 
 };
 export const TERM_STORIES=Object.fromEntries(Object.entries(STORIES).map(([id,story])=>[id,polite(story)]));
