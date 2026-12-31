@@ -109,6 +109,8 @@ input:not([type=radio]):not([type=checkbox]),textarea{font-size:var(--type-body-
 .term-detail .definition-example h2,.term-detail .term-relation h2{font-size:var(--type-heading-03-size);line-height:var(--type-heading-03-line);letter-spacing:var(--type-heading-03-track)}
 /* 20px above and below, from two spacing steps (16 + 4). */
 .term-detail .term-look img,.term-detail .definition .section-image,.term-detail .term-reference-media{margin-block:calc(var(--space-05) + var(--space-02))}
+/* Trial on one card (내보내기) before every card: 24px. */
+.term-detail [data-term="glossary-r071"] .definition .section-image,.term-detail [data-term="glossary-r071"] .term-look img{margin-block:var(--space-06)}
 
 /* Home: learning Bento first, centered introduction second. */
 .home-sections{display:flex;flex-direction:column;gap:clamp(72px,9vw,112px)}
