@@ -124,7 +124,7 @@ export const TERM_LOOKS={
  'glossary-r062':{title:'퍼블리싱은 이렇게 생겼어요',image:'r062-look.svg',alt:'디자인 그림이 눌러 보는 화면이 되는 흐름'},
  'glossary-r172':{title:'빌드는 이렇게 생겼어요',image:'r172-look.svg',alt:'코드를 내놓을 파일로 바꾸는 흐름'},
  'glossary-r173':{title:"커밋은 이렇게 생겼어요",code:"# 고친 파일을 고르고, 메모를 붙여 기록해요\ngit add subscribe-button.js\ngit commit -m \"구독 버튼 글자 바꾸기\"",note:"유튜브의 구독 버튼을 고친 뒤, 무엇을 고쳤는지 메모와 함께 남기는 명령이에요."},
- 'glossary-r174':{title:"디버깅은 이렇게 생겼어요",code:"// 문제: 좋아요를 눌렀는데 101이 아니라 1001이 돼요\nlet likes = '100';       // 글자라서 뒤에 붙어요\nlikes = likes + 1;       // 결과: \"1001\"\n\nlet fixed = Number(likes) + 1;  // 고침: 숫자로 바꿔 더해요",note:"좋아요 수가 이상하게 나오는 원인을 찾아 고치는 일이 디버깅이에요."},
+ 'glossary-r174':{title:'디버깅 코드는 이렇게 생겼어요',code:"// 문제: 좋아요 100개에서 눌렀더니 1001개가 돼요\nfunction addLike(likes) {\n  console.log(likes, typeof likes); // 값 확인: 100 string\n  return likes + 1;                 // 글자라서 \"1001\"\n}\n\n// 고침: 숫자로 바꾼 다음 더해요\nfunction addLike(likes) {\n  return Number(likes) + 1;         // 101\n}",note:'유튜브의 좋아요 수가 이상할 때, 값을 찍어 보며 원인을 찾아 고치는 일이 디버깅이에요.'},
  'glossary-r176':{title:'VPN은 이렇게 생겼어요',image:'r176-look.svg',alt:'잠긴 통로로 회사 컴퓨터에 연결하는 흐름'},
  'glossary-r186':{title:"Git은 이렇게 생겼어요",code:"# 지금까지 기록한 것을 차례로 보기\ngit log --oneline\n\nc3f1a2b 댓글 좋아요 버튼 추가\n9b7d4e1 구독 버튼 글자 바꾸기\n1a2b3c4 동영상 화면 만들기",note:"Git은 고친 기록을 쌓아 둬요. 위에서부터 가장 최근에 한 일이 보여요."},
  'glossary-r187':{title:"HTTP는 이렇게 생겼어요",code:"# 인터넷 창이 보내는 말\nGET /watch?v=abc123 HTTP/1.1\nHost: www.youtube.com\n\n# 서버가 답하는 말\nHTTP/1.1 200 OK\nContent-Type: text/html",note:"동영상 화면을 열면 인터넷 창이 ‘주세요’라고 하고, 서버가 ‘여기 있어요’라고 답해요."},
