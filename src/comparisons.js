@@ -28,6 +28,8 @@ const SDK_API={
 const SERVER_HOSTING={
  // Word card of each column, in column order.
  links:['glossary-r158','glossary-r167','glossary-r161'],
+ // Summary shown under the table.
+ note:'한 줄로 하면, 온라인에 내 것을 올리려면 서버를 빌려야 하고, 그걸 호스팅이라고 해요.\n회원이나 주문처럼 쌓이는 정보는 DB에 저장해요.',
  columns:['데이터베이스 (DB)','서버','호스팅'],
  rows:[
   ['무엇인가',['회원이나 주문 같은 정보를 정리해 모아 두고, 찾아 주는 곳이에요.','늘 켜 두고, 다른 컴퓨터의 부탁을 받으면 홈페이지나 정보를 보내 주는 컴퓨터예요.','내 홈페이지를 올려 둘 서버 자리를 빌려주는 서비스예요.']],
