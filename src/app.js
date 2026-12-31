@@ -65,12 +65,12 @@ const RELATED_WORDS={'glossary-r167':['glossary-r158','glossary-r161'],
  'glossary-r026':['glossary-r027'],
  'glossary-r027':['glossary-r026']};
 const relatedCard=t=>`<li><a class="related-card" href="#/term/${encodeURIComponent(t.id)}" target="_blank" rel="noopener">${tags(t)}<h3>${e(t.term)}</h3>${bilingual(t)?`<p class="english">${e(bilingual(t))}</p>`:''}</a></li>`;
-// The same on every word, right above the related words. Instagram does not promise to fill the
-// message box from a link, so the click also copies the address for the reader to paste.
+// The same on every word, right above the related words. Instagram does not fill the message box
+// from a link, so the reader copies the card address first and pastes it into the DM.
 const DM_LINK='https://ig.me/m/uxui_needesignlab';
 const pageAddress=term=>`${location.origin}${location.pathname}#/term/${encodeURIComponent(term.id)}`;
-const feedbackBlock=term=>`<section class="definition-example term-feedback"><h2>어려운 부분이 있었다면 알려주세요</h2><p>어려웠던 부분, 아직도 잘 이해가지 않는 부분이 있었다면 알려주세요. 좀 더 쉽게 풀어서 설명해드릴게요.</p><a class="btn primary" data-copy-address="${e(pageAddress(term))}" href="${e(`${DM_LINK}?text=${encodeURIComponent(pageAddress(term))}`)}" target="_blank" rel="noopener noreferrer">DM으로 알려주기</a><p class="feedback-hint">버튼을 누르면 이 카드 주소가 복사돼요. DM 입력칸에 주소가 없으면 붙여넣어 주세요.</p></section>`;
-document.addEventListener('click',ev=>{const link=ev.target.closest?.('[data-copy-address]');if(link)navigator.clipboard?.writeText(link.dataset.copyAddress).catch(()=>{});});
+const feedbackBlock=term=>`<section class="definition-example term-feedback"><h2>어려운 부분이 있었다면 알려주세요</h2><p>어려웠던 부분, 아직도 잘 이해가지 않는 부분이 있었다면 알려주세요. 좀 더 쉽게 풀어서 설명해드릴게요.</p><div class="feedback-actions"><button type="button" class="btn secondary" data-copy-address="${e(pageAddress(term))}">링크 복사</button><a class="btn primary" href="${DM_LINK}" target="_blank" rel="noopener noreferrer">DM으로 알려주기</a></div><p class="feedback-hint" role="status">링크를 복사한 뒤 DM에 붙여넣어 보내 주세요.</p></section>`;
+document.addEventListener('click',async ev=>{const button=ev.target.closest?.('[data-copy-address]');if(!button)return;const hint=button.closest('.term-feedback').querySelector('.feedback-hint');try{await navigator.clipboard.writeText(button.dataset.copyAddress);hint.textContent='링크를 복사했어요. DM에 붙여넣어 보내 주세요.';}catch{hint.textContent=`복사하지 못했어요. 이 주소를 직접 복사해 주세요: ${button.dataset.copyAddress}`;}});
 const relatedBlock=term=>{const list=(RELATED_WORDS[term.id]??[]).map(id=>terms.find(item=>item.id===id)).filter(Boolean).slice(0,3);return list.length?`<section class="definition-example term-related"><h2>관련 단어를 함께 학습하면 더 좋아요</h2><ul class="related-list">${list.map(relatedCard).join('')}</ul></section>`:'';};
 const TERM_LOOKS={'glossary-r167':{title:'서버는 이렇게 생겼어요',image:'server.jpg'}};
 const lookBlock=term=>{const look=TERM_LOOKS[term.id];return look?`<section class="definition-example term-look"><h2>${e(look.title)}</h2>${look.image?`<img src="./images/terms/${e(look.image)}" alt="${e(term.term)} 생김새" loading="lazy">`:''}</section>`:'';};
