@@ -48,7 +48,7 @@ export const TERM_LOOKS={
  'glossary-r202':{title:'GA 같은 분석 화면은 이렇게 생겼어요',image:'r202-look.jpg',alt:'방문 기록 그래프가 있는 화면',note:'사진은 방문 기록을 보여 주는 분석 화면의 예예요. GA 화면과 똑같지는 않아요.'},
  'glossary-r148':{title:'아이코노그래피는 이렇게 생겼어요',image:'r148-look.jpg',alt:'여러 아이콘을 모아 놓은 화면'},
  'glossary-r059':{title:'멀티미디어 작업 화면은 이렇게 생겼어요',image:'r059-look.jpg',alt:'영상 편집 프로그램을 다루는 손',note:'멀티미디어 디자이너는 영상, 소리, 그림을 함께 다뤄요.'},
- 'glossary-r178':{title:'API 연결은 이렇게 생겼어요',image:'r178-look.jpg',alt:'번호가 적힌 단자에 꽂힌 선',note:'API는 형체가 없어요. 선을 꽂듯 정해진 자리로 두 프로그램을 \'연결\'한다고 떠올리면 쉬워요.'},
+ 'glossary-r178':{title:'API 코드는 이렇게 생겼어요',code:"// 유튜브에 동영상 정보를 부탁하기\nconst url = \"https://www.googleapis.com/youtube/v3/videos\"\n  + \"?part=snippet&id=동영상번호&key=내API키\";\n\nconst reply = await fetch(url);\nconst video = await reply.json();",keys:["youtube/v3/videos","key=내API키","fetch(url)"],note:"'유튜브'의 API에 동영상 제목 같은 정보를 부탁하고 답을 받는 코드예요."},
  'glossary-r213':{title:'IaaS 서버실은 이렇게 생겼어요',image:'r213-look.jpg',alt:'서버 장비가 늘어선 복도',note:'IaaS는 이런 \'서버실\'의 장비를 인터넷으로 빌려 쓰는 서비스예요.'},
  'glossary-r004':{title:'GitHub 스티커는 이렇게 생겼어요',image:'r004-look.jpg',alt:'GitHub 등 개발 도구 로고 스티커',note:'GitHub는 코드를 올려 두고 함께 고치는 서비스예요. 사진에는 그 로고가 보여요.'},
  'glossary-r133':{title:'폐쇄형 질문지는 이렇게 생겼어요',image:'r133-look.jpg',alt:'네모 칸에 표시하는 손',note:'정해진 칸에서 고르면 폐쇄형 질문이에요. 개방형 질문은 자기 말로 자유롭게 답해요.'},
