@@ -136,7 +136,10 @@ export const REWRITTEN_CARDS={
    ask("디자이너가 디자인 프로그램인 피그마의 색 칸에 #FFFFFF를 넣으면 흰색이 돼요. #000000을 넣으면 검은색이 돼요. 빛이 모두 가장 세면 희고, 모두 없으면 검기 때문이에요.","RGB와 다른 색인가요?","같은 색을 적는 다른 방법이에요. RGB는 세기를 숫자 셋으로 적어요.")]),
 };
 
+// A new title, where the old one named something else than the card explains.
+const TITLES={'glossary-r037':'어레인지(앞뒤 순서)'};
+
 export const rewriteCard=term=>{
  const next=REWRITTEN_CARDS[term.id];
- return next&&term.definition?.startsWith(next.was)?{...term,definition:next.definition,explanation:next.explanation,example:''}:term;
+ return next&&term.definition?.startsWith(next.was)?{...term,term:TITLES[term.id]??term.term,definition:next.definition,explanation:next.explanation,example:''}:term;
 };
