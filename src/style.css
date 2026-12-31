@@ -448,3 +448,5 @@ main#main .admin-login form{max-width:500px}
 .related-card .tags>span:not(.term-level){background:var(--layer-hover)}
 .term-qa{margin:var(--space-06) 0}
 .term-qa h3{margin:0 0 var(--space-02);font-size:inherit;line-height:inherit;font-weight:var(--weight-semibold)}
+
+.definition a.term-link,.definition a.term-link:visited{color:var(--link-term);text-decoration:underline;text-underline-offset:3px}.definition a.term-link:hover{color:var(--link-term-hover)}

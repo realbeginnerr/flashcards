@@ -1,5 +1,6 @@
 import {initHeader,setHeaderAccount} from './header.js';
 import {libraryMarkup} from './library.js';
+import {linkTerms} from './term-links.js';
 import {mountGoalBoard} from './grapes.js';
 import {mountSearch,parseSearch} from './search.js';
 import {loadingMarkup,skeletonCardsMarkup,watchSlowLoad} from './loading.js';
@@ -864,6 +865,7 @@ async function openTerm(){
   if(!term)return empty('이 단어를 찾을 수 없어요.','삭제되었거나 링크가 변경되었을 수 있어요.');
   const english=bilingual(term);
   render(`<section class="study-shell term-detail"><div class="term-back"><a href="#/study"><span aria-hidden="true">← </span>단어목록으로 돌아가기</a></div><article class="flashcard back">${tags(term).replace(/<\/div>$/,`<div class="term-actions">${listenButton()}${checkButton(term)}</div></div>`)}<div class="term-heading"><p class="eyebrow">단어 뜻</p><h1 tabindex="-1">${e(term.term)}</h1>${english?`<p class="english">${e(english)}</p>`:''}</div>${referenceMedia(term)}<div class="definition">${prose(term.definition)}${lookBlock(term)}${exampleBlock(term)}${vibeBlock(term)}${storyBlock(term)}${memoryBlock(term)}${relationBlock(term.synonyms,'비슷한 말')}${relationBlock(term.antonyms,'반대말')}${term.sources.length?`<details class="references"><summary>참고 자료</summary>${term.sources.map(src=>`<a href="${e(src.url)}" target="_blank" rel="noopener noreferrer">${e(src.title)}</a>`).join('')}</details>`:''}${feedbackBlock(term)}${relatedBlock(term)}</div></article></section>`,{wide:true});
+  linkTerms(main.querySelector('.term-detail .definition'),terms,term.id);
  }catch{
   if(location.hash===requestedHash)render(`<section class="empty-state"><h1 tabindex="-1">단어를 불러오지 못했어요.</h1><p>잠시 후 다시 시도해주세요.</p>${button('다시 시도','retry')}</section>`);
  }
