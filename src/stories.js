@@ -36,13 +36,13 @@ const STORIES={
  // https://www.opb.org/article/2025/05/22/nike-to-start-selling-its-products-directly-on-amazon-s-us-website-again/
  'glossary-r007':"나이키는 아마존에서 직접 파는 일을 그만둔 적이 있어요.\n2019년에 나이키는 자기 가게에서 손님을 직접 만나겠다고 했어요.\n아마존은 미국의 큰 인터넷 시장이에요. 그런데 2025년에 나이키는 다시 아마존에서 팔겠다고 발표했어요.\n회사에 자사몰이 있어도 손님이 많은 시장은 버리기 어렵다는 이야기예요.",
  // https://www.ebayinc.com/stories/news/meet-the-buyer-of-the-broken-laser-pointer/ https://time.com/4018841/first-item-sold-listed-ebay/
- 'glossary-r008':"첫 손님이 사 간 물건은 고장 난 것이었어요.\n1995년, 미국의 인터넷 시장 이베이를 만든 사람이 고장 난 레이저 포인터를 올렸어요.\n레이저 포인터는 빨간 빛으로 화면을 가리키는 작은 막대예요. 그런데 이것이 14.83달러에 팔렸어요.\n산 사람은 고장 난 레이저 포인터를 모은다고 말했다고 전해져요.",
+ 'glossary-r008':"첫 손님이 사 간 물건은 고장 난 것이었어요.\n1995년, 미국의 인터넷 시장 이베이를 만든 사람이 고장 난 레이저 포인터를 팔겠다고 올렸어요.\n레이저 포인터는 빨간 빛으로 화면을 가리키는 작은 막대예요. 그런데 이것이 14.83달러에 팔렸어요.\n산 사람은 고장 난 레이저 포인터를 모은다고 말했다고 전해져요.",
  // https://web.media.mit.edu/~ascii/papers/norman_chapter1_2013.pdf
  'glossary-r013':"밀어야 할지 당겨야 할지 헷갈리는 문에는 별명이 있어요. '노먼 문'이에요.\n디자인 학자 도널드 노먼이 책에서 그런 문 이야기를 했기 때문이에요.\n노먼은 문을 못 열면 사람 탓이 아니라고 봤어요. 여는 방법을 알려 주지 않은 디자인 탓이라는 거예요.",
  // https://home.cern/science/computing/the-birth-of-the-web/short-history-web/
- 'glossary-r014':"세계 첫 홈페이지의 주제는 홈페이지였어요.\n유럽의 연구소 CERN에서 일하던 팀 버너스리가 만들었어요.\n'웹'은 인터넷으로 보는 화면들을 말해요. 그 화면은 웹이 무엇이고 어떻게 쓰는지 알려 주는 안내문이었어요. 처음 생긴 것이라 설명부터 필요했기 때문이에요.",
+ 'glossary-r014':"세계 첫 홈페이지의 주제는 홈페이지였어요.\n유럽의 연구소 CERN에서 일하던 팀 버너스리가 그 홈페이지를 만들었어요.\n'웹'은 인터넷으로 보는 화면들을 말해요. 그 화면은 웹이 무엇이고 어떻게 쓰는지 알려 주는 안내문이었어요. 웹이 처음 생긴 것이라 웹 설명부터 필요했기 때문이에요.",
  // https://gds.blog.gov.uk/2014/03/14/what-we-mean-when-we-talk-about-content-design/ https://contentdesign.london/blog/history-of-content-design-in-the-uk-government
- 'glossary-r017':"'콘텐츠 디자이너'라는 이름은 일부러 새로 지은 것이기도 해요.\n영국 정부의 안내 홈페이지를 만들던 팀이 이 이름을 골랐어요.\n글의 틀린 글자만 고치는 일이 아니라는 것을 알리고 싶었기 때문이에요.",
+ 'glossary-r017':"'콘텐츠 디자이너'라는 이름은 일부러 새로 지은 것이기도 해요.\n영국 정부의 안내 홈페이지를 만들던 팀이 이 이름을 골랐어요.\n그 사람의 일이 틀린 글자만 고치는 일이 아니라는 것을 알리고 싶었기 때문이에요.",
  // https://www.coca-colacompany.com/about-us/history/haddon-sundblom-and-the-coca-cola-santas
  'glossary-r021':"산타 할아버지는 광고의 대표 얼굴이 된 적이 있어요.\n코카콜라는 1931년에 화가 해든 선드블롬에게 산타 그림을 맡겼어요.\n이 따뜻한 산타 그림은 여러 해 동안 크리스마스 광고에 쓰였어요.\n다만 빨간 옷의 산타는 그 전에도 있었어요. 코카콜라가 처음 만든 것은 아니에요.",
  // https://journals.spiedigitallibrary.org/conference-proceedings-of-spie/6069/606901/A-brief-history-of-pixel/10.1117/12.644941.full
