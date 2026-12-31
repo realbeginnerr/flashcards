@@ -522,11 +522,13 @@ test('자료실 shows every post open, newest first',async()=>{
   const items=ui.doc.querySelectorAll('.board-item');
   assert.ok(items.length>=1);
   assert.equal(ui.doc.querySelectorAll('.board details, .board summary, .board svg').length,0);
-  assert.equal(items[0].querySelector('.board-head .board-title').textContent,'스킬 모음');
+  assert.equal(items[0].querySelector('.board-head .board-title').textContent,'어려운 설명을 쉽게 해주는 스킬');
   assert.equal(items[0].querySelectorAll('.board-table tbody tr').length,5);
-  assert.equal(items[0].querySelector('.board-link a').getAttribute('href'),'https://claudeatlas.com/');
-  assert.equal(items[1].querySelector('.board-head .board-title').textContent,'AI 소식 브리핑 스킬');
-  assert.equal(items[1].querySelector('.board-link a').getAttribute('href'),'https://github.com/realbeginnerr/ai-news-setup');
+  assert.equal(items[0].querySelectorAll('.board-body p, .board-link').length,0);
+  assert.equal(items[1].querySelector('.board-head .board-title').textContent,'스킬 모아둔 웹사이트');
+  assert.equal(items[1].querySelector('.board-link a').getAttribute('href'),'https://claudeatlas.com/');
+  assert.equal(items[2].querySelector('.board-head .board-title').textContent,'AI 소식 브리핑 스킬');
+  assert.equal(items[2].querySelector('.board-link a').getAttribute('href'),'https://github.com/realbeginnerr/ai-news-setup');
   assert.equal(ui.doc.querySelectorAll('.board a[href^="#"]').length,0);
  }finally{ui.close();}
 });

@@ -57,7 +57,7 @@
 | 알림·오류 | 알림 최소 48, 왼 선 3 | 좌우 16 | 제목 heading-compact-01, 오류 문구 label-01 | |
 | 툴팁(tooltip) | 한 줄 최대 너비 208, 여러 줄 288 | 좌우 16 (한 줄 위아래 2, 여러 줄 16) | 이름 label-01, 본문 body-01 | 올림·포커스에 열림. **안에 버튼·링크를 넣지 않음**. background-inverse 면 + text-inverse, 화살표 6, 버튼과 간격 4. [명세](https://carbondesignsystem.com/components/tooltip/style/), 2026-12-24(목) |
 | 토글팁(toggletip) | 최대 너비 288 | 16, 버튼과 간격 8 | body-01 | 누르면 열림. **닫기 버튼처럼 누를 것이 있으면 툴팁 대신 이것**. background-inverse 면 + text-inverse. 바깥 누름·Esc로 닫음, 휴대폰은 버튼 아래. 화살표 크기·모서리·그림자는 확인하지 못함. [명세](https://carbondesignsystem.com/components/toggletip/style/), 2026-12-24(목) |
-| 표(data table) | 24 · 32 · 40 · 48 · 64 | 좌우 16 | heading-compact-01(머리글 600), body-compact-01 | 자료실 ‘스킬 모음’ 글 안의 표(행 48). [명세](https://carbondesignsystem.com/components/data-table/style/), 2026-12-28(월) |
+| 표(data table) | 24 · 32 · 40 · 48 · 64 | 좌우 16 | heading-compact-01(머리글 600), body-compact-01 | 자료실 ‘어려운 설명을 쉽게 해주는 스킬’ 글 안의 표(행 48). [명세](https://carbondesignsystem.com/components/data-table/style/), 2026-12-28(월) |
 | 포도알·단어 카드 | 자체 부품 (Carbon에 없음) | | | 공통 기본값만 적용 |
 
 ## 3. 버튼 종류별 좌우 여백
