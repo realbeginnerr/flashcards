@@ -193,6 +193,12 @@ const STORIES={
  'glossary-r224':"WCAG 1.0은 1999년 5월 5일 '월드 와이드 웹 컨소시엄'이 발표했어요.\n이 단체는 웹의 표준을 정해요. 2008년에는 2.0이 나왔어요.",
  // https://en.wikipedia.org/wiki/Tatu_Yl%C3%B6nen
  'added-ssh':"핀란드의 연구자 '타투 윌뢰넨'은 1995년에 SSH를 만들어 공개했어요.\n학교 통신망에서 비밀번호를 엿본 공격이 계기가 됐다고 알려져 있어요.",
+ // https://en.wikipedia.org/wiki/Parallel_coordinates
+ 'glossary-r144-part-2':"이 그림의 뿌리는 1885년 프랑스의 수학자 '모리스 도카뉴'라는 설이 있어요.\n'앨프리드 인셀버그'는 나중에 여러 값을 보는 방법으로 다듬어 널리 알렸어요.",
+ // https://en.wikipedia.org/wiki/Kent_Beck
+ 'glossary-r210':"'켄트 벡'은 2003년에 『테스트 주도 개발』이라는 책을 냈어요.\n벡은 이 방식을 새로 만든 것이 아니라 다시 찾아냈다고 말했다고 해요.",
+ // https://en.wikipedia.org/wiki/Bob_Bemer
+ 'glossary-r234':"'밥 비머'는 1960년에 글자 규칙을 넓히는 '이스케이프' 방식을 제안했어요.\n컴퓨터 글자 약속 '아스키'를 만드는 데에도 참여했어요.",
 
 };
 export const TERM_STORIES=Object.fromEntries(Object.entries(STORIES).map(([id,story])=>[id,polite(story)]));

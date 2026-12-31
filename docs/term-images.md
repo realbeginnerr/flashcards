@@ -335,5 +335,14 @@ Unsplash에서 받은 사진은 Unsplash 사용 조건(https://unsplash.com/lice
 | radded-loop-engineering-memo.jpg | 국을 떠서 맛보는 모습 | https://unsplash.com/photos/JVkGUwTYQag |
 | radded-ssh-memo.jpg | 문에 꽂힌 열쇠 | https://unsplash.com/photos/0juktkOTkpU |
 | radded-ssh-story.jpg | 서버가 늘어선 방 | https://unsplash.com/photos/2JJ3wBHu4_0 |
+| r144-part-2-memo.jpg | 빨랫줄에 걸린 옷 | https://unsplash.com/photos/9ZSFnctF1eY |
+| r144-part-2-story.jpg | 오래된 책 | https://unsplash.com/photos/RvcPDUMoqTE |
+| r204-memo.jpg | 줄을 서서 접수를 기다리는 사람들 | https://unsplash.com/photos/pT4gB7T6tog |
+| r210-memo.jpg | 연필이 놓인 답안지 | https://unsplash.com/photos/cbEvoHbJnIE |
+| r210-story.jpg | 노트북 옆의 책 | https://unsplash.com/photos/PNbDkQ2DDgM |
+| r222-memo.jpg | 나란히 놓인 비슷한 사진 | https://unsplash.com/photos/xKhhjigAOyQ |
+| r223-memo.jpg | 점검표를 적는 사람 | https://unsplash.com/photos/WNlFy0_apVQ |
+| r234-memo.jpg | 액자에 넣은 편지들 | https://unsplash.com/photos/kR1kosIqeok |
+| r234-story.jpg | 옛 타자기의 글자판 | https://unsplash.com/photos/vP3pnOoCiYE |
 
 server.jpg, meeting.jpg, postit.png, waiter.jpg는 대표님이 준 파일이며 출처를 확인하지 못했다.
