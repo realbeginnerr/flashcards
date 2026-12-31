@@ -105,6 +105,8 @@ input:not([type=radio]):not([type=checkbox]),textarea{font-size:var(--type-body-
 .term-reference-media{display:block;width:100%;max-height:320px;object-fit:contain;background:var(--layer-01);margin:0 0 var(--space-06)}
 .flashcard{position:relative}.tap-hint{position:absolute;right:20px;bottom:20px;width:22px;height:22px;color:var(--text-secondary);opacity:.28;pointer-events:none}.tap-hint svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .term-relation{margin-top:var(--space-06)}.term-relation h2{margin:0 0 var(--space-02);color:var(--text-primary);font-size:inherit;line-height:inherit;font-weight:var(--weight-semibold);letter-spacing:inherit}.term-relation p{margin:0}
+/* The word screen: its section titles are one type step above the text. */
+.term-detail .definition-example h2,.term-detail .term-relation h2{font-size:var(--type-heading-02-size);line-height:var(--type-heading-02-line);letter-spacing:var(--type-heading-02-track)}
 
 /* Home: learning Bento first, centered introduction second. */
 .home-sections{display:flex;flex-direction:column;gap:clamp(72px,9vw,112px)}
