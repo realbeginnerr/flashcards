@@ -316,6 +316,10 @@ const feedbackBlock=term=>`<section class="definition-example term-feedback"><h2
 // Some in-app browsers refuse the clipboard API, so the older copy command is tried next.
 async function copyText(text){try{await navigator.clipboard.writeText(text);return;}catch{}const area=document.createElement('textarea');area.value=text;area.style.cssText='position:fixed;opacity:0';document.body.append(area);area.select();const done=document.execCommand?.('copy');area.remove();if(!done)throw new Error('copy');}
 document.addEventListener('click',async ev=>{const button=ev.target.closest?.('[data-copy-address]');if(!button)return;const hint=button.closest('.term-feedback').querySelector('.feedback-hint');try{await copyText(button.dataset.copyAddress);hint.textContent='링크를 복사했어요. DM에 붙여넣어 보내 주세요.';}catch{hint.textContent=`복사하지 못했어요. 이 주소를 직접 복사해 주세요: ${button.dataset.copyAddress}`;}});
+// The share button next to 암기 완료 copies the address of the word.
+const shareIcon='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M23 20a5 5 0 0 0-3.89 1.89l-7.31-4.57a4.46 4.46 0 0 0 0-2.64l7.31-4.57A5 5 0 1 0 18 7a4.79 4.79 0 0 0 .2 1.32l-7.31 4.57a5 5 0 1 0 0 6.22l7.31 4.57A4.79 4.79 0 0 0 18 25a5 5 0 1 0 5-5Zm0-16a3 3 0 1 1-3 3 3 3 0 0 1 3-3ZM7 19a3 3 0 1 1 3-3 3 3 0 0 1-3 3Zm16 9a3 3 0 1 1 3-3 3 3 0 0 1-3 3Z"/></svg>';
+const shareButton=term=>`<button type="button" class="share-button" data-share="${e(pageAddress(term))}" aria-label="${e(term.term)} 링크 복사" title="링크 복사">${shareIcon}</button>`;
+document.addEventListener('click',async ev=>{const button=ev.target.closest?.('[data-share]');if(!button)return;try{await copyText(button.dataset.share);message('링크를 복사했어요.');}catch{message('복사하지 못했어요. 주소창의 주소를 복사해 주세요.');}});
 const relatedBlock=term=>{const list=(RELATED_WORDS[term.id]??[]).map(id=>terms.find(item=>item.id===id)).filter(Boolean).slice(0,3);return list.length?`<section class="definition-example term-related"><h2>관련 단어를 함께 학습하면 더 좋아요</h2><ul class="related-list">${list.map(relatedCard).join('')}</ul></section>`:'';};
 const referenceBlock=term=>term.sources.length?`<section class="definition-example term-references"><h2>참고 자료</h2>${term.sources.map(src=>`<a href="${e(src.url)}" target="_blank" rel="noopener noreferrer">${e(src.title)}</a>`).join('')}</section>`:'';
 // The important parts of a code block (look.keys) are marked, so they show in red.
@@ -495,9 +499,9 @@ document.addEventListener('keydown',ev=>{
 // A word without an mp3 is read by the browser's own (machine) voice, when it has one.
 let listening=false,paused=false,listenPlayer=null,spoken=null,resumeVoice=null;
 // The button: a play mark to start or go on, a pause mark while it plays.
-const playIcon='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 28a1 1 0 0 1-1-1V5a1 1 0 0 1 1.482-.876l20 11a1 1 0 0 1 0 1.752l-20 11A1 1 0 0 1 7 28Z"/></svg>';
+const speakerIcon='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M17 5v22a1 1 0 0 1-1.7.7L8.600 21H4a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2h4.6l6.7-6.7A1 1 0 0 1 17 5Z"/><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" d="M21.5 11.5a6.400 6.4 0 0 1 0 9M25 8a11.3 11.3 0 0 1 0 16"/></svg>';
 const pauseIcon='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 5h6v22H8zM18 5h6v22h-6z"/></svg>';
-const listenInner=()=>`${listening&&!paused?pauseIcon:playIcon}<span>${!listening?'음성 학습':paused?'이어 듣기':'일시 중지'}</span>`;
+const listenInner=()=>`${listening&&!paused?pauseIcon:speakerIcon}<span>${!listening?'음성 학습':paused?'이어 듣기':'일시 중지'}</span>`;
 // The one listen button, the same on the list and on a word's own screen.
 const listenButton=()=>`<button type="button" class="btn primary listen-button" data-action="listen">${listenInner()}</button>`;
 function paintListen(){const button=main.querySelector('[data-action="listen"]');if(button)button.innerHTML=listenInner();}
@@ -964,7 +968,7 @@ async function openTerm(){
   const term=terms.find(item=>item.id===id);
   if(!term)return empty('이 단어를 찾을 수 없어요.','삭제되었거나 링크가 변경되었을 수 있어요.');
   const english=bilingual(term);
-  render(`<section class="study-shell term-detail"><div class="term-back"><a href="#/study"><span aria-hidden="true">← </span>단어목록으로 돌아가기</a></div><article class="flashcard back">${tags(term).replace(/<\/div>$/,`<div class="term-actions">${listenButton()}${checkButton(term,'암기 완료')}</div></div>`)}<div class="term-heading"><p class="eyebrow">단어 뜻</p><h1 tabindex="-1">${e(term.term)}</h1>${english?`<p class="english">${e(english)}</p>`:''}</div>${referenceMedia(term)}<div class="definition">${prose(term.definition)}${lookBlock(term)}${exampleBlock(term)}${vibeBlock(term)}${storyBlock(term)}${memoryBlock(term)}${relationBlock(term.synonyms,'비슷한 말')}${relationBlock(term.antonyms,'반대말')}${referenceBlock(term)}${feedbackBlock(term)}${relatedBlock(term)}</div></article></section>`,{wide:true});
+  render(`<section class="study-shell term-detail"><div class="term-back"><a href="#/study"><span aria-hidden="true">← </span>단어목록으로 돌아가기</a></div><article class="flashcard back">${tags(term).replace(/<\/div>$/,`<div class="term-actions">${listenButton()}${checkButton(term,'암기 완료')}${shareButton(term)}</div></div>`)}<div class="term-heading"><p class="eyebrow">단어 뜻</p><h1 tabindex="-1">${e(term.term)}</h1>${english?`<p class="english">${e(english)}</p>`:''}</div>${referenceMedia(term)}<div class="definition">${prose(term.definition)}${lookBlock(term)}${exampleBlock(term)}${vibeBlock(term)}${storyBlock(term)}${memoryBlock(term)}${relationBlock(term.synonyms,'비슷한 말')}${relationBlock(term.antonyms,'반대말')}${referenceBlock(term)}${feedbackBlock(term)}${relatedBlock(term)}</div></article></section>`,{wide:true});
   linkTerms(main.querySelector('.term-detail .definition'),terms,term.id);
  }catch{
   if(location.hash===requestedHash)render(`<section class="empty-state"><h1 tabindex="-1">단어를 불러오지 못했어요.</h1><p>잠시 후 다시 시도해주세요.</p>${button('다시 시도','retry')}</section>`);

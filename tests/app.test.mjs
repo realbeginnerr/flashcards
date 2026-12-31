@@ -57,6 +57,17 @@ test('direct term link opens its definition without authentication or a study ti
   assert.equal(ui.doc.querySelector('.site-footer').hidden,false);
  }finally{ui.close();}
 });
+test('the share button next to 암기 완료 copies the word address and says so in a toast',async()=>{
+ const ui=await setup({hash:'#/term/'+encodeURIComponent(terms[0].id),authenticated:false});try{
+  let copied='';
+  Object.defineProperty(ui.win.navigator,'clipboard',{configurable:true,value:{writeText:async text=>{copied=text;}}});
+  const share=ui.doc.querySelector('.term-actions [data-share]');
+  assert.equal(share.previousElementSibling.dataset.action,'word-rate');
+  share.click();await wait(10);
+  assert.ok(copied.endsWith('#/term/'+encodeURIComponent(terms[0].id)));
+  assert.equal(ui.doc.querySelector('#toast').textContent,'링크를 복사했어요.');
+ }finally{ui.close();}
+});
 test('a word page shows the vibe coding moment right under the work one',async()=>{
  const ui=await setup({hash:'#/term/glossary-r167',preloadStudy:false,authenticated:false});
  try{
