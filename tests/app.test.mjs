@@ -55,6 +55,15 @@ test('direct term link opens its definition without authentication or a study ti
   assert.equal(ui.doc.querySelector('.site-footer').hidden,false);
  }finally{ui.close();}
 });
+test('a word page shows the vibe coding moment right under the work one',async()=>{
+ const ui=await setup({hash:'#/term/glossary-r167',preloadStudy:false,authenticated:false});
+ try{
+  const vibe=ui.doc.querySelector('.term-detail .term-vibe');
+  assert.equal(vibe.previousElementSibling.querySelector('h2').textContent,'회사에서 이 단어를 언제 듣거나 보게 될까요?');
+  assert.equal(vibe.querySelector('h2').textContent,'나 혼자 바이브 코딩으로 앱 만들 때 이 단어를 언제 보게 될까요?');
+  assert.match(vibe.querySelector('p').textContent,/바이브 코딩/);
+ }finally{ui.close();}
+});
 test('deleted term links show a useful empty state',async()=>{
  const ui=await setup({hash:'#/term/missing-term',preloadStudy:false});
  try{assert.equal(ui.doc.querySelector('h1').textContent,'이 단어를 찾을 수 없어요.');}
