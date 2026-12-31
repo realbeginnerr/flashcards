@@ -244,5 +244,32 @@ Unsplash에서 받은 사진은 Unsplash 사용 조건(https://unsplash.com/lice
 | r121-memo.jpg | 나무 도장 | https://unsplash.com/photos/5QJ-eeZ3LQ4 |
 | r121-story.jpg | 금속 활자 | https://unsplash.com/photos/Y6tGu-OH8lA |
 | r125-memo.jpg | 바닥에 드리운 그림자 | https://unsplash.com/photos/W4DoEkCqvcM |
+| r129-memo.jpg | 선생님 곁에서 요리를 배우는 사람들 | https://unsplash.com/photos/ANY9TweFHNI |
+| r131-memo.jpg | 바다 위의 작은 섬 | https://unsplash.com/photos/hZ6tMbkAIMk |
+| r139-memo.jpg | 벽의 스위치에 뻗은 손 | https://unsplash.com/photos/SrNPmbt0x3c |
+| r139-story.jpg | 북 위에 놓인 두 막대 | https://unsplash.com/photos/tsV1pX9WEyM |
+| r141-memo.jpg | 전구를 만지는 손 | https://unsplash.com/photos/-YVZIDA2P9A |
+| r141-story.jpg | 오래된 가죽 책 | https://unsplash.com/photos/h4ZA84B834w |
+| r142-memo.jpg | 바늘귀에 꿴 실 | https://unsplash.com/photos/C2QbMA_nHYE |
+| r143-memo.jpg | 자동차 옆 거울 | https://unsplash.com/photos/5m1AJTzf9d4 |
+| r146-memo.jpg | 접시에 담은 케이크 한 조각 | https://unsplash.com/photos/9A_n4yg32so |
+| r147-memo.jpg | 걸어 둔 부엌 도구 | https://unsplash.com/photos/uL4NrOp82sY |
+| r154-memo.jpg | 손으로 쓴 공책 | https://unsplash.com/photos/mPmips2hYd0 |
+| r160-memo.jpg | 설계도를 그리는 손 | https://unsplash.com/photos/nGsVMkRatgM |
+| r163-memo.jpg | 단추가 달린 자판 기계 | https://unsplash.com/photos/CfckdBHokNQ |
+| r163-story.jpg | 달력의 날짜 | https://unsplash.com/photos/r1CDF8HXgJY |
+| r166-memo.jpg | 산길의 화살표 표지판 | https://unsplash.com/photos/o9mJSizzDtg |
+| r166-story.jpg | 벽에 붙인 메모지 | https://unsplash.com/photos/ETRPjvb0KM0 |
+| r172-memo.jpg | 화덕에서 빵을 굽는 사람 | https://unsplash.com/photos/CceG6jpl19M |
+| r176-memo.jpg | 지붕이 덮인 통로 | https://unsplash.com/photos/Tcb55stiqfU |
+| r181-memo.jpg | 지도를 함께 보는 손 | https://unsplash.com/photos/JB4aR34u248 |
+| r182-memo.jpg | 검은 우산 옆의 빨간 우산 | https://unsplash.com/photos/3M2F0T298UU |
+| r182-story.jpg | 알록달록한 초콜릿 사탕 | https://unsplash.com/photos/4WdjdMohbjA |
+| r183-memo.jpg | 나무 블록 쌓기 | https://unsplash.com/photos/7ezVb0oTQ6M |
+| r183-story.jpg | 버클 달린 장화 | https://unsplash.com/photos/R6vk_341B_g |
+| r195-memo.jpg | 낡은 양동이 | https://unsplash.com/photos/1fuBSC4vhPg |
+| r196-memo.jpg | 갈라진 나뭇가지 | https://unsplash.com/photos/Gtpt1M7MtdQ |
+| r200-memo.jpg | 함께 음식을 맛보는 가족 | https://unsplash.com/photos/Yl7Y8DhyzyY |
+| r154-story.jpg | 책상에 놓인 서류 묶음 | https://unsplash.com/photos/xQsoV7Zf5iw |
 
 server.jpg, meeting.jpg, postit.png, waiter.jpg는 대표님이 준 파일이며 출처를 확인하지 못했다.

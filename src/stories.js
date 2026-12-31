@@ -27,7 +27,7 @@ const STORIES={
 조사 담당이 틀린 정보를 가져오면 기획, 디자인, 개발 담당이 차례로 믿고 쌓아 올리기 때문이다. 그래서 오케스트레이션은 일을 나눠 주는 데서 끝나지 않고, 결과를 확인해 넘기는 것까지 챙긴다.
 모든 일을 AI에게 맡길 필요도 없다. 환불 가능 여부처럼 규칙이 분명한 일은 일반 코드가 더 안정적이고, 복잡한 불만을 이해하는 일은 AI가 잘 맞는다.`,
  // 스킬. https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills
- 'glossary-r154':`똑똑한 신입 직원도 우리 회사의 버튼 규칙이나 여백 기준은 모른다. 일을 맡길 때마다 설명하는 대신 업무 매뉴얼을 건네면 어떨까? Anthropic이 2025년 10월에 소개한 'Agent Skills'가 바로 그런 매뉴얼로, 지침과 자료를 묶은 폴더다.
+ 'glossary-r154':`똑똑한 신입 직원도 우리 회사의 버튼 규칙이나 여백 기준은 모른다. 일을 맡길 때마다 설명하는 대신 업무 설명서를 건네면 어떨까요? Anthropic이 2025년 10월에 소개한 'Agent Skills'가 바로 그런 매뉴얼로, 지침과 자료를 묶은 폴더다.
 스킬이 100개라도 AI는 전부 읽지 않는다. 처음에는 이름과 설명만 보고, 맡은 일에 맞는 것을 찾았을 때 자세한 지침을 펼친다. 필요한 정보만 그때 보여 주는 화면 설계와 닮았다.
 2025년 12월에는 이 형식이 누구나 쓸 수 있는 공개 표준이 됐다. 코딩을 몰라도 자신의 디자인 노하우를 적어 두면, 이 형식을 지원하는 여러 AI에서 다시 꺼내 쓸 수 있다.`,
  // Level 1, first ten (2026-12-30): written by Claude from the sources above each story.
@@ -151,6 +151,18 @@ const STORIES={
  'glossary-r118':"'밀크셰이크' 이야기가 유명해요.\n학자 클레이 크리스텐슨은 한 가게의 손님이 왜 셰이크를 사는지 살폈어요.\n아침 손님은 긴 출근길의 심심함과 허기를 달래려고 샀다고 해요.\n같은 셰이크라도 손님이 맡기는 일은 다를 수 있다는 뜻이에요.",
  // https://learn.microsoft.com/en-us/typography/truetype/history
  'glossary-r121':"TrueType은 '애플'이 1980년대 후반에 만든 글꼴 기술이에요.\n당시에는 '어도비'라는 회사의 글꼴 기술이 앞서 있었어요.\n애플은 '마이크로소프트'도 TrueType을 쓰게 해 주었어요.\n그래서 TTF가 여러 컴퓨터에 퍼졌어요.",
+ // https://www.yorku.ca/mack/hhci2018.html
+ 'glossary-r139':"1954년 '폴 피츠'는 사람의 손 움직임을 재는 실험 결과를 발표했어요.\n사람들은 두 판을 막대로 번갈아 빠르게 두드렸어요.\n판이 좁고 멀수록 두드리는 데 시간이 더 걸렸어요.",
+ // https://en.wikipedia.org/wiki/Occam%27s_razor
+ 'glossary-r141':"'윌리엄 오컴'은 14세기에 활동한 영국의 학자예요.\n정작 오컴은 이 원칙을 '면도날'이라고 부르지 않았다고 해요.\n'면도날'이라는 이름은 수백 년 뒤인 17세기에 나타났어요.",
+ // https://brendaneich.com/?p=1400
+ 'glossary-r163':"'브렌던 아이크'는 1995년에 '넷스케이프'라는 회사에서 이 언어를 만들었어요.\n처음 시험판은 열흘 만에 만들었다고 해요.\n이름은 '모카', '라이브스크립트'를 거쳐 JavaScript가 됐어요.\n당시 인기 있던 'Java'의 덕을 보려 했다는 이야기가 있어요.",
+ // https://www.whatmatters.com/stories/the-origin-story
+ 'glossary-r166':"OKR은 '인텔'이라는 회사의 '앤디 그로브'가 널리 쓰게 한 것으로 알려져 있어요.\n그로브에게 배운 '존 도어'는 1999년 무렵 '구글'에 이 방법을 소개했어요.\n그 뒤 많은 회사가 따라 쓰게 됐어요.",
+ // https://en.wikipedia.org/wiki/Rosser_Reeves
+ 'glossary-r182':"USP는 광고인 '로서 리브스'가 널리 알린 말로 알려져 있어요.\n리브스는 'M&M's' 초콜릿 광고에 \"손이 아니라 입에서 녹아요\"라는 말을 썼어요.\n겉을 감싼 초콜릿의 다른 점을 한 문장으로 알린 거예요.",
+ // https://getbootstrap.com/docs/4.0/about/history/
+ 'glossary-r183':"Bootstrap은 '트위터'의 '마크 오토'와 '제이컵 손턴'이 만들었어요.\n회사 안에서 화면을 비슷한 모양으로 만들려고 시작했어요.\n2011년에 누구나 쓸 수 있게 공개했어요.",
 
 };
 export const TERM_STORIES=Object.fromEntries(Object.entries(STORIES).map(([id,story])=>[id,polite(story)]));
