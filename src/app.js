@@ -376,7 +376,29 @@ function startRecallTimer(active,index){
 // Highlight the header menu item for the current screen: 가이드 = home, 단어장 = #/study.
 // The browser tab title is always the current menu name; screens outside the menu use the site name.
 function markHeaderMenu(){const hash=location.hash||'#/';let title='JarvisT';document.querySelectorAll('.header-menu-link').forEach(link=>{const target=link.getAttribute('href');const on=target==='#/'?hash==='#/':hash===target||hash.startsWith(target+'/');if(on){link.setAttribute('aria-current','page');title=link.textContent;}else link.removeAttribute('aria-current');});document.title=title;}
-function render(content,{wide=false}={}){clearRecallTimer();updateReplayForRoute(location.hash);markHeaderMenu();main.className=wide?'wide':'';main.innerHTML=content;focusTitle();}
+function render(content,{wide=false}={}){clearRecallTimer();updateReplayForRoute(location.hash);markHeaderMenu();main.className=wide?'wide':'';main.innerHTML=content;arrive();focusTitle();goBackToPlace();}
+// Coming back shows the screen where it was left. Every history entry gets a name in history.state, so an entry
+// that already has one was reached by going back or forward; a new one starts at the top.
+const placeByEntry=new Map(),placeByHash=new Map();
+let entry='',entryHash='',returnTo=0,backLink=false;
+history.scrollRestoration='manual';
+window.addEventListener('scroll',()=>{if(location.hash!==entryHash)return;placeByEntry.set(entry,window.scrollY);placeByHash.set(entryHash,window.scrollY);},{passive:true});
+function arrive(){
+ const known=history.state?.entry;
+ if(known&&known===entry&&location.hash===entryHash)return;
+ entry=known||String(Math.random());entryHash=location.hash;
+ returnTo=(known?placeByEntry.get(known):backLink&&placeByHash.get(entryHash))||0;backLink=false;
+ if(!known)history.replaceState({...history.state,entry},'');
+}
+// After focusTitle has moved to the top. It tries again for a few frames while pictures make the page longer.
+// Back draws the screen more than once, so the place is kept until the person touches the screen again.
+for(const type of ['pointerdown','wheel','touchstart','keydown'])window.addEventListener(type,()=>{returnTo=0;},{passive:true,capture:true});
+function goBackToPlace(){
+ const at=returnTo;let tries=0;
+ if(!at)return;
+ const step=()=>{window.scrollTo({top:at,behavior:'instant'});if(Math.abs(window.scrollY-at)>2&&++tries<30&&returnTo===at)requestAnimationFrame(step);};
+ requestAnimationFrame(step);
+}
 function categoryProgress(category){
  const categoryTerms=eligible(terms,category),known=categoryTerms.filter(term=>state.ratings[term.id]==='known').length;
  return `${known}/${categoryTerms.length}`;
@@ -403,8 +425,7 @@ function studyFieldSection(hidden){
 }
 // 단어장 (#/study): every word on screen at once, one a row, the important ones first.
 // wordFilter, wordLevel: the category and the level chosen in the two filters above the list.
-// wordScroll: where the list was when a word was opened, to come back to the same place.
-let wordFilter='전체',wordLevel='전체',wordSort='레벨 낮은순',audioWatch=null,wordScroll=0;
+let wordFilter='전체',wordLevel='전체',wordSort='레벨 낮은순',audioWatch=null;
 // One button a word: the check marks it as known.
 const checkIcon='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M13 24l-9-9 1.414-1.414L13 21.171 26.586 7.586 28 9 13 24z"/></svg>';
 // The sort orders of the list. Words of the same level go by name.
@@ -574,9 +595,6 @@ function watchAudio(){
 }
 function showWordbook(){
  render(wordbookMarkup(),{wide:true});watchAudio();
- // After the screen has moved to the top for its title, go back to where the list was.
- const at=wordScroll;
- if(at)requestAnimationFrame(()=>requestAnimationFrame(()=>{window.scrollTo({top:at,behavior:'instant'});wordScroll=0;}));
 }
 async function rateWord(target){
  // What the button shows decides: a detail screen opened by its address has not read the saved record yet,
@@ -844,7 +862,7 @@ main.addEventListener('submit',async ev=>{
 });
 main.addEventListener('click',async ev=>{
  if(ev.target.matches('.pickle-prompt-dialog')){ev.target.close();return;}
- if(ev.target.closest('.word-term a'))wordScroll=window.scrollY;
+ if(ev.target.closest('.term-back a'))backLink=true;
  const target=ev.target.closest('[data-action]');
  if(!target){
   const card=ev.target.closest('.flashcard');
