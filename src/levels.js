@@ -260,5 +260,6 @@ export const TERM_LEVELS={
  'added-seo':2, // SEO
  'added-geo':3, // GEO
  'added-satellite':2, // 위성 사이트
+ 'added-cloudflare':3, // 클라우드플레어
  'added-token':3, // 토큰
 };

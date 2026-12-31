@@ -349,3 +349,4 @@ server.jpg, meeting.jpg, postit.png, waiter.jpg는 대표님이 준 파일이며
 | added-seo-memo.jpg | 이름표가 붙은 도서관 서랍 | https://unsplash.com/photos/kAQo6CJCPN4 |
 | added-geo-memo.jpg | 지도를 가리키며 길을 알려 주는 사람들 | https://unsplash.com/photos/JB4aR34u248 |
 | added-satellite-memo.jpg | 달과 그 너머의 지구 | https://unsplash.com/photos/TFEQaoQNcLg |
+| added-cloudflare-memo.jpg | 건물 입구를 지키는 경비원 | https://unsplash.com/photos/8FxJi5wuwKc |
