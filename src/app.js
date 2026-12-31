@@ -283,7 +283,7 @@ function categoryProgress(category){
 }
 // Same icon box as the guide cards on the home screen.
 // Field group names shared by the home cards and 단어장.
-const FIELD_GROUPS={planning:'기획, 관리 분야',design:'디자인, 브랜딩 분야',development:'개발, 기술 분야',marketing:'마케팅 분야',etc:'기타 분야'};
+const FIELD_GROUPS={planning:'기획, 관리',design:'디자인, 브랜딩',development:'개발, 기술',marketing:'마케팅',etc:'기타'};
 const CATEGORY_ICONS={'AI 툴':'M12 3l3 6 6 3-6 3-3 6-3-6-6-3 6-3z','개발':'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16','UX/UI 디자인':'M3 4h18v16H3zM3 9h18M9 9v11','피그마':'M5 3l14 7-6 2-2 6z','마케팅':'M3 10v4h4l9 5V5l-9 5H3M19 9v6','디자인 시스템':'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM16.5 13l3.5 3.5-3.5 3.5-3.5-3.5z'};
 // 단어장 cards share the home guide card markup; pressing a card starts that category right away.
 function categoryCard(category){
