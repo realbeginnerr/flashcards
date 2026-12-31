@@ -507,23 +507,23 @@ const aiTasks=[
  ['웹사이트 개발','M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16','화면 개발, 서버·데이터 개발, 배포 업무 포함'],
  ['모바일앱 개발','M7 3h10v18H7zM11 18h2','화면 개발, 데이터 저장, 스토어 배포 업무 포함'],
  ['브랜드 디자인','M12 3l3 6 6 3-6 3-3 6-3-6-6-3 6-3z','로고, 브랜드 가이드, 패키지 디자인 업무 포함'],
- ['PDF 디자인','M5 3h9l5 5v13H5zM14 3v5h5M8 12h8M8 16h8','포트폴리오, 사업소개서 제작 업무 포함'],
+ ['문서 디자인','M5 3h9l5 5v13H5zM14 3v5h5M8 12h8M8 16h8','포트폴리오, 사업소개서 제작 업무 포함'],
  ['이미지 제작','M3 4h18v16H3zM3 16l5-5 4 4 3-3 6 6M15.5 8.5h.01','상품·SNS 이미지 생성, 편집 업무 포함'],
  ['영상 제작','M3 6h13v12H3zM16 10l5-3v10l-5-3','영상 기획, 촬영, 편집 업무 포함'],
  ['프로젝트 관리 (PM)','M8 5H4v16h16V5h-4M8 3h8v4H8zM8 12h8M8 16h5','일정, 요구사항, 진행 관리 포함'],
  ['식단 관리','M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 3c-2 1-3 4-3 8h3v10','식단 계획, 식사 기록 업무 포함'],
  ['운동 관리','M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12','운동 계획, 운동 기록 업무 포함']
 ];
-const guidePages={'Threads 마케팅':'./thread-marketer.html','상세 페이지 디자인':'./detail-page-designer.html','웹사이트/모바일앱 UXUI 디자인':'./uxui-designer.html','웹사이트 개발':'./web-development.html','모바일앱 개발':'./app-development.html','프로젝트 관리 (PM)':'./project-management.html','사업 아이템 고르기':'./business-item.html'};
+const guidePages={'Threads 마케팅':'./thread-marketer.html','상세 페이지 디자인':'./detail-page-designer.html','웹사이트/모바일앱 UXUI 디자인':'./uxui-designer.html','웹사이트 개발':'./web-development.html','모바일앱 개발':'./app-development.html','프로젝트 관리 (PM)':'./project-management.html','사업 아이템 고르기':'./business-item.html','웹사이트/모바일앱 기획':'./planning.html','브랜드 디자인':'./brand-design.html','이미지 제작':'./image-production.html','문서 디자인':'./document-design.html'};
 function home(){
  session=null;dirty=false;editing=null;
  const studySection=studyFieldSection(true);
  const requestCard=`<li><a class="card ai-task-card ai-task-link ai-request-card" href="https://www.instagram.com/uxui_needesignlab/" aria-label="다른 가이드가 필요하다면? (인스타그램)"><span class="ai-task-icon ai-task-logo ai-request-robot" aria-hidden="true">🙂</span><h4>다른 가이드가 필요하다면?</h4><span class="ai-request-description">필요한 가이드를 인스타그램 DM으로 알려주세요.</span><span class="ai-task-open">DM으로 요청하기</span></a></li>`;
- const platformLogos={'Threads 마케팅':'threads.svg','Instagram 마케팅':'instagram.svg','Youtube 마케팅':'youtube.svg','브런치스토리 마케팅':'brunchstory.png','링크드인 마케팅':'linkedin.svg','이메일 마케팅':'gmail.svg','PDF 디자인':'pdf.svg'};
+ const platformLogos={'Threads 마케팅':'threads.svg','Instagram 마케팅':'instagram.svg','Youtube 마케팅':'youtube.svg','브런치스토리 마케팅':'brunchstory.png','링크드인 마케팅':'linkedin.svg','이메일 마케팅':'gmail.svg','문서 디자인':'pdf.svg'};
  // In each group, cards that already have a step page come first; the rest keep the list order above.
  const taskGroups=[
   [FIELD_GROUPS.planning,['사업 아이템 고르기','웹사이트/모바일앱 기획','프로젝트 관리 (PM)']],
-  [FIELD_GROUPS.design,['상세 페이지 디자인','웹사이트/모바일앱 UXUI 디자인','브랜드 디자인','PDF 디자인','이미지 제작','영상 제작']],
+  [FIELD_GROUPS.design,['상세 페이지 디자인','웹사이트/모바일앱 UXUI 디자인','브랜드 디자인','문서 디자인','이미지 제작','영상 제작']],
   [FIELD_GROUPS.development,['웹사이트 개발','모바일앱 개발']],
   [FIELD_GROUPS.marketing,['Threads 마케팅','Instagram 마케팅','Youtube 마케팅','브런치스토리 마케팅','링크드인 마케팅','이메일 마케팅']],
   [FIELD_GROUPS.etc,['식단 관리','운동 관리']]
