@@ -11,7 +11,7 @@
 
 /* ---------- color: roles ---------- */
 /* surfaces: the page is layer-01, cards and inputs on it are background */
---background:var(--neutral-0);--layer-01:var(--neutral-20);--layer-02:var(--neutral-30);--layer-accent:var(--neutral-40);--layer-brand:var(--neutral-20);
+--background:var(--neutral-0);--layer-01:var(--neutral-20);--layer-02:var(--neutral-30);--layer-accent:var(--neutral-40);--layer-brand:var(--neutral-20);--layer-hover:var(--neutral-10);
 /* canvas: the sticker page and the sticker card, a light surface between the white card and the grey page (nearest to #F6F5F3) */
 --layer-canvas:var(--neutral-10);
 --background-inverse:var(--neutral-100);--layer-inverse-01:var(--neutral-90);
