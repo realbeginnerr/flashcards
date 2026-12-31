@@ -67,5 +67,31 @@ Unsplash에서 받은 사진은 Unsplash 사용 조건(https://unsplash.com/lice
 | r087-memo.jpg | 접시에 담긴 붕어빵 | https://unsplash.com/photos/MIMgqOQLnOc |
 | r089-story.jpg | 색이 비치는 유리판 | https://unsplash.com/photos/dRz_6yWMPsI |
 | r086-memo.jpg | 서로 어깨에 팔을 두른 친구들 | https://unsplash.com/photos/PGnqT0rXWLs |
+| r107-memo.jpg | 책장을 넘기는 손 | https://unsplash.com/photos/Q8otix2SVko |
+| r114-memo.jpg | 열려 있는 서랍 | https://unsplash.com/photos/N-3dbidNMcc |
+| r115-memo.jpg | 글자를 바꿔 끼우는 메뉴판 | https://unsplash.com/photos/ulPd2UCwZYk |
+| r115-part-2-memo.jpg | 번호를 누르는 잠금판 | https://unsplash.com/photos/eNxYF6cexYU |
+| r119-memo.jpg | 간판이 늘어선 시장 골목 | https://unsplash.com/photos/fhyiQ23yuUY |
+| r122-memo.jpg | 반죽에 찍은 쿠키 틀 | https://unsplash.com/photos/zf8yjaSHMis |
+| r135-memo.jpg | 빗자루 | https://unsplash.com/photos/tDF0AY7ECXY |
+| r136-memo.jpg | 펼쳐 놓은 광고 전단 | https://unsplash.com/photos/499_C51LsKI |
+| r136-story.jpg | 가까이 본 사람의 눈 | https://unsplash.com/photos/UbJMy92p8wk |
+| r150-memo.jpg | 이름표와 펜 | https://unsplash.com/photos/566CgCRSNCk |
+| r150-story.jpg | 화려한 인도 사원의 조각 | https://unsplash.com/photos/0xQ1H6xMak4 |
+| r157-memo.jpg | 옷걸이에 걸린 옷 | https://unsplash.com/photos/ojZ4wJNUM5w |
+| r157-story.jpg | 여러 자루의 붓 | https://unsplash.com/photos/sjsT8VDkN28 |
+| r158-memo.jpg | 작은 서랍이 많은 기록함 | https://unsplash.com/photos/wKfAiJTgyK8 |
+| r161-memo.jpg | 꽃을 파는 가판대 | https://unsplash.com/photos/DPVxZH2EjoE |
+| r165-memo.jpg | 손질해 둔 음식 재료 | https://unsplash.com/photos/SYqJ0EEHuvI |
+| r169-memo.jpg | 벽에 붙은 집 번호판 | https://unsplash.com/photos/6Nxy8b62JiI |
+| r174-memo.jpg | 물방울이 떨어지는 수도꼭지 | https://unsplash.com/photos/IYE0ImQlY90 |
+| r174-story.jpg | 날개를 편 나방 | https://unsplash.com/photos/jjBTUJoHq2k |
+| r178-memo.jpg | 은행 창구 | https://unsplash.com/photos/wlJ7QToOZxI |
+| r179-memo.jpg | 칸을 조립한 선반 | https://unsplash.com/photos/gNB_zp_NdDE |
+| r179-story.jpg | 쌓여 있는 조립 블록 | https://unsplash.com/photos/kn-UmDZQDjM |
+| r185-memo.jpg | 붓글씨를 쓰는 손 | https://unsplash.com/photos/vJqSAasmCEY |
+| r186-memo.jpg | 공책에 글을 적는 손 | https://unsplash.com/photos/tcyW6Im5Uug |
+| r186-story.jpg | 화면에 적힌 컴퓨터 글 | https://unsplash.com/photos/ieic5Tq8YMk |
+| r188-memo.jpg | 도장으로 붙인 봉투 | https://unsplash.com/photos/Fcd6LJ4HDNk |
 
 server.jpg, meeting.jpg, postit.png, waiter.jpg는 대표님이 준 파일이며 출처를 확인하지 못했다.

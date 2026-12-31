@@ -75,6 +75,18 @@ const STORIES={
  'glossary-r076':"초기의 인터넷 광고 배너는 \"여기를 눌러 본 적 있나요?\"라고 물었어요.\n1994년 10월 '핫와이어드'라는 인터넷 잡지에 통신 회사 AT&T의 배너가 실렸어요.\n이 배너에는 \"눌러 보게 될 거예요.\"라는 말도 있었어요.\n가장 널리 알려진 초기 배너예요. 다만 그 전에도 누르는 광고는 있었어요.",
  // https://en.wikipedia.org/wiki/Alvy_Ray_Smith
  'glossary-r089':"그림의 비치는 정도를 컴퓨터에 함께 적는 방법이 있어요.\n이름은 '알파 채널'이에요.\n1970년대 후반 미국의 앨비 레이 스미스와 에드 캣멀이 만들었어요.\n두 사람은 뒤에 영화 회사 '픽사'를 세우는 데 함께했어요.\n이 일이 담긴 그림 합치기 기술은 아카데미 기술상을 받았어요.",
+ // https://www.nngroup.com/articles/f-shaped-pattern-reading-web-content-discovered/
+ 'glossary-r136':"눈이 어디를 보는지 기계로 따라가 본 연구가 있어요.\n2006년에 닐슨 노먼 그룹은 232명의 눈 움직임을 살폈어요. 화면 사용을 연구하는 회사예요.\n수천 개의 화면에서 F를 닮은 모양이 자주 나타났어요.\n그때부터 'F 패턴'이라는 말이 널리 퍼졌어요.",
+ // https://www.etymonline.com/word/avatar
+ 'glossary-r150':"'아바타'는 원래 '내려온다'는 뜻의 옛 인도 말에서 왔어요.\n이 옛말은 '산스크리트어'라고 해요. 신이 사람이나 동물의 모습으로 땅에 내려온 것을 가리켰어요.\n1985년에 나온 게임 '울티마 4'가 게임 속의 나를 아바타라고 불렀어요.\n이 쓰임이 널리 알려지며 지금의 뜻이 퍼졌어요.",
+ // https://www.w3.org/People/howcome/p/cascade.html
+ 'glossary-r157':"CSS는 화면을 꾸밀 방법이 부족해서 제안된 것이에요.\n1994년 10월, 유럽의 연구소 CERN에서 일하던 호콘 비움 리가 제안서를 냈어요.\n만든 사람과 보는 사람의 꾸밈 규칙을 차례로 겹쳐 쓰자는 생각이었어요.\n그래서 이름에 '겹쳐 적용하는'이라는 말이 들어갔어요.",
+ // https://www.si.edu/object/log-book-computer-bug%3Anmah_334663
+ 'glossary-r174':"컴퓨터에서 진짜 벌레가 나온 기록이 있어요.\n1947년 미국 하버드 대학의 큰 컴퓨터에 나방이 끼어 있었어요.\n일하던 사람들은 나방을 기록장에 테이프로 붙였어요. 그 옆에 \"진짜 벌레를 찾은 첫 사례\"라고 적었어요.\n'버그'라는 말은 그 전에도 기술자들이 쓰고 있었어요.",
+ // https://github.com/readme/react
+ 'glossary-r179':"리액트는 '페이스북'이 회사에서 쓰려고 만든 것이에요.\n'페이스북'은 글과 사진을 나누는 서비스예요. 그곳의 개발자 조던 워크가 만들기 시작했어요.\n2013년 5월에 누구나 쓸 수 있게 내놓았어요.\n회사 밖 사람들도 가져다 쓰고 고치면서 널리 퍼졌어요.",
+ // https://www.computerworld.com/article/1457456/after-controversy-torvalds-begins-work-on-git.html
+ 'glossary-r186':"이 이름은 만든 사람의 농담에서 나왔어요.\n2005년에 리누스 토르발스가 Git을 만들었어요.\n'git'은 영국에서 '못된 녀석'을 뜻하는 속된 말이에요.\n토르발스는 '내 일에는 내 이름을 붙인다'며 스스로를 놀렸어요.",
 
 };
 export const TERM_STORIES=Object.fromEntries(Object.entries(STORIES).map(([id,story])=>[id,polite(story)]));
