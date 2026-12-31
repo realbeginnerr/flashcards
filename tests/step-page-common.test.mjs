@@ -6,20 +6,21 @@ import {renderThreadPage,articleSource,commonClosingSource} from '../scripts/thr
 import {renderDetailDesignerPage,detailDesignerSource} from '../scripts/detail-designer-article.mjs';
 import {renderUxuiDesignerPage,uxuiDesignerSource} from '../scripts/uxui-designer-article.mjs';
 import {renderWebDevelopmentPage,renderAppDevelopmentPage,webDevelopmentSource,appDevelopmentSource} from '../scripts/development-article.mjs';
+import {renderProjectManagementPage,projectManagementSource} from '../scripts/project-management-article.mjs';
 
 const common=await readFile(new URL('../'+commonClosingSource,import.meta.url),'utf8');
 const commonText=common.trim().split(/\r?\n/).at(-1).trim();
 const commonSubheadings=[...common.matchAll(/^### (.+)$/gm)].map(match=>match[1].trim());
 
 test('the shared 기타 section lives in one file, not in each page source',async()=>{
- for(const source of [articleSource,detailDesignerSource,uxuiDesignerSource,webDevelopmentSource,appDevelopmentSource]){
+ for(const source of [articleSource,detailDesignerSource,uxuiDesignerSource,webDevelopmentSource,appDevelopmentSource,projectManagementSource]){
   const markdown=await readFile(new URL('../'+source,import.meta.url),'utf8');
   assert.doesNotMatch(markdown,/^## 기타/m,source);
  }
 });
 
 test('every step page highlights 1 to 5 key sentences and leaves no raw == marks',async()=>{
- for(const render of [renderThreadPage,renderDetailDesignerPage,renderUxuiDesignerPage,renderWebDevelopmentPage,renderAppDevelopmentPage]){
+ for(const render of [renderThreadPage,renderDetailDesignerPage,renderUxuiDesignerPage,renderWebDevelopmentPage,renderAppDevelopmentPage,renderProjectManagementPage]){
   const win=new Window();
   win.document.body.innerHTML=await render();
   const marks=win.document.querySelectorAll('.article-body mark.key-point');
@@ -30,7 +31,7 @@ test('every step page highlights 1 to 5 key sentences and leaves no raw == marks
 });
 
 test('every step page ends with the same shared 기타 section, after the final image',async()=>{
- for(const html of [await renderThreadPage(),await renderDetailDesignerPage(),await renderUxuiDesignerPage(),await renderWebDevelopmentPage(),await renderAppDevelopmentPage()]){
+ for(const html of [await renderThreadPage(),await renderDetailDesignerPage(),await renderUxuiDesignerPage(),await renderWebDevelopmentPage(),await renderAppDevelopmentPage(),await renderProjectManagementPage()]){
   const win=new Window();
   try{
    win.document.write(html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g,'').replace(/<link\b[^>]*>/g,''));
@@ -56,11 +57,11 @@ test('every step page ends with the same shared 기타 section, after the final 
 test('every step page title gets the decorative robot icon without changing the title text',async()=>{
  const css=await readFile(new URL('../src/article.css',import.meta.url),'utf8');
  assert.match(css,/\.article-body h1::before\{[^}]*content:"🙂" \/ ""/);
- for(const html of [await renderThreadPage(),await renderDetailDesignerPage(),await renderUxuiDesignerPage(),await renderWebDevelopmentPage(),await renderAppDevelopmentPage()])assert.doesNotMatch(html.match(/<h1[^>]*>[^<]*/)[0],/🙂/);
+ for(const html of [await renderThreadPage(),await renderDetailDesignerPage(),await renderUxuiDesignerPage(),await renderWebDevelopmentPage(),await renderAppDevelopmentPage(),await renderProjectManagementPage()])assert.doesNotMatch(html.match(/<h1[^>]*>[^<]*/)[0],/🙂/);
 });
 
 test('every step page has one page-term study link at the end of the article, listing only its linked terms',async()=>{
- for(const html of [await renderThreadPage(),await renderDetailDesignerPage(),await renderUxuiDesignerPage(),await renderWebDevelopmentPage(),await renderAppDevelopmentPage()]){
+ for(const html of [await renderThreadPage(),await renderDetailDesignerPage(),await renderUxuiDesignerPage(),await renderWebDevelopmentPage(),await renderAppDevelopmentPage(),await renderProjectManagementPage()]){
   const win=new Window();
   try{
    win.document.write(html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g,'').replace(/<link\b[^>]*>/g,''));

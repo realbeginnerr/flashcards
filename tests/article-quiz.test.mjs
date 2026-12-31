@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import {Window} from 'happy-dom';
 import {initArticleQuiz} from '../src/article-quiz.js';
 import {renderWebDevelopmentPage,renderAppDevelopmentPage} from '../scripts/development-article.mjs';
+import {renderProjectManagementPage} from '../scripts/project-management-article.mjs';
 import {renderThreadPage} from '../scripts/thread-article.mjs';
 import {renderDetailDesignerPage} from '../scripts/detail-designer-article.mjs';
 import {renderUxuiDesignerPage} from '../scripts/uxui-designer-article.mjs';
 
 test('every step of every guide ends with one quiz that answers right or wrong',async()=>{
- for(const [render,steps] of [[renderWebDevelopmentPage,7],[renderAppDevelopmentPage,7],[renderThreadPage,7],[renderDetailDesignerPage,7],[renderUxuiDesignerPage,10]]){
+ for(const [render,steps] of [[renderWebDevelopmentPage,7],[renderAppDevelopmentPage,7],[renderThreadPage,7],[renderDetailDesignerPage,7],[renderUxuiDesignerPage,10],[renderProjectManagementPage,7]]){
   const win=new Window();
   try{
    const doc=win.document;

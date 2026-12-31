@@ -7,6 +7,7 @@ import {renderThreadPage} from '../scripts/thread-article.mjs';
 import {renderDetailDesignerPage} from '../scripts/detail-designer-article.mjs';
 import {renderUxuiDesignerPage} from '../scripts/uxui-designer-article.mjs';
 import {renderWebDevelopmentPage,renderAppDevelopmentPage} from '../scripts/development-article.mjs';
+import {renderProjectManagementPage} from '../scripts/project-management-article.mjs';
 
 const TODAY=new Date(2026,11,21);
 // The sticker tests turn the stickers on; the site has them off for now.
@@ -32,7 +33,7 @@ test('with the stickers on hold there is no sticker card and no sticker on any c
 });
 
 test('chip steps match the built step pages, which carry step anchors but no sticker buttons',async()=>{
- const pages={'thread-marketer':renderThreadPage,'detail-page-designer':renderDetailDesignerPage,'uxui-designer':renderUxuiDesignerPage,'web-development':renderWebDevelopmentPage,'app-development':renderAppDevelopmentPage};
+ const pages={'thread-marketer':renderThreadPage,'detail-page-designer':renderDetailDesignerPage,'uxui-designer':renderUxuiDesignerPage,'web-development':renderWebDevelopmentPage,'app-development':renderAppDevelopmentPage,'project-management':renderProjectManagementPage};
  for(const chip of CHIPS.filter(item=>item.page)){
   const doc=new Window().document;doc.write((await pages[chip.id]()).replace(/<script\b[^>]*>[\s\S]*?<\/script>|<link\b[^>]*>/g,''));
   const titles=[...doc.querySelectorAll('.article-body h2')].map(h=>h.textContent.match(/Step \d+\. (.+)$/)?.[1]).filter(Boolean);
