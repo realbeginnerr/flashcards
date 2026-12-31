@@ -87,6 +87,12 @@ const STORIES={
  'glossary-r179':"리액트는 '페이스북'이 회사에서 쓰려고 만든 것이에요.\n'페이스북'은 글과 사진을 나누는 서비스예요. 그곳의 개발자 조던 워크가 만들기 시작했어요.\n2013년 5월에 누구나 쓸 수 있게 내놓았어요.\n회사 밖 사람들도 가져다 쓰고 고치면서 널리 퍼졌어요.",
  // https://www.computerworld.com/article/1457456/after-controversy-torvalds-begins-work-on-git.html
  'glossary-r186':"이 이름은 만든 사람의 농담에서 나왔어요.\n2005년에 리누스 토르발스가 Git을 만들었어요.\n'git'은 영국에서 '못된 녀석'을 뜻하는 속된 말이에요.\n토르발스는 '내 일에는 내 이름을 붙인다'며 스스로를 놀렸어요.",
+ // https://www.techradar.com/pro/its-35-years-since-linus-torvalds-first-revealed-linux-calling-it-just-a-hobby-how-wrong-he-was
+ 'glossary-r205':"리눅스를 만든 사람은 처음에 \"그냥 취미\"라고 했어요.\n1991년 8월, 핀란드의 대학생 리누스 토르발스가 인터넷 게시판에 글을 올렸어요.\n크고 전문적인 것은 안 될 취미 프로그램이라고 소개했어요.\n지금은 전 세계의 많은 서버가 리눅스를 써요. 리눅스를 나타내는 그림은 펭귄이에요.",
+ // https://w3.org/blog/2019/10/happy-25th-anniversary-world-wide-web-consortium
+ 'glossary-r225':"W3C는 웹을 만든 사람이 세웠어요.\n1994년 10월, 팀 버너스리가 미국의 대학 MIT에 이 모임을 만들었어요.\n웹이 여러 갈래로 나뉘지 않고 함께 자라려면 약속이 필요했기 때문이에요.",
+ // https://www.theregister.com/2015/04/29/visual_studio_code/
+ 'glossary-r236':"VS Code는 마이크로소프트가 내놓았어요.\n'마이크로소프트'는 윈도우를 만든 회사예요.\n2015년 4월 개발자 행사에서 이 프로그램을 처음 알렸어요.\n윈도우뿐 아니라 맥과 리눅스에서도 무료로 쓸 수 있게 해서 눈길을 끌었어요.",
 
 };
 export const TERM_STORIES=Object.fromEntries(Object.entries(STORIES).map(([id,story])=>[id,polite(story)]));

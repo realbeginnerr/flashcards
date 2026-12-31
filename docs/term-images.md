@@ -93,5 +93,14 @@ Unsplash에서 받은 사진은 Unsplash 사용 조건(https://unsplash.com/lice
 | r186-memo.jpg | 공책에 글을 적는 손 | https://unsplash.com/photos/tcyW6Im5Uug |
 | r186-story.jpg | 화면에 적힌 컴퓨터 글 | https://unsplash.com/photos/ieic5Tq8YMk |
 | r188-memo.jpg | 도장으로 붙인 봉투 | https://unsplash.com/photos/Fcd6LJ4HDNk |
+| r205-memo.jpg | 바닥 공사를 하는 사람 | https://unsplash.com/photos/tam80nXFvL4 |
+| r205-story.jpg | 리눅스의 상징인 펭귄 | https://unsplash.com/photos/mlDxrRUuDxc |
+| r219-memo.jpg | 펼쳐 놓은 요리책 | https://unsplash.com/photos/rN_RMqSXRKw |
+| r225-memo.jpg | 빨강 노랑 초록 신호등 | https://unsplash.com/photos/aHaNA8Qcpa8 |
+| r225-story.jpg | 지구본 | https://unsplash.com/photos/nXt5HtLmlgE |
+| r231-memo.jpg | 요리사들이 일하는 주방 | https://unsplash.com/photos/fhp0t_fXXPg |
+| r232-memo.jpg | 물건을 늘어놓은 진열대 | https://unsplash.com/photos/UWpGHf8pKwU |
+| r236-memo.jpg | 작업대에서 일하는 사람 | https://unsplash.com/photos/lQIUbkn6jj4 |
+| r236-story.jpg | 코드가 보이는 노트북 | https://unsplash.com/photos/m_HRfLhgABo |
 
 server.jpg, meeting.jpg, postit.png, waiter.jpg는 대표님이 준 파일이며 출처를 확인하지 못했다.
