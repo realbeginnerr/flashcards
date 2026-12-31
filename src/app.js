@@ -80,7 +80,7 @@ const RELATED_WORDS={
  'glossary-r144':['glossary-r110','glossary-r129'],
  'glossary-r152':['glossary-r098','glossary-r015'],
  'glossary-r171':['glossary-r163','glossary-r092'],
- 'glossary-r190':['glossary-r163','glossary-r198'],
+ 'glossary-r190':['glossary-r178','glossary-r165','glossary-r163'],
  'glossary-r192':['glossary-r187','glossary-r176'],
  'glossary-r197':['glossary-r206','glossary-r176'],
  'glossary-r198':['glossary-r190','glossary-r203'],

@@ -18,6 +18,7 @@ export function linkTerms(root,terms,selfId){
  for(const node of nodes){
   if(node.parentElement.closest(SKIP))continue;
   const value=node.textContent,parts=[];let cursor=0;
+  const fullNames=[...value.matchAll(/'[A-Za-z][A-Za-z-]*(?: [A-Za-z-]+)+'/g)].map(found=>[found.index,found.index+found[0].length]);
   for(const match of value.matchAll(pattern)){
    const label=match[0],start=match.index,end=start+label.length,id=names.get(label.toLowerCase());
    // A name inside a longer word is left alone. Korean particles may follow a Korean name.
@@ -25,6 +26,7 @@ export function linkTerms(root,terms,selfId){
    if(/[a-z0-9]$/i.test(label)&&/[a-z0-9]/i.test(value[end]??''))continue;
    // ‘개발자’, ‘개발팀’ are other words than ‘개발’.
    if(/[가-힣]$/.test(label)&&/^[자팀실용]/.test(value.slice(end)))continue;
+   if(fullNames.some(([from,to])=>start>from&&end<to))continue;
    if(linked.has(id))continue;
    linked.add(id);
    const link=doc.createElement('a');

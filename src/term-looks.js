@@ -152,7 +152,7 @@ export const TERM_LOOKS={
  'glossary-r157':{title:"CSS 코드는 이렇게 생겼어요",code:"/* 구독 버튼 꾸미기 */\n.subscribe-button {\n  background-color: black;\n  color: white;\n  border-radius: 20px;\n}",keys:[".subscribe-button","background-color: black;","color: white;","border-radius: 20px;"],note:"유튜브의 구독 버튼을 검은 바탕, 흰 글자, 둥근 모서리로 꾸미는 CSS예요."},
  'glossary-r163':{title:"JavaScript 코드는 이렇게 생겼어요",code:"// 구독 버튼을 누르면 글자를 바꿔요\nconst button = document.querySelector('.subscribe-button');\n\nbutton.addEventListener('click', () => {\n  button.textContent = '구독중';\n});",keys:["addEventListener","textContent"],note:"유튜브에서 구독 버튼을 누르면 글자가 ‘구독중’으로 바뀌게 하는 JavaScript예요."},
  'glossary-r189':{title:'IDE는 이렇게 생겼어요',image:'r189-look.svg',alt:'글 쓰기, 실행, 오류 알림이 한곳에 있는 도구 화면'},
- 'glossary-r190':{title:'SDK는 이렇게 생겼어요',image:'r190-look.svg',alt:'도구를 받아 내 앱에 기능을 붙이는 흐름'},
+ 'glossary-r190':{title:'SDK 코드는 이렇게 생겼어요',code:"// 유튜브 같은 사이트에 구글 로그인 붙이기\nimport { getAuth, GoogleAuthProvider, signInWithPopup }\n  from \"firebase/auth\";\n\nconst auth = getAuth();\nconst google = new GoogleAuthProvider();\nawait signInWithPopup(auth, google);",keys:["firebase/auth","signInWithPopup(auth, google)"],note:"회사가 만들어 준 도구(SDK)를 불러와 '구글'로 로그인하기를 붙이는 코드예요."},
  'glossary-r159':{title:'도메인은 이렇게 생겼어요',image:'r159-look.svg',alt:'일의 분야와 인터넷 주소라는 두 가지 뜻'},
  'glossary-r177':{title:'DevOps는 이렇게 생겼어요',image:'r177-look.svg',alt:'만들기와 돌보기를 이어 하는 흐름'},
  'glossary-r207':{title:'런타임은 이렇게 생겼어요',image:'r207-look.svg',alt:'실행하는 동안과 바탕 도구라는 두 가지 뜻'},
