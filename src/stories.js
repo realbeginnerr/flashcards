@@ -173,6 +173,18 @@ const STORIES={
  'glossary-r239':"'셸'이라는 이름은 프랑스의 컴퓨터 학자 '루이 푸쟁'이 지었다고 해요.\n1964년 무렵 'Multics'라는 컴퓨터 체계를 만들 때였어요.\n안쪽의 핵심을 감싼 바깥 껍데기라는 그림으로 이해할 수 있어요.",
  // https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f
  'added-llm-wiki':"'LLM 위키'라는 생각은 '안드레 카파시'가 2026년 4월에 소개하며 널리 알려졌어요.\nAI에게 자료를 읽히고 위키를 가꾸게 하자는 제안이었어요.",
+ // https://alistapart.com/article/responsive-web-design
+ 'glossary-r091':"'에단 마콧'은 2010년에 '반응형 웹 디자인'이라는 글을 발표했어요.\n'반응형'은 화면 크기에 맞춰 모양이 바뀐다는 뜻이에요.\n그 뒤 브레이크포인트라는 말도 널리 쓰이게 됐어요.",
+ // https://en.wikipedia.org/wiki/The_Design_of_Everyday_Things
+ 'glossary-r106':"'어포던스'는 심리학자 '제임스 깁슨'이 만든 말로 알려져 있어요.\n'도널드 노먼'은 1988년 책에서 이 말을 물건 디자인에 끌어왔어요.\n노먼은 나중에 알아보게 하는 표시를 '시그니파이어'라고 따로 불렀어요.",
+ // https://pubmed.ncbi.nlm.nih.gov/13310704/
+ 'glossary-r140':"'조지 밀러'는 1956년에 「마법의 숫자 7, 더하기 빼기 2」라는 글을 냈어요.\n여러 실험을 모아 사람이 다룰 수 있는 양의 한계를 살폈어요.\n'7'은 눈길을 끄는 표현이었고, 지금은 더 적게 보는 연구도 있어요.",
+ // https://en.wikipedia.org/wiki/Mermaid_(software)
+ 'glossary-r152':"머메이드는 스웨덴의 개발자 '크누트 스베이드크비스트'가 2014년에 만들었어요.\n아이들이 보던 영화 '인어공주'에서 이름을 따왔다는 이야기가 있어요.",
+ // https://amplitude.com/blog/pirate-metrics-framework
+ 'glossary-r201':"'AARRR'는 투자자 '데이브 매클루어'가 2007년 발표에서 알린 틀이에요.\n영어 머리글자를 이어 읽으면 해적의 '아르' 소리처럼 들려요.\n그래서 '해적 지표'라는 별명이 붙었어요.",
+ // https://en.wikipedia.org/wiki/SQL
+ 'glossary-r208':"SQL은 'IBM'의 '도널드 체임벌린'과 '레이먼드 보이스'가 만들었어요.\n처음 이름은 '시퀄(SEQUEL)'이었어요.\n다른 회사의 상표와 겹쳐 SQL로 줄였다는 이야기가 있어요.",
 
 };
 export const TERM_STORIES=Object.fromEntries(Object.entries(STORIES).map(([id,story])=>[id,polite(story)]));

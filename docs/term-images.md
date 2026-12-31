@@ -292,5 +292,31 @@ Unsplash에서 받은 사진은 Unsplash 사용 조건(https://unsplash.com/lice
 | radded-artifact-memo.jpg | 건물 모형 | https://unsplash.com/photos/hoIkcgbU2R8 |
 | radded-e2e-memo.jpg | 식당에서 식사하는 사람들 | https://unsplash.com/photos/N7lT_n1wxPQ |
 | radded-token-memo.jpg | 쌓여 있는 작은 표 | https://unsplash.com/photos/PyO1DiAFPPQ |
+| r060-memo.jpg | 칸이 나뉜 도시락 | https://unsplash.com/photos/lE_WxCJo7cA |
+| r066-memo.jpg | 세 가지 색 신호등 | https://unsplash.com/photos/aHaNA8Qcpa8 |
+| r091-memo.jpg | 접는 의자 | https://unsplash.com/photos/lmpwNdCEIVI |
+| r091-story.jpg | 길이를 재는 줄자 | https://unsplash.com/photos/M779tNeoSKc |
+| r092-memo.jpg | 교복을 맞춰 입은 학생들 | https://unsplash.com/photos/cvRQ9bBzxgs |
+| r106-memo.jpg | 문손잡이 | https://unsplash.com/photos/aTyWIycz73A |
+| r106-story.jpg | 손잡이가 있는 주전자 | https://unsplash.com/photos/MedN9HSmFxA |
+| r123-memo.jpg | 위에서 본 장난감 마을 | https://unsplash.com/photos/qBrF1yu5Wys |
+| r128-part-3-memo.jpg | 놀이공원의 그네 기구 | https://unsplash.com/photos/HTCQCvwV9XY |
+| r132-memo.jpg | 이름표를 붙인 바구니 | https://unsplash.com/photos/K5ogQTtLb7s |
+| r140-memo.jpg | 목록을 적는 손 | https://unsplash.com/photos/RLw-UC03Gwc |
+| r140-story.jpg | 벽의 숫자 7 | https://unsplash.com/photos/JRJDt6qDgR0 |
+| r144-memo.jpg | 눈 위의 발자국 | https://unsplash.com/photos/QfV6AqEwNBw |
+| r152-memo.jpg | 냉장고에 붙인 사진들 | https://unsplash.com/photos/z8Y8UyzMruk |
+| r152-story.jpg | 바위 위의 인어상 | https://unsplash.com/photos/9zW2a_7QN1M |
+| r171-memo.jpg | 선반의 양념 통 | https://unsplash.com/photos/1I9bMlIAIBM |
+| r190-memo.jpg | 흩어 놓은 못과 연장 | https://unsplash.com/photos/Z3vFp7szCAY |
+| r192-memo.jpg | 옛날 전화기 | https://unsplash.com/photos/8gWEAAXJjtI |
+| r197-memo.jpg | 소금 통 | https://unsplash.com/photos/i3wFM-9MvAs |
+| r198-memo.jpg | 메뉴를 적은 칠판 | https://unsplash.com/photos/ulPd2UCwZYk |
+| r201-memo.jpg | 체로 곡식을 고르는 모습 | https://unsplash.com/photos/0mAKAfrP9OI |
+| r201-story.jpg | 돛을 단 옛 배 | https://unsplash.com/photos/ks18ppAe7Vk |
+| r206-memo.jpg | 피아노 위의 악보 | https://unsplash.com/photos/MlhJNEUQpBs |
+| r208-memo.jpg | 도서관에서 일하는 사람 | https://unsplash.com/photos/mIb7zCPzbdc |
+| r208-story.jpg | 옛날 컴퓨터 | https://unsplash.com/photos/okgMMgpliIk |
+| r209-memo.jpg | 해 질 녘의 청룡열차 | https://unsplash.com/photos/qac9Q3pWHWg |
 
 server.jpg, meeting.jpg, postit.png, waiter.jpg는 대표님이 준 파일이며 출처를 확인하지 못했다.
