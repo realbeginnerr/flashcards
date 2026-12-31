@@ -51,7 +51,7 @@
 | r033-look.jpg | 태블릿에 그린 앱 화면 설계 | https://images.unsplash.com/photo-1618788372246-79faff0c3742 |
 | r034-look.jpg | 공책에 화면 모양을 그리는 손 | https://images.unsplash.com/photo-1581464668854-0da56c32393c |
 | r039-look.jpg | 태블릿, 노트북, 색상표를 쓰는 책상 | https://images.unsplash.com/photo-1572044162444-ad60f128bdea |
-| r056-look.jpg | 서서 설명하는 사람과 앉아 듣는 팀 | https://images.unsplash.com/photo-1542744173-8e7e53415bb0 |
+| r056-look.svg | 리드 디자이너가 하는 일 네 가지 | 직접 그린 그림(외부 출처 없음) |
 | r169-look.jpg | 검색창에 URL을 적으라는 안내가 있는 화면 | https://images.unsplash.com/photo-1586125674857-4eb86880905d |
 | r181-look.jpg | 하늘로 발사되는 로켓 | https://images.unsplash.com/photo-1517976487492-5750f3195933 |
 | r008-look.jpg | 여러 가게의 천막이 늘어선 장터 | https://images.unsplash.com/photo-1759253213801-cccd10bbb3cf |

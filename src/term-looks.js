@@ -58,7 +58,7 @@ export const TERM_LOOKS={
  'glossary-r033':{title:'앱디자인 화면 설계는 이렇게 생겼어요',image:'r033-look.jpg',alt:'태블릿에 그린 앱 화면 설계'},
  'glossary-r034':{title:'웹디자인 스케치는 이렇게 생겼어요',image:'r034-look.jpg',alt:'공책에 화면 모양을 그리는 손'},
  'glossary-r039':{title:'디자인 툴은 이렇게 생겼어요',image:'r039-look.jpg',alt:'태블릿, 노트북, 색상표를 쓰는 책상'},
- 'glossary-r056':{title:'리드 디자이너 회의는 이렇게 생겼어요',image:'r056-look.jpg',alt:'서서 설명하는 사람과 앉아 듣는 팀',note:'리드 디자이너는 팀의 디자인 방향을 이끄는 사람이에요.'},
+ 'glossary-r056':{title:'리드 디자이너는 이런 일을 해요',image:'r056-look.svg',alt:'리드 디자이너가 하는 일 네 가지: 방향 정하기, 작업 살펴보기, 일 나누기, 다른 팀과 맞추기',note:'리드 디자이너는 팀의 디자인 방향을 이끄는 사람이에요.'},
  'glossary-r169':{title:'URL 입력칸은 이렇게 생겼어요',image:'r169-look.jpg',alt:'검색창에 URL을 적으라는 안내가 있는 화면',note:'URL은 인터넷 주소예요. 주소창이나 검색창에 적어요.'},
  'glossary-r181':{title:'GTM 출시는 이렇게 생겼어요',image:'r181-look.jpg',alt:'하늘로 발사되는 로켓',note:'GTM은 시장에 내놓는 전략이에요. 제품 \'출시\'를 로켓 발사에 빗대어 떠올려 보세요.'},
  'glossary-r008':{title:'오픈마켓 같은 시장은 이렇게 생겼어요',image:'r008-look.jpg',alt:'여러 가게의 천막이 늘어선 장터',note:'오픈마켓은 여러 판매자가 한곳에 가게를 여는 온라인 시장이에요.'},
