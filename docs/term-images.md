@@ -346,3 +346,6 @@ Unsplash에서 받은 사진은 Unsplash 사용 조건(https://unsplash.com/lice
 | r234-story.jpg | 옛 타자기의 글자판 | https://unsplash.com/photos/vP3pnOoCiYE |
 
 server.jpg, meeting.jpg, postit.png, waiter.jpg는 대표님이 준 파일이며 출처를 확인하지 못했다.
+| added-seo-memo.jpg | 이름표가 붙은 도서관 서랍 | https://unsplash.com/photos/kAQo6CJCPN4 |
+| added-geo-memo.jpg | 지도를 가리키며 길을 알려 주는 사람들 | https://unsplash.com/photos/JB4aR34u248 |
+| added-satellite-memo.jpg | 달과 그 너머의 지구 | https://unsplash.com/photos/TFEQaoQNcLg |
