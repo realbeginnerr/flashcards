@@ -141,6 +141,16 @@ const STORIES={
  'glossary-r237':"초기의 컴퓨터에는 지금 같은 화면이 없었어요.\n사람들은 '텔레타이프'라는 글자 치는 기계를 이어 썼어요.\n사람이 글자를 치면 컴퓨터의 답이 종이에 찍혔어요.\n그 흔적으로 지금도 'tty'라는 줄임말이 남아 있어요.",
  // https://www.uni-bielefeld.de/fakultaeten/soziologie/forschung/luhmann-archiv/pdf/jschmidt_zettelkasten-als-uberraschungsgenerator.pdf
  'added-obsidian':"메모를 이어 두는 방법으로 '제텔카스텐'이 유명해요.\n독일말로 '쪽지 상자'라는 뜻이에요.\n독일의 학자 니클라스 루만은 약 9만 장의 카드를 모았어요.\n루만은 카드마다 번호를 붙여 서로 이었어요.\n옵시디언의 잇기 기능으로 비슷하게 해 볼 수 있어요.",
+ // https://link.springer.com/article/10.1007/s10648-019-09465-5
+ 'glossary-r050':"'인지부하 이론'은 호주의 학자 존 스웰러가 정리한 것으로 알려져 있어요.\n스웰러는 1988년에 문제를 풀며 배우는 과정을 다룬 글을 냈어요.\n문제를 푸느라 머리가 바쁘면 배우는 데 쓸 힘이 모자란다고 보았어요.",
+ // https://sites.pitt.edu/~dash/grimm015.html
+ 'glossary-r098':"'헨젤과 그레텔' 이야기를 아시나요?\n헨젤은 돌아올 길을 표시하려고 빵 부스러기를 떨어뜨렸어요.\n그런데 새들이 부스러기를 먹어 버려 길을 잃었어요.\n화면의 브레드크럼은 다행히 사라지지 않아요.",
+ // https://www.nngroup.com/articles/ten-usability-heuristics/
+ 'glossary-r101':"덴마크 출신의 전문가 야콥 닐슨과 롤프 몰리히는 1990년 무렵 점검 원칙을 발표했어요.\n닐슨은 1994년에 사용성 문제 249개를 분석해 원칙을 다듬었어요.\n그렇게 정리한 10가지가 지금도 널리 쓰여요.",
+ // https://www.library.hbs.edu/working-knowledge/clay-christensens-milkshake-marketing
+ 'glossary-r118':"'밀크셰이크' 이야기가 유명해요.\n학자 클레이 크리스텐슨은 한 가게의 손님이 왜 셰이크를 사는지 살폈어요.\n아침 손님은 긴 출근길의 심심함과 허기를 달래려고 샀다고 해요.\n같은 셰이크라도 손님이 맡기는 일은 다를 수 있다는 뜻이에요.",
+ // https://learn.microsoft.com/en-us/typography/truetype/history
+ 'glossary-r121':"TrueType은 '애플'이 1980년대 후반에 만든 글꼴 기술이에요.\n당시에는 '어도비'라는 회사의 글꼴 기술이 앞서 있었어요.\n애플은 '마이크로소프트'도 TrueType을 쓰게 해 주었어요.\n그래서 TTF가 여러 컴퓨터에 퍼졌어요.",
 
 };
 export const TERM_STORIES=Object.fromEntries(Object.entries(STORIES).map(([id,story])=>[id,polite(story)]));

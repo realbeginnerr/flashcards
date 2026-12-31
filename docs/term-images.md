@@ -219,5 +219,30 @@ Unsplash에서 받은 사진은 Unsplash 사용 조건(https://unsplash.com/lice
 | radded-obsidian-memo.jpg | 실에 꿴 구슬 | https://unsplash.com/photos/_mwtWouyvc4 |
 | radded-obsidian-story.jpg | 작은 서랍이 많은 카드함 | https://unsplash.com/photos/lRoX0shwjUQ |
 | radded-router-memo.jpg | 안내 창구 | https://unsplash.com/photos/iOBTE2xsYko |
+| r012-memo.jpg | 벽에 못을 박는 손 | https://unsplash.com/photos/eG-zUR9Zkv8 |
+| r015-memo.jpg | 병원 대기실 | https://unsplash.com/photos/FFA8yd4OynY |
+| r022-memo.jpg | 줄지어 붙인 작은 인형 | https://unsplash.com/photos/Fs0xj_pVU_U |
+| r050-memo.jpg | 큰 짐을 진 사람 | https://unsplash.com/photos/gI_s5Rlw63g |
+| r050-story.jpg | 문제를 푸는 학생 | https://unsplash.com/photos/DJWvzY4pkGU |
+| r059-memo.jpg | 꽃과 그릇을 놓은 잔칫상 | https://unsplash.com/photos/7jgtAhJkjwk |
+| r077-memo.jpg | 빗방울이 맺힌 창 | https://unsplash.com/photos/sQ2Ow1WbQow |
+| r079-memo.jpg | 지하철의 긴 의자 | https://unsplash.com/photos/Byx-FleBDns |
+| r085-memo.jpg | 탁자에 놓인 리모컨 | https://unsplash.com/photos/sEsSKTjmWdc |
+| r098-memo.jpg | 나무에 묶은 끈 | https://unsplash.com/photos/w9vvjSePu3g |
+| r098-story.jpg | 썰어 놓은 빵 | https://unsplash.com/photos/IUk1S6n2s0o |
+| r101-memo.jpg | 벽에 걸어 둔 냄비 | https://unsplash.com/photos/iQDPW5TccnI |
+| r101-story.jpg | 항목을 적으며 점검하는 손 | https://unsplash.com/photos/eXcF6L9pEug |
+| r102-memo.jpg | 마트의 진열대 | https://unsplash.com/photos/rWMIbqmOxrY |
+| r103-memo.jpg | 빨간 고추 | https://unsplash.com/photos/wjSj_Kbo9Po |
+| r104-memo.jpg | 개어 둔 빨래 | https://unsplash.com/photos/APUvZYCjPJ0 |
+| r110-memo.jpg | 시장에서 채소를 고르는 사람들 | https://unsplash.com/photos/BlXa_riHlp4 |
+| r111-memo.jpg | 교실의 학생들 | https://unsplash.com/photos/4nKOEAQaTgA |
+| r112-memo.jpg | 두 그릇을 든 손 | https://unsplash.com/photos/tp3M3GCbssQ |
+| r118-memo.jpg | 우산을 쓴 사람 | https://unsplash.com/photos/50YFv7iN118 |
+| r118-story.jpg | 밀크셰이크 | https://unsplash.com/photos/7TeR1A1MUpM |
+| r120-memo.jpg | 붓글씨를 쓰는 손 | https://unsplash.com/photos/vJqSAasmCEY |
+| r121-memo.jpg | 나무 도장 | https://unsplash.com/photos/5QJ-eeZ3LQ4 |
+| r121-story.jpg | 금속 활자 | https://unsplash.com/photos/Y6tGu-OH8lA |
+| r125-memo.jpg | 바닥에 드리운 그림자 | https://unsplash.com/photos/W4DoEkCqvcM |
 
 server.jpg, meeting.jpg, postit.png, waiter.jpg는 대표님이 준 파일이며 출처를 확인하지 못했다.

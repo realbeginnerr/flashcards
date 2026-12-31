@@ -71,8 +71,8 @@ test('every word page asks what was hard, just above the related words',async()=
   assert.equal(ask.querySelector('h2').textContent,'어려운 부분이 있었다면 알려주세요');
   assert.ok(ask.nextElementSibling.classList.contains('term-related'));
   const copy=ask.querySelector('button'),link=ask.querySelector('a');
-  assert.equal(copy.textContent,'링크 복사');
-  assert.equal(link.textContent,'DM으로 알려주기');
+  assert.equal(copy.textContent,'① 링크 복사');
+  assert.equal(link.textContent,'② DM으로 알려주기');
   assert.equal(link.href,'https://ig.me/m/uxui_needesignlab');
   let copied='';
   Object.defineProperty(ui.win.navigator,'clipboard',{configurable:true,value:{writeText:async text=>{copied=text;}}});
@@ -405,7 +405,8 @@ test('study toolbar describes the selected category as terminology in progress',
  }finally{ui.close();}
 });
 test('card back renders example labels as same-size bold subheadings above their copy',async()=>{
- const structured=terms.find(term=>term.explanation);
+ // 다시 쓴 카드에는 바이브 코딩·암기 섹션이 더 붙으므로, 그런 글이 없는 임시 id로 확인한다.
+ const structured={...terms.find(term=>term.explanation),id:'test-plain-card'};
  const ui=await setup({cards:[structured]});
  try{
   ui.click('start');
@@ -420,7 +421,7 @@ test('card back renders example labels as same-size bold subheadings above their
  }finally{ui.close();}
 });
 test('card back shows only populated synonym and antonym sections after examples',async()=>{
- const base=terms.find(term=>term.explanation),related={...base,synonyms:'유사 개념 A, 유사 개념 B',antonyms:'반대 개념'};
+ const base={...terms.find(term=>term.explanation),id:'test-plain-card'},related={...base,synonyms:'유사 개념 A, 유사 개념 B',antonyms:'반대 개념'};
  const ui=await setup({cards:[related]});try{
   ui.click('start');ui.click('flip');const sections=[...ui.doc.querySelectorAll('.term-relation')];
   assert.deepEqual(sections.map(section=>section.querySelector('h2').textContent),['유의어','반의어']);
