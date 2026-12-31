@@ -4,7 +4,7 @@
 
 | 파일(public/images/terms/) | 사진 내용 | 출처 |
 | --- | --- | --- |
-| r219-look.jpg | 월간 일정표가 펼쳐진 수첩 | https://images.unsplash.com/photo-1435527173128-983b87201f4d |
+| r219-look.jpg | 프로그램 코드가 적힌 컴퓨터 화면 | https://images.unsplash.com/photo-1461749280684-dccba630e2f6 |
 | r164-look.jpg | 숫자와 그래프가 모인 화면 | https://images.unsplash.com/photo-1526628953301-3e589a6a8b74 |
 | r018-look.jpg | 마주 앉아 이야기하는 두 사람 | https://images.unsplash.com/photo-1573497620053-ea5300f94f21 |
 | r161-look.jpg | 서버가 줄지어 선 방 | https://images.unsplash.com/photo-1584169417032-d34e8d805e8b |

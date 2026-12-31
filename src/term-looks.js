@@ -1,7 +1,7 @@
 // ‘OO는 이렇게 생겼어요’ (docs/term-definition-guide.md 3장 ‘생김새 이미지’). Sources: docs/term-looks-images.md.
 export const TERM_LOOKS={
  'glossary-r167':{title:'서버는 이렇게 생겼어요',image:'server.jpg'},
- 'glossary-r219':{title:'개발 일정은 이렇게 생겼어요',image:'r219-look.jpg',alt:'월간 일정표가 펼쳐진 수첩',note:'회사에서는 \'개발 일정\'처럼 다른 단어와 합쳐 쓰는 경우가 더 많아요. 개발 일정은 개발에 걸리는 전체 기간을 뜻해요.'},
+ 'glossary-r219':{title:'개발 화면은 이렇게 생겼어요',image:'r219-look.jpg',alt:'프로그램 코드가 여러 색 글자로 적힌 컴퓨터 화면',note:'개발 화면은 개발자가 프로그램 코드를 적는 화면이에요. 코드는 컴퓨터가 할 일을 정해진 말로 적은 글이에요.'},
  'glossary-r164':{title:'KPI 대시보드는 이렇게 생겼어요',image:'r164-look.jpg',alt:'숫자와 그래프가 모인 화면',note:'KPI는 형체가 없지만, 회사에서는 \'KPI 대시보드\'로 자주 봐요. 목표 숫자를 한 화면에 모아 둔 곳이에요.'},
  'glossary-r018':{title:'UX 인터뷰는 이렇게 생겼어요',image:'r018-look.jpg',alt:'마주 앉아 이야기하는 두 사람',note:'UX는 형체가 없어서 \'UX 인터뷰\' 장면으로 보여 드려요. 사용자에게 써 보며 느낀 점을 직접 묻는 일이에요.'},
  'glossary-r161':{title:'호스팅 서버실은 이렇게 생겼어요',image:'r161-look.jpg',alt:'서버가 줄지어 선 방',note:'호스팅은 \'호스팅 서버실\'을 떠올리면 쉬워요. 내 사이트가 올라가 있는 컴퓨터들이 모인 곳이에요.'},
