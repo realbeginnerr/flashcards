@@ -2,10 +2,8 @@
 // (docs/term-definition-guide.md, section 18). This fixed text is outside the character limits.
 export const MEMORY_TITLE='이 개념 까먹지 않게 도와드릴게요';
 // Every card's text opens with the same sentences, so the reader knows to read this part.
-const LEAD='지금은 확실히 이해했고 기억에 남을 것 같아도 내일이면 까먹을 수 있어요. 그러니 이 부분도 잘 읽어봐주세요.';
-const STEPS=`다음 단계를 연습해주세요.
-
-1. 이미지 떠올리기. 글자보다는 이미지가 더 기억에 잘 남기 때문이에요.
+const LEAD='지금은 확실히 이해했고 기억에 남을 것 같아도 내일이면 까먹을 수 있어요. 그러니 다음 단계를 틀리지 않을 때까지 반복해서 연습해주세요.';
+const STEPS=`1. 이미지 떠올리기. 글자보다는 이미지가 더 기억에 잘 남기 때문이에요.
 2. 단어 떠올리기. 긴 문장보다는 짧은 단어 하나가 당연히 훨씬 더 잘 기억에 남아요.
 3. 문장 떠올리기. 단어 떠올리기 연습이 충분히 됐다면, 이제는 문장을 떠올려주세요. 아무래도 단어 하나 가지고는 해당 개념을 구체적으로 이해하기 어려워요.
 4. 설명하기. 문장 떠올리기 연습도 충분히 했다면 그 다음으로는 엄마한테 설명해준다고 생각하고 마음속으로 설명하는 연습을 해주세요. 타인에게 무언가를 설명하는 방법은 해당 개념을 확실히 익히기 가장 좋은 방법이에요.`;
@@ -287,4 +285,4 @@ const BODIES={
  'glossary-r234':"액자에 넣은 편지를 떠올려 보세요. '어서 오세요'라고 적혀 있어도 읽기만 해요.\n이스케이프는 명령을 액자에 넣어 글자로만 보이게 해요.",
 
 };
-export const MEMORY_AIDS=Object.fromEntries(Object.keys(BODIES).map(id=>[id,`${LEAD}\n${STEPS}`]));
+export const MEMORY_AIDS=Object.fromEntries(Object.keys(BODIES).map(id=>[id,`${LEAD}\n\n${STEPS}`]));

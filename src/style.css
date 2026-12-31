@@ -90,6 +90,7 @@ input:not([type=radio]):not([type=checkbox]),textarea{font-size:var(--type-body-
 @media(max-width:760px){.recall-clock{gap:var(--space-03)}.recall-timer{width:64px}}
 @media(max-width:760px){.flashcard{touch-action:pan-y}.flashcard.is-swiping{cursor:grabbing;user-select:none}}
 .definition-example{margin-top:var(--space-06)}
+.definition-example h3{margin:var(--space-06) 0 var(--space-02);color:var(--text-primary);font-size:inherit;line-height:inherit;font-weight:var(--weight-semibold);letter-spacing:inherit}
 .definition-example h2{margin:0 0 var(--space-02);color:var(--text-primary);font-size:inherit;line-height:inherit;font-weight:var(--weight-semibold);letter-spacing:inherit}
 .definition-example p{margin:0}.definition-example .section-image{margin:var(--space-03) 0 var(--space-05);aspect-ratio:3/2;object-fit:cover}
 .related-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-05);list-style:none;margin:var(--space-05) 0 0;padding:0}

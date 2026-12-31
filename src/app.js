@@ -1,6 +1,7 @@
 import {initHeader,setHeaderAccount} from './header.js';
 import {libraryMarkup} from './library.js';
 import {linkTerms} from './term-links.js';
+import {TERM_LOOKS} from './term-looks.js';
 import {mountGoalBoard} from './grapes.js';
 import {mountSearch,parseSearch} from './search.js';
 import {loadingMarkup,skeletonCardsMarkup,watchSlowLoad} from './loading.js';
@@ -44,7 +45,7 @@ const exampleBlock=term=>term.explanation?`<section class="definition-example"><
 // A word that can be seen: a title under its meaning, then its picture once the owner gives one (public/images/terms/).
 // '위와 동일' stands alone: a photo would make the short answer look like a section of its own.
 const vibeBlock=term=>VIBE_USES[term.id]?`<section class="definition-example term-vibe"><h2>${VIBE_TITLE}</h2>${VIBE_USES[term.id]==='위와 동일'?'':sectionImage('vibe.jpg','노트북으로 혼자 일하는 모습')}<p class="preserve">${e(VIBE_USES[term.id])}</p></section>`:'';
-const memoryBlock=term=>MEMORY_AIDS[term.id]?`<section class="definition-example term-memory"><h2>${MEMORY_TITLE}</h2>${sectionImage(MEMORY_IMAGES[term.id]?.file,MEMORY_IMAGES[term.id]?.alt)}<p class="preserve">${e(MEMORY_AIDS[term.id])}</p></section><section class="definition-example term-practice"><h2>${PRACTICE_TITLE}</h2><p class="preserve">${e(practiceText(term.term))}</p></section>`:'';
+const memoryBlock=term=>MEMORY_AIDS[term.id]?`<section class="definition-example term-memory"><h2>${MEMORY_TITLE}</h2>${sectionImage(MEMORY_IMAGES[term.id]?.file,MEMORY_IMAGES[term.id]?.alt)}<p class="preserve">${e(MEMORY_AIDS[term.id])}</p><h3>${PRACTICE_TITLE}</h3><p class="preserve">${e(practiceText(term.term))}</p></section>`:'';
 // Words worth learning together with a word, as cards at the very bottom of its screen: three at most.
 const RELATED_WORDS={
  'glossary-r144-part-2':['glossary-r144','glossary-r110'],
@@ -316,8 +317,7 @@ async function copyText(text){try{await navigator.clipboard.writeText(text);retu
 document.addEventListener('click',async ev=>{const button=ev.target.closest?.('[data-copy-address]');if(!button)return;const hint=button.closest('.term-feedback').querySelector('.feedback-hint');try{await copyText(button.dataset.copyAddress);hint.textContent='링크를 복사했어요. DM에 붙여넣어 보내 주세요.';}catch{hint.textContent=`복사하지 못했어요. 이 주소를 직접 복사해 주세요: ${button.dataset.copyAddress}`;}});
 const relatedBlock=term=>{const list=(RELATED_WORDS[term.id]??[]).map(id=>terms.find(item=>item.id===id)).filter(Boolean).slice(0,3);return list.length?`<section class="definition-example term-related"><h2>관련 단어를 함께 학습하면 더 좋아요</h2><ul class="related-list">${list.map(relatedCard).join('')}</ul></section>`:'';};
 const referenceBlock=term=>term.sources.length?`<section class="definition-example term-references"><h2>참고 자료</h2>${term.sources.map(src=>`<a href="${e(src.url)}" target="_blank" rel="noopener noreferrer">${e(src.title)}</a>`).join('')}</section>`:'';
-const TERM_LOOKS={'glossary-r167':{title:'서버는 이렇게 생겼어요',image:'server.jpg'}};
-const lookBlock=term=>{const look=TERM_LOOKS[term.id];return look?`<section class="definition-example term-look"><h2>${e(look.title)}</h2>${look.image?`<img src="./images/terms/${e(look.image)}" alt="${e(term.term)} 생김새" loading="lazy">`:''}</section>`:'';};
+const lookBlock=term=>{const look=TERM_LOOKS[term.id];return look?`<section class="definition-example term-look"><h2>${e(look.title)}</h2><img src="./images/terms/${e(look.image)}" alt="${e(look.alt??`${term.term} 생김새`)}" loading="lazy">${look.note?`<p class="look-note">${e(look.note)}</p>`:''}${look.credit?`<p class="look-credit"><a href="${e(look.creditUrl)}" target="_blank" rel="noopener noreferrer">${e(look.credit)}</a></p>`:''}</section>`:'';};
 const relationBlock=(value,label)=>value?`<section class="term-relation"><h2>${label}</h2><p class="preserve">${e(value)}</p></section>`:'';
 const referenceImageOverrides={
  'https://cursor.com/help/ai-features/agent?utm_source=chatgpt.com':'https://cursor.com/docs-static/icon-512x512.png',
