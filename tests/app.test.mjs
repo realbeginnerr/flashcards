@@ -64,6 +64,14 @@ test('a word page shows the vibe coding moment right under the work one',async()
   assert.match(vibe.querySelector('p').textContent,/바이브 코딩/);
  }finally{ui.close();}
 });
+test('every word page asks what was hard, just above the related words',async()=>{
+ const ui=await setup({hash:'#/term/glossary-r167',preloadStudy:false,authenticated:false});
+ try{
+  const ask=ui.doc.querySelector('.term-detail .term-feedback');
+  assert.equal(ask.querySelector('h2').textContent,'어려운 부분이 있었다면 알려주세요');
+  assert.ok(ask.nextElementSibling.classList.contains('term-related'));
+ }finally{ui.close();}
+});
 test('deleted term links show a useful empty state',async()=>{
  const ui=await setup({hash:'#/term/missing-term',preloadStudy:false});
  try{assert.equal(ui.doc.querySelector('h1').textContent,'이 단어를 찾을 수 없어요.');}
