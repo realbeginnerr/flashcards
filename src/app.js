@@ -320,11 +320,12 @@ const referenceBlock=term=>term.sources.length?`<section class="definition-examp
 const lookBlock=term=>{const look=TERM_LOOKS[term.id];return look?`<section class="definition-example term-look"><h2>${e(look.title)}</h2>${look.code?`<pre class="code-example"><code>${e(look.code)}</code></pre>`:`<img src="./images/terms/${e(look.image)}" alt="${e(look.alt??`${term.term} 생김새`)}" loading="lazy">`}${look.note?`<p class="look-note">${e(look.note)}</p>`:''}${look.credit?`<p class="look-credit"><a href="${e(look.creditUrl)}" target="_blank" rel="noopener noreferrer">${e(look.credit)}</a></p>`:''}</section>`:'';};
 const relationBlock=(value,label)=>value?`<section class="term-relation"><h2>${label}</h2><p class="preserve">${e(value)}</p></section>`:'';
 const referenceImageOverrides={
- 'https://cursor.com/help/ai-features/agent?utm_source=chatgpt.com':'https://cursor.com/docs-static/icon-512x512.png',
- 'https://www.designcouncil.org.uk/resources/the-double-diamond/':'https://www.designcouncil.org.uk/fileadmin/uploads/dc/Photos/banners/Double_Diamond.png'
+ 'https://cursor.com/help/ai-features/agent?utm_source=chatgpt.com':'https://cursor.com/docs-static/icon-512x512.png'
 };
+// '이렇게 생겼어요' 그림과 같은 내용이라 위쪽 참고 이미지를 보여 주지 않는 단어
+const HIDDEN_REFERENCE=new Set(['glossary-r009']);
 const referenceMedia=term=>{
- if(!term.imageUrl)return '';
+ if(!term.imageUrl||HIDDEN_REFERENCE.has(term.id))return '';
  const url=referenceImageOverrides[term.imageUrl]||term.imageUrl,alt=`${term.term} 참고 이미지`;
  return /\.mp4(?:[?#]|$)/i.test(url)
   ? `<video class="term-reference-media" controls preload="metadata" playsinline aria-label="${e(alt)}"><source src="${e(url)}" type="video/mp4"></video>`
