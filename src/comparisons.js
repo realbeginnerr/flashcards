@@ -25,6 +25,18 @@ const SDK_API={
  ],
 };
 
+// A table that belongs to the last question and answer under a word's meaning.
+export const QA_TABLES={
+ 'glossary-r190':{label:'실행하는 곳에 따른 SDK 종류',columns:['종류','실행되는 곳','주로 쓰는 경우'],rows:[
+  ['Browser SDK','웹 브라우저(인터넷을 보는 프로그램)','웹사이트에 방문자 분석 같은 기능을 붙일 때'],
+  ['iOS SDK','아이폰·아이패드','아이폰 앱을 만들 때'],
+  ['Android SDK','안드로이드 휴대폰·태블릿','안드로이드 앱을 만들 때'],
+  ['Server SDK','서버(뒤에서 일하는 컴퓨터)','서버에서 정보를 처리하고 보낼 때'],
+  ['React Native SDK','아이폰과 안드로이드 휴대폰','두 종류의 앱을 한 번에 만들 때'],
+  ['Unity SDK','Unity(게임을 만드는 프로그램)로 만든 게임','게임에 기능을 연결할 때'],
+ ]},
+};
+
 export const COMPARISONS={
  'glossary-r190':SDK_API,
  'glossary-r178':SDK_API,

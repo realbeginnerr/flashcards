@@ -78,6 +78,9 @@ test('search also looks inside guide pages and word meanings, names first',async
   assert.equal(root.querySelector('[data-group="guide"] .search-snippet').textContent,'먼저 창고를 만들어요.');
  }finally{win.close();}
 });
+test('the SDK card shows the kinds table under its last question',async()=>{
+ assert.equal(core.QA_TABLES['glossary-r190'].rows.length,6);
+});
 test('a word page shows the vibe coding moment right under the work one',async()=>{
  const ui=await setup({hash:'#/term/glossary-r167',preloadStudy:false,authenticated:false});
  try{
