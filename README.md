@@ -1,4 +1,4 @@
-# Jarviscraft
+# JarvisT
 
 UX/UI 디자인·개발·AI 툴·마케팅 단어를 하루 열 장씩 익히는 플래시카드 웹 앱.
 

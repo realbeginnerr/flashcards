@@ -13,8 +13,8 @@ const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const card=(name,back,page,app)=>({name,days:back.map(n=>addDays(new Date(),-n)),entries:page?{[dateKey(new Date())]:page}:{},...(app?{app}:{})});
 const SAMPLE_TEAMS=[
  // The one test team for UI/UX testing (owner's order, 2026-12-21): I am 강지원, the leader.
- {id:'sample-appmoa',name:'Jarviscraft테스트팀',status:'member',mineLeader:true,deadline:addDays(new Date(),30),members:[
-  {nickname:'아이언맨',card:card('Android 모바일 앱 출시하기',[0,1,2,4,5,9,12,15,16,20],{stickers:[{s:'⭐',x:24,y:30},{s:'🚀',x:68,y:38},{s:'✅',x:44,y:64}]},{name:'Jarviscraft 스토어',link:'https://example.com'})},
+ {id:'sample-appmoa',name:'JarvisT테스트팀',status:'member',mineLeader:true,deadline:addDays(new Date(),30),members:[
+  {nickname:'아이언맨',card:card('Android 모바일 앱 출시하기',[0,1,2,4,5,9,12,15,16,20],{stickers:[{s:'⭐',x:24,y:30},{s:'🚀',x:68,y:38},{s:'✅',x:44,y:64}]},{name:'JarvisT 스토어',link:'https://example.com'})},
   {nickname:'캡틴 아메리카',card:card('웹사이트 완성하기',[1,2,3,7,8,14])},
   {nickname:'토르',card:card('상품 상세 페이지 만들기',[0,1,2,3,4,5,6,7,8,9,10,11,12,13],{stickers:[{s:'🔥',x:30,y:34},{s:'💪',x:62,y:52},{s:'🎉',x:78,y:24},{s:'💡',x:22,y:66}]})},
   {nickname:'헐크',card:card('iOS 모바일 앱 출시하기',[3,10,17],null,{name:'헐크 가계부'})},

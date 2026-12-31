@@ -165,7 +165,7 @@ test('the app name and link: written in a popup, shown under the count, the link
  assert.equal(ui.root.querySelector('.is-mine .card-app-link'),null);
  edit().click();
  const form=ui.root.querySelector('.app-form');
- form.elements.name.value='Jarviscraft';
+ form.elements.name.value='JarvisT';
  // Not a web address: told, and the popup stays.
  form.elements.link.value='javascript:alert(1)';
  form.dispatchEvent(new ui.win.Event('submit',{bubbles:true,cancelable:true}));
@@ -174,13 +174,13 @@ test('the app name and link: written in a popup, shown under the count, the link
  form.elements.link.value='example.com/app';
  form.dispatchEvent(new ui.win.Event('submit',{bubbles:true,cancelable:true}));
  assert.equal(ui.root.querySelector('.app-form'),null);
- assert.deepEqual(ui.stored().goals[0].app,{name:'Jarviscraft',link:'https://example.com/app'});
+ assert.deepEqual(ui.stored().goals[0].app,{name:'JarvisT',link:'https://example.com/app'});
  const link=ui.root.querySelector('.is-mine .card-app-link');
  assert.equal(link.getAttribute('href'),'https://example.com/app');
  assert.equal(link.getAttribute('target'),'_blank');
  assert.match(link.getAttribute('rel'),/noopener/);
  assert.ok(link.querySelector('.card-app-icon'));
- assert.equal(link.textContent.includes('Jarviscraft'),true);
+ assert.equal(link.textContent.includes('JarvisT'),true);
   assert.equal(edit().textContent,'앱 정보 고치기');
  assert.equal(ui.root.querySelector('.is-mine .card-app').classList.contains('is-empty'),false);
  // A name without a link has no icon and no link.
@@ -190,7 +190,7 @@ test('the app name and link: written in a popup, shown under the count, the link
  again.dispatchEvent(new ui.win.Event('submit',{bubbles:true,cancelable:true}));
  assert.equal(ui.root.querySelector('.is-mine .card-app-link'),null);
  assert.equal(Boolean(ui.root.querySelector('.is-mine .card-app-icon')),false);
- assert.equal(ui.root.querySelector('.is-mine .card-app-name').textContent,'Jarviscraft');
+ assert.equal(ui.root.querySelector('.is-mine .card-app-name').textContent,'JarvisT');
  // Teammates' apps show too, without the button.
  assert.equal(ui.root.querySelectorAll('.team-card [data-goal-action="app"]').length,0);
  ui.win.close();

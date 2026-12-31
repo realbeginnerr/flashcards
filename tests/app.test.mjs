@@ -464,7 +464,7 @@ test('wordbook category cards reuse the home guide card markup, without radio bu
 });
 test('header shows only the logo name without a side tagline',async()=>{
  const ui=await setup();try{
-  assert.equal(ui.doc.querySelector('.brand').textContent.trim(),'Jarviscraft');
+  assert.equal(ui.doc.querySelector('.brand').textContent.trim(),'JarvisT');
   assert.equal(ui.doc.querySelector('.brand-mark').getAttribute('src'),'./jarvis.svg');
   assert.equal(ui.doc.querySelector('.brand-tag'),null);
   // Logged in without a profile photo: the default placeholder picture, no text.
@@ -534,7 +534,7 @@ test('home omits browser storage note and footer links to Instagram proposals',a
   assert.ok(proposal);
   assert.equal(proposal.href,'https://www.instagram.com/t_s_recipe?vrfl=MWRzMTVmNW1iMjlqdA%3D%3D&utm_source=qr');
   assert.equal(proposal.target,'_blank');
-  assert.deepEqual([...ui.doc.querySelector('.site-footer').children].map(element=>element.textContent),['© Jarviscraft','단어제안/기타제휴']);
+  assert.deepEqual([...ui.doc.querySelector('.site-footer').children].map(element=>element.textContent),['© JarvisT','단어제안/기타제휴']);
   assert.equal(ui.doc.querySelector('.site-footer a[href="#/admin"]'),null);
  }finally{ui.close();}
 });
