@@ -64,5 +64,25 @@
 | r056-look.jpg | 서서 설명하는 사람과 앉아 듣는 팀 | https://images.unsplash.com/photo-1542744173-8e7e53415bb0 |
 | r169-look.jpg | 검색창에 URL을 적으라는 안내가 있는 화면 | https://images.unsplash.com/photo-1586125674857-4eb86880905d |
 | r181-look.jpg | 하늘로 발사되는 로켓 | https://images.unsplash.com/photo-1517976487492-5750f3195933 |
+| r008-look.jpg | 여러 가게의 천막이 늘어선 장터 | https://images.unsplash.com/photo-1759253213801-cccd10bbb3cf |
+| r010-look.jpg | 계단 앞의 휠체어 길 안내 표지 | https://images.unsplash.com/photo-1563375053-63b5fcff5ccb |
+| r011-card-sorting-look.jpg | 낱말 카드를 책상에 놓고 나누는 손 | https://images.unsplash.com/photo-1587612049655-c1030366a74a |
+| r019-look.jpg | 버튼과 메뉴가 보이는 휴대폰 화면 두 개 | https://images.unsplash.com/photo-1581287053822-fd7bf4f4bfec |
+| r023-look.jpg | 산 사진이 선명하게 나오는 화면 | https://images.unsplash.com/photo-1577979749830-f1d742b96791 |
+| r026-look.jpg | 가로로 놓인 줄자 | https://images.unsplash.com/photo-1611077544775-6e72542a206f |
+| r027-look.jpg | 세로로 뻗은 줄자 | https://images.unsplash.com/photo-1602503497726-dc6cfaab7e17 |
+| r029-look.jpg | 겹겹이 쌓인 종이 | https://images.unsplash.com/photo-1771758249853-415175dc29b9 |
+| r038-look.jpg | 이젤에 놓인 빈 캔버스 | https://images.unsplash.com/photo-1580493113011-ad79f792a7c2 |
+| r041-look.jpg | 벽에 걸린 액자 | https://images.unsplash.com/photo-1452457005517-a0dd81caca2a |
+| r042-look.jpg | 콘센트에 꽂으려는 플러그 | https://images.unsplash.com/photo-1565049981953-379c9c2a5d48 |
+| r048-look.jpg | 펼쳐진 책의 두 쪽 | https://images.unsplash.com/photo-1476275466078-4007374efbbe |
+| r074-look.jpg | 책장이 늘어선 도서관 | https://images.unsplash.com/photo-1709924168698-620ea32c3488 |
+| r076-look.jpg | 벽에 걸린 빈 가로 게시판 | https://images.unsplash.com/photo-1727488962220-730d7b5b3785 |
+| r090-look.jpg | 공구가 종류별로 걸린 벽 | https://images.unsplash.com/photo-1731694411560-050e5b91e943 |
+| r103-look.jpg | 숫자 눈금이 새겨진 자 | https://images.unsplash.com/photo-1662137262938-106b823ccb21 |
+| r116-look.jpg | 서류를 앞에 두고 악수하는 두 사람 | https://images.unsplash.com/photo-1758519288905-38b7b00c1023 |
+| r117-look.jpg | 가게에서 휴대폰으로 결제하는 손님 | https://images.unsplash.com/photo-1556742049-0cfed4f6a45d |
+| r196-look.jpg | 본줄기에서 갈라진 나뭇가지 | https://images.unsplash.com/photo-1521675333836-36e707ac1d20 |
+| r240-look.jpg | 컴퓨터 자판 | https://images.unsplash.com/photo-1574012716378-0ca6f4c18c08 |
 
 server.jpg는 대표님이 준 파일이며 출처를 확인하지 못했다.
