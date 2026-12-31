@@ -41,7 +41,10 @@ const MEMORY_IMAGES={'glossary-r144-part-2':{file:'r144-part-2-memo.jpg',alt:'�
 const storyBlock=term=>TERM_STORIES[term.id]?`<section class="definition-example term-story"><h2>이와 관련된 재미있는 이야기</h2>${sectionImage(STORY_IMAGES[term.id]?.file,STORY_IMAGES[term.id]?.alt)}<p class="preserve">${e(TERM_STORIES[term.id]).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')}</p></section>`:'';
 // A question and its answer get a title of their own, so they do not appear out of nowhere.
 const qaTable=table=>table?`<div class="compare-scroll" tabindex="0" role="region" aria-label="${e(table.label)}"><table class="board-table compare-table"><thead><tr>${table.columns.map(name=>`<th scope="col">${e(name)}</th>`).join('')}</tr></thead><tbody>${table.rows.map(([head,...cells])=>`<tr><th scope="row">${e(head)}</th>${cells.map(cell=>`<td>${e(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'';
-const prose=(text,table)=>String(text).split(/^(Q\..*(?:\n+[AQ]\..*)*)$/m).map((part,i)=>i%2?`<div class="term-qa"><h3>💡 관련 질문 &amp; 대답</h3><p class="preserve">${e(part)}</p>${qaTable(table)}</div>`:part.trim()?`<p class="preserve">${e(part.replace(/^\n+|\n+$/g,''))}</p>`:'').join('');
+// ==a sentence== is the highlighted one under a word's meaning; places that show plain text drop the marks.
+const marked=html=>html.replace(/==([^=]+)==/g,'<mark class="key-point">$1</mark>');
+const plain=text=>String(text??'').replace(/==([^=]+)==/g,'$1');
+const prose=(text,table)=>String(text).split(/^(Q\..*(?:\n+[AQ]\..*)*)$/m).map((part,i)=>i%2?`<div class="term-qa"><h3>💡 관련 질문 &amp; 대답</h3><p class="preserve">${marked(e(part))}</p>${qaTable(table)}</div>`:part.trim()?`<p class="preserve">${marked(e(part.replace(/^\n+|\n+$/g,'')))}</p>`:'').join('');
 const exampleBlock=term=>term.explanation?`<section class="definition-example"><h2>회사에서 이 단어를 언제 듣거나 보게 될까요?</h2>${sectionImage(EXAMPLE_IMAGE,'회의하며 노트북을 보는 모습')}${prose(term.explanation)}</section>`:'';
 // A word that can be seen: a title under its meaning, then its picture once the owner gives one (public/images/terms/).
 // '위와 동일' stands alone: a photo would make the short answer look like a section of its own.
@@ -456,7 +459,7 @@ const wordRow=t=>{
  const english=bilingual(t);
  // Only what is written opens the detail screen. The title is the one link for the keyboard; these repeat it for the mouse.
  const open=inner=>`<a class="word-link" tabindex="-1" href="#/term/${encodeURIComponent(t.id)}">${inner}</a>`;
- return `<li class="word-row"><div class="word-text">${open(tags(t))}<h3 class="word-term"><a href="#/term/${encodeURIComponent(t.id)}">${e(t.term)}</a></h3>${english?`<p class="english">${open(e(english))}</p>`:''}<p class="preserve">${open(e(t.definition))}</p><audio class="term-audio" controls preload="none" hidden data-src="./audio/${encodeURIComponent(t.id)}.mp3" aria-label="${e(t.term)} 듣기"></audio></div>${checkButton(t)}</li>`;
+ return `<li class="word-row"><div class="word-text">${open(tags(t))}<h3 class="word-term"><a href="#/term/${encodeURIComponent(t.id)}">${e(t.term)}</a></h3>${english?`<p class="english">${open(e(english))}</p>`:''}<p class="preserve">${open(e(plain(t.definition)))}</p><audio class="term-audio" controls preload="none" hidden data-src="./audio/${encodeURIComponent(t.id)}.mp3" aria-label="${e(t.term)} 듣기"></audio></div>${checkButton(t)}</li>`;
 };
 // A list filter: a Carbon dropdown (a field with a chevron that opens a list of options).
 const filterChevron='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 11 3 6l.7-.7L8 9.6l4.3-4.3.7.7z"/></svg>';
@@ -518,7 +521,7 @@ const pieces=text=>text.match(/.{1,80}(?=\s|$)|\S+/g)??[];
 function speakWord(term,done){
  const story=TERM_STORIES[term.id]?.replaceAll('**','');
  // The subheadings written on the screen are read too, each before its text.
- const body=[term.definition,term.explanation&&`회사에서 이 단어를 언제 듣거나 보게 될까요?\n${term.explanation}`,VIBE_USES[term.id]&&`${VIBE_TITLE}\n${VIBE_USES[term.id]}`,story&&`이와 관련된 재미있는 이야기\n${story}`,MEMORY_AIDS[term.id]&&`${MEMORY_TITLE}\n${MEMORY_AIDS[term.id]}\n${PRACTICE_TITLE}\n${practiceText(term.term)}`].filter(Boolean).join('\n');
+ const body=[plain(term.definition),term.explanation&&`회사에서 이 단어를 언제 듣거나 보게 될까요?\n${term.explanation}`,VIBE_USES[term.id]&&`${VIBE_TITLE}\n${VIBE_USES[term.id]}`,story&&`이와 관련된 재미있는 이야기\n${story}`,MEMORY_AIDS[term.id]&&`${MEMORY_TITLE}\n${MEMORY_AIDS[term.id]}\n${PRACTICE_TITLE}\n${practiceText(term.term)}`].filter(Boolean).join('\n');
  const parts=[term.term,...body.split(/(?<=[.?!])\s+|\n+/)].flatMap(part=>pieces(part.replace(/(?<=[A-Z])\/(?=[A-Z])/g,' ').trim())).map(part=>part.trim()).filter(Boolean);
  let i=0;
  const say=()=>{
@@ -1003,7 +1006,7 @@ function searchScreen(){
  if(!query)return;
  const guides=aiTasks.map(([title,,description])=>({title,description,href:guidePages[title]}));
  mountSearch({root:main.querySelector('.search .start-panel'),window,query,from,guides,getTerms:()=>catalogReady?terms:null,loadTerms:async()=>{await ensureCatalog();return terms;},e,bilingual,
-  termText:term=>[term.definition,term.explanation,term.example,VIBE_USES[term.id],TERM_STORIES[term.id]].filter(Boolean).join(' '),
+  termText:term=>[plain(term.definition),term.explanation,term.example,VIBE_USES[term.id],TERM_STORIES[term.id]].filter(Boolean).join(' '),
   loadGuideText:async()=>{const reply=await fetch('./guide-text.json');if(!reply.ok)throw new Error('guide text');return reply.json();}});
 }
 // The goal screen is one screen per class: my card first, my classmates' cards after it.

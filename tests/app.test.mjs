@@ -81,6 +81,14 @@ test('search also looks inside guide pages and word meanings, names first',async
 test('the SDK card shows the kinds table under its last question',async()=>{
  assert.equal(core.QA_TABLES['glossary-r190'].rows.length,6);
 });
+test('the marked sentence of a meaning is highlighted and the list shows no marks',async()=>{
+ const ui=await setup({hash:'#/term/glossary-r178',catalogLoader:async()=>[{...terms[0],id:'glossary-r178',definition:'앞 문장이에요. ==가장 중요한 문장이에요.=='}]});try{
+  await wait(20);
+  assert.equal(ui.doc.querySelector('.definition mark.key-point').textContent,'가장 중요한 문장이에요.');
+  ui.win.location.hash='#/study';await wait(20);
+  assert.ok(!ui.doc.querySelector('.word-list').textContent.includes('=='));
+ }finally{ui.close();}
+});
 test('a word page shows the vibe coding moment right under the work one',async()=>{
  const ui=await setup({hash:'#/term/glossary-r167',preloadStudy:false,authenticated:false});
  try{

@@ -473,3 +473,4 @@ main#main .study-shell.term-detail,main#main .account-page{width:100%}
 .compare-table{margin:0;min-width:640px;font-size:var(--type-body-compact-size);line-height:var(--type-body-compact-line)}
 .board-table.compare-table th,.board-table.compare-table td{vertical-align:top}
 .compare-table tr>:first-child{white-space:nowrap}
+.definition mark.key-point{background:linear-gradient(transparent 45%,var(--highlight) 45%);color:inherit;font-weight:var(--weight-semibold);padding:0 var(--space-01)}
