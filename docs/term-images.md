@@ -318,5 +318,22 @@ Unsplash에서 받은 사진은 Unsplash 사용 조건(https://unsplash.com/lice
 | r208-memo.jpg | 도서관에서 일하는 사람 | https://unsplash.com/photos/mIb7zCPzbdc |
 | r208-story.jpg | 옛날 컴퓨터 | https://unsplash.com/photos/okgMMgpliIk |
 | r209-memo.jpg | 해 질 녘의 청룡열차 | https://unsplash.com/photos/qac9Q3pWHWg |
+| r220-memo.jpg | 파란 바탕의 돋보기 | https://unsplash.com/photos/afW1hht0NSs |
+| r220-story.jpg | 줄지어 선 빨래 기계 | https://unsplash.com/photos/f4jsI88K7ds |
+| r221-memo.jpg | 펼쳐 놓은 대본 | https://unsplash.com/photos/WAchuh1Gc-0 |
+| r221-story.jpg | 붉은 막 앞 배우들의 그림자 | https://unsplash.com/photos/p6rNTdAPbuk |
+| r224-memo.jpg | 비스듬히 오르는 경사로 | https://unsplash.com/photos/_Utig1ddVlM |
+| r224-story.jpg | 점자가 적힌 승강기 단추 | https://unsplash.com/photos/9c9thIGks6c |
+| r226-memo.jpg | 글을 고치며 숙제하는 아이 | https://unsplash.com/photos/DJWvzY4pkGU |
+| r229-memo.jpg | 벽에 건 달력 | https://unsplash.com/photos/tG4waP7YiAg |
+| r233-memo.jpg | 번호가 적힌 문 | https://unsplash.com/photos/yLy2FajrKRY |
+| r238-memo.jpg | 모래밭의 놀이 도구 | https://unsplash.com/photos/T98W1Hzdwc8 |
+| radded-harness-memo.jpg | 마차를 끄는 말 | https://unsplash.com/photos/9cmzgtMKzZo |
+| radded-harness-story.jpg | 마구를 찬 말 | https://unsplash.com/photos/aCzHLEGgrNY |
+| radded-orchestration-memo.jpg | 지휘하는 사람 | https://unsplash.com/photos/mqqcU42QOwU |
+| radded-orchestration-story.jpg | 무대의 관현악단 | https://unsplash.com/photos/J30aQDLRb_o |
+| radded-loop-engineering-memo.jpg | 국을 떠서 맛보는 모습 | https://unsplash.com/photos/JVkGUwTYQag |
+| radded-ssh-memo.jpg | 문에 꽂힌 열쇠 | https://unsplash.com/photos/0juktkOTkpU |
+| radded-ssh-story.jpg | 서버가 늘어선 방 | https://unsplash.com/photos/2JJ3wBHu4_0 |
 
 server.jpg, meeting.jpg, postit.png, waiter.jpg는 대표님이 준 파일이며 출처를 확인하지 못했다.
