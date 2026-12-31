@@ -1,6 +1,7 @@
 export {TERM_LEVELS} from './levels.js';
 export {TERM_STORIES} from './stories.js';
 export * from './memory-aids.js';
+export * from './vibe-uses.js';
 export const CATEGORIES=['UX/UI 디자인','피그마','개발','AI 툴','마케팅'];
 export const STORE_KEY='boongeok.study.v1';
 export const emptyState=()=>({version:1,ratings:{},completed:{}});

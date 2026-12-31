@@ -40,5 +40,6 @@ Unsplash에서 받은 사진은 Unsplash 사용 조건(https://unsplash.com/lice
 | r048-story.jpg | 돋보기 | https://unsplash.com/photos/afW1hht0NSs |
 | r049-memo.jpg | 물감이 묻은 팔레트 | https://unsplash.com/photos/rixN0q0IamQ |
 | r049-story.jpg | 커피 컵 | https://unsplash.com/photos/FWIV8I2h-s0 |
+| vibe.jpg | 노트북으로 혼자 일하는 모습(모든 카드 공통) | https://unsplash.com/photos/8UnGiO4yesk |
 
 server.jpg, meeting.jpg, postit.png, waiter.jpg는 대표님이 준 파일이며 출처를 확인하지 못했다.
