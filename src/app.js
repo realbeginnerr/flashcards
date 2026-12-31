@@ -6,7 +6,7 @@ import {mountGoalBoard} from './grapes.js';
 import {mountSearch,parseSearch} from './search.js';
 import {loadingMarkup,skeletonWordsMarkup,skeletonTermMarkup,watchSlowLoad} from './loading.js';
 import {initAnalytics,updateReplayForRoute,track} from './analytics.js';
-import {CATEGORIES,emptyState,eligible,unknownCards,nextBatch,rate,completeBatch,resetScope,bilingual,escapeHtml as e,TERM_LEVELS,TERM_STORIES,MEMORY_TITLE,MEMORY_AIDS,PRACTICE_TITLE,practiceText,VIBE_TITLE,VIBE_USES} from './core.js';
+import {CATEGORIES,emptyState,eligible,unknownCards,nextBatch,rate,completeBatch,resetScope,bilingual,escapeHtml as e,TERM_LEVELS,TERM_STORIES,MEMORY_TITLE,MEMORY_AIDS,PRACTICE_TITLE,practiceText,VIBE_TITLE,VIBE_USES,COMPARISON_TITLE,COMPARISONS} from './core.js';
 import {loadCatalog,configured,currentAdmin,login,logout,currentUser,userLogin,requestPasswordSetup,userLogout,loadStudyState,saveStudyState,requestAccountDeletion,writeTerm,deleteTerm,seedCatalog} from './cloud.js';
 const main=document.querySelector('#main'),notice=document.querySelector('#notice');
 initAnalytics();
@@ -47,6 +47,7 @@ const exampleBlock=term=>term.explanation?`<section class="definition-example"><
 const vibeBlock=term=>VIBE_USES[term.id]?`<section class="definition-example term-vibe"><h2>${VIBE_TITLE}</h2>${VIBE_USES[term.id]==='위와 동일'?'':sectionImage('vibe.jpg','노트북으로 혼자 일하는 모습')}<p class="preserve">${e(VIBE_USES[term.id])}</p></section>`:'';
 const memoryBlock=term=>MEMORY_AIDS[term.id]?`<section class="definition-example term-memory"><h2>${MEMORY_TITLE}</h2>${sectionImage(MEMORY_IMAGES[term.id]?.file,MEMORY_IMAGES[term.id]?.alt)}<p class="preserve">${e(MEMORY_AIDS[term.id])}</p><h3>${PRACTICE_TITLE}</h3><p class="preserve">${e(practiceText(term.term))}</p></section>`:'';
 // Words worth learning together with a word, as cards at the very bottom of its screen: three at most.
+const comparisonBlock=term=>{const table=COMPARISONS[term.id];return table?`<section class="definition-example term-compare"><h2>${COMPARISON_TITLE}</h2><div class="compare-scroll" tabindex="0" role="region" aria-label="비교표"><table class="board-table compare-table"><thead><tr><th scope="col">비교 항목</th>${table.columns.map(name=>`<th scope="col">${e(name)}</th>`).join('')}</tr></thead><tbody>${table.rows.map(([label,cells])=>`<tr><th scope="row">${e(label)}</th>${cells.map(cell=>`<td>${e(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`:'';};
 const RELATED_WORDS={
  'glossary-r144-part-2':['glossary-r144','glossary-r110'],
  'glossary-r204':['glossary-r226','glossary-r238'],
@@ -105,7 +106,7 @@ const RELATED_WORDS={
  'added-sop':['added-agent','added-harness'],
  'added-schema':['glossary-r158','glossary-r208'],
  'added-query':['glossary-r208','glossary-r158','added-schema'],
- 'added-warehouse':['glossary-r158','glossary-r208'],
+ 'added-warehouse':['glossary-r158','glossary-r218','glossary-r208'],
  'added-token':['added-llm','glossary-r041'],
  
  'glossary-r129':['glossary-r110','glossary-r133'],
@@ -154,7 +155,7 @@ const RELATED_WORDS={
  'glossary-r214':['glossary-r207','glossary-r230'],
  'glossary-r215':['glossary-r216','glossary-r162'],
  'glossary-r216':['glossary-r215','glossary-r191'],
- 'glossary-r218':['glossary-r173','glossary-r187'],
+ 'glossary-r218':['glossary-r158','added-warehouse','glossary-r173'],
  'glossary-r230':['glossary-r214','glossary-r189'],
  'glossary-r237':['glossary-r189','glossary-r240'],
  'glossary-r240':['glossary-r237','glossary-r189'],
@@ -263,7 +264,7 @@ const RELATED_WORDS={
  'glossary-r136':['glossary-r135'],
  'glossary-r150':['glossary-r088'],
  'glossary-r157':['glossary-r062'],
- 'glossary-r158':['glossary-r167'],
+ 'glossary-r158':['added-warehouse','glossary-r218','glossary-r167'],
  'glossary-r161':['glossary-r167','glossary-r169'],
  'glossary-r165':['glossary-r185','glossary-r074'],
  'glossary-r169':['glossary-r188'],
@@ -688,7 +689,7 @@ function study(){
  if(s.timerIndex!==s.index){s.timerIndex=s.index;s.timerStartedAt=Date.now();}
  const elapsed=Math.min(RECALL_LIMIT_MS,Date.now()-s.timerStartedAt),elapsedSeconds=Math.min(10,Math.floor(elapsed/RECALL_LIMIT_MS*10));
  const english=bilingual(term);const name=s.mode==='normal'?s.scope+' 단어 학습 중':s.mode==='page'?'이 페이지 단어 학습 중':'모르는 단어 복습';
- render(`<section class="study-shell study-session is-back"><div class="study-toolbar"><div class="study-position"><span class="session-name">${e(name)}</span><span class="numeric">${s.index+1} <span class="muted">/ ${s.queue.length}</span></span></div><div class="recall-clock"><div class="progress recall-timer" role="progressbar" aria-label="뜻을 떠올린 경과 시간" aria-valuenow="${elapsedSeconds}" aria-valuemin="0" aria-valuemax="10" aria-valuetext="10초 중 ${elapsedSeconds}초 경과"><span style="width:${(1-elapsed/RECALL_LIMIT_MS)*100}%"></span></div><span class="timer-text numeric">${elapsedSeconds} / 10초</span></div></div><article class="flashcard back" tabindex="0" aria-label="학습 카드">${tags(term)}<div class="term-heading"><p class="eyebrow">뜻을 확인해보세요</p><h1 tabindex="-1">${e(term.term)}</h1>${english?`<p class="english">${e(english)}</p>`:''}${audioBlock(term)}</div>${s.back?`${referenceMedia(term)}<div class="definition">${prose(term.definition)}${lookBlock(term)}${exampleBlock(term)}${vibeBlock(term)}${storyBlock(term)}${memoryBlock(term)}${term.sources.length?`<details class="references"><summary>참고 자료</summary>${term.sources.map(src=>`<a href="${e(src.url)}" target="_blank" rel="noopener noreferrer">${e(src.title)} ↗</a>`).join('')}</details>`:''}</div>`:``}</article><div class="rating-dock"><div class="rating-buttons">${button('몰라요','unknown','secondary')}${button('알아요','known','primary')}</div></div><div class="card-footer">${button('학습 종료','exit','text-button')}</div></section>`,{wide:true});
+ render(`<section class="study-shell study-session is-back"><div class="study-toolbar"><div class="study-position"><span class="session-name">${e(name)}</span><span class="numeric">${s.index+1} <span class="muted">/ ${s.queue.length}</span></span></div><div class="recall-clock"><div class="progress recall-timer" role="progressbar" aria-label="뜻을 떠올린 경과 시간" aria-valuenow="${elapsedSeconds}" aria-valuemin="0" aria-valuemax="10" aria-valuetext="10초 중 ${elapsedSeconds}초 경과"><span style="width:${(1-elapsed/RECALL_LIMIT_MS)*100}%"></span></div><span class="timer-text numeric">${elapsedSeconds} / 10초</span></div></div><article class="flashcard back" tabindex="0" aria-label="학습 카드">${tags(term)}<div class="term-heading"><p class="eyebrow">뜻을 확인해보세요</p><h1 tabindex="-1">${e(term.term)}</h1>${english?`<p class="english">${e(english)}</p>`:''}${audioBlock(term)}</div>${s.back?`${referenceMedia(term)}<div class="definition">${prose(term.definition)}${lookBlock(term)}${exampleBlock(term)}${vibeBlock(term)}${comparisonBlock(term)}${storyBlock(term)}${memoryBlock(term)}${term.sources.length?`<details class="references"><summary>참고 자료</summary>${term.sources.map(src=>`<a href="${e(src.url)}" target="_blank" rel="noopener noreferrer">${e(src.title)} ↗</a>`).join('')}</details>`:''}</div>`:``}</article><div class="rating-dock"><div class="rating-buttons">${button('몰라요','unknown','secondary')}${button('알아요','known','primary')}</div></div><div class="card-footer">${button('학습 종료','exit','text-button')}</div></section>`,{wide:true});
  const stepNumber=main.querySelector('.study-position>.numeric');
  stepNumber?.insertAdjacentHTML('beforebegin',`<button class="study-step study-previous" type="button" data-action="undo-rating" aria-label="이전 카드로 돌아가기"${s.history.length?'':' disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>`);
  stepNumber?.insertAdjacentHTML('afterend',`<button class="study-step study-next" type="button" data-action="redo-rating" aria-label="다음 카드로 다시 이동하기"${s.future.length?'':' disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`);
@@ -985,7 +986,7 @@ async function openTerm(){
   const term=terms.find(item=>item.id===id);
   if(!term)return empty('이 단어를 찾을 수 없어요.','삭제되었거나 링크가 변경되었을 수 있어요.');
   const english=bilingual(term);
-  render(`<section class="study-shell term-detail"><div class="term-back"><a href="#/study"><span aria-hidden="true">← </span>단어목록으로 돌아가기</a></div><article class="flashcard back">${tags(term).replace(/<\/div>$/,`<div class="term-actions">${listenButton()}${checkButton(term,'암기 완료')}${shareButton(term)}</div></div>`)}<div class="term-heading"><p class="eyebrow">단어 뜻</p><h1 tabindex="-1">${e(term.term)}</h1>${english?`<p class="english">${e(english)}</p>`:''}</div>${referenceMedia(term)}<div class="definition">${prose(term.definition)}${lookBlock(term)}${exampleBlock(term)}${vibeBlock(term)}${storyBlock(term)}${memoryBlock(term)}${relationBlock(term.synonyms,'비슷한 말')}${relationBlock(term.antonyms,'반대말')}${referenceBlock(term)}${feedbackBlock(term)}${relatedBlock(term)}</div></article></section>`,{wide:true});
+  render(`<section class="study-shell term-detail"><div class="term-back"><a href="#/study"><span aria-hidden="true">← </span>단어목록으로 돌아가기</a></div><article class="flashcard back">${tags(term).replace(/<\/div>$/,`<div class="term-actions">${listenButton()}${checkButton(term,'암기 완료')}${shareButton(term)}</div></div>`)}<div class="term-heading"><p class="eyebrow">단어 뜻</p><h1 tabindex="-1">${e(term.term)}</h1>${english?`<p class="english">${e(english)}</p>`:''}</div>${referenceMedia(term)}<div class="definition">${prose(term.definition)}${lookBlock(term)}${exampleBlock(term)}${vibeBlock(term)}${comparisonBlock(term)}${storyBlock(term)}${memoryBlock(term)}${relationBlock(term.synonyms,'비슷한 말')}${relationBlock(term.antonyms,'반대말')}${referenceBlock(term)}${feedbackBlock(term)}${relatedBlock(term)}</div></article></section>`,{wide:true});
   linkTerms(main.querySelector('.term-detail .definition'),terms,term.id);
  }catch{
   if(location.hash===requestedHash)render(`<section class="empty-state"><h1 tabindex="-1">단어를 불러오지 못했어요.</h1><p>잠시 후 다시 시도해주세요.</p>${button('다시 시도','retry')}</section>`);

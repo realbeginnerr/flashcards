@@ -87,6 +87,20 @@ test('a word page shows the vibe coding moment right under the work one',async()
   assert.match(vibe.querySelector('p').textContent,/바이브 코딩/);
  }finally{ui.close();}
 });
+test('the compared words show one table under the vibe section and link to each other',async()=>{
+ const ids=['glossary-r218','added-warehouse','glossary-r158'];
+ for(const id of ids){
+  const ui=await setup({cards:published,hash:'#/term/'+id,preloadStudy:false,authenticated:false});
+  try{
+   const section=ui.doc.querySelector('.term-detail .term-compare');
+   assert.ok(section.previousElementSibling.classList.contains('term-vibe'));
+   assert.equal(section.querySelector('h2').textContent,'헷갈리는 단어들을 비교 분석해볼게요');
+   assert.equal(section.querySelectorAll('tbody tr').length,6);
+   const links=[...ui.doc.querySelectorAll('.term-detail .related-card')].map(a=>a.getAttribute('href'));
+   for(const other of ids.filter(x=>x!==id))assert.ok(links.includes('#/term/'+other),id+' -> '+other);
+  }finally{ui.close();}
+ }
+});
 test('references have their own section on a word page, and none without references',async()=>{
  for(const sources of [[{title:'공식 안내',url:'https://example.com/a'}],[]]){
   const cards=terms.map(term=>term.id==='glossary-r167'?{...term,sources}:term);

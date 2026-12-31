@@ -468,3 +468,8 @@ main#main .study-shell.term-detail,main#main .account-page{width:100%}
 .definition a.term-link,.definition a.term-link:visited{color:var(--link-term);text-decoration:underline;text-underline-offset:3px}.definition a.term-link:hover{color:var(--link-term-hover)}
 .term-references a{display:block;min-height:40px;text-decoration:underline;overflow-wrap:anywhere}
 @media(max-width:560px){.term-actions{flex-wrap:wrap;justify-content:flex-end;gap:var(--space-03)}.term-actions .btn.listen-button,.term-actions .word-rate.labelled{padding-inline:var(--space-04)}}
+/* Comparison table of a word card: Carbon data table (.board-table), scrolled sideways on a narrow screen. */
+.compare-scroll{overflow-x:auto;margin-top:var(--space-05)}
+.compare-table{margin:0;min-width:640px;font-size:var(--type-body-compact-size);line-height:var(--type-body-compact-line)}
+.board-table.compare-table th,.board-table.compare-table td{vertical-align:top}
+.compare-table tr>:first-child{white-space:nowrap}
