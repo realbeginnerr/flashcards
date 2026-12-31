@@ -419,7 +419,7 @@ main#main .user-login .btn{width:100%;justify-content:center;padding-inline:var(
 /* The Google button is white, so it stands out on the grey page. */
 main#main .user-login .btn[data-action="login"]{background:var(--background)}
 /* 단어장, the word screen and 자료실 use 80% of the body width (800px), so the lines do not stretch too far. */
-main#main .study-shell.term-detail,main#main .home-sections.wordbook,main#main .home-sections.library{width:100%;max-width:calc(var(--width-body) * 4 / 5);margin-inline:auto}
+main#main .study-shell.term-detail,main#main .home-sections.wordbook,main#main .home-sections.library,main#main .account-page{width:100%;max-width:calc(var(--width-body) * 4 / 5);margin-inline:auto}
 .term-detail .term-meta{align-items:center;flex-wrap:wrap}.term-detail .term-meta .tags{flex:1 0 auto}
 .tags>span.term-level{background:var(--background);border:var(--border-width-sm) solid var(--border-subtle);color:var(--text-primary)}
 .term-detail .term-meta .word-rate{margin-left:auto}
