@@ -500,7 +500,7 @@ const aiTasks=[
  ['브런치스토리 마케팅','M4 4h16v16H4zM8 8h8M8 12h8M8 16h5','글쓰기 업무 포함'],
  ['링크드인 마케팅','M4 4h16v16H4zM8 10v7M8 7h.01M12 17v-7M12 13a3 3 0 0 1 6 0v4','기획, 글쓰기, 프로필 관리 업무 포함'],
  ['이메일 마케팅','M3 5h18v14H3zM3 6l9 7 9-7','뉴스레터 기획, 작성, 발송 업무 포함'],
- ['사업/제품 기획','M5 3h10l4 4v14H5zM15 3v4h4M8 11h8M8 14h8M8 17h5','사업 목표, 시장 조사, 제품 기획 업무 포함'],
+ ['사업 아이템 고르기','M5 3h10l4 4v14H5zM15 3v4h4M8 11h8M8 14h8M8 17h5','사업 목표, 시장 조사, 제품 기획 업무 포함'],
  ['상세 페이지 디자인','M5 3h14v18H5zM8 7h8v5H8zM8 16h8','기획, 문구, 디자인 업무 포함'],
  ['웹사이트/모바일앱 기획','M3 4h8v6H3zM13 14h8v6h-8zM7 10v4h6','요구사항, 화면 흐름, 기획서 업무 포함'],
  ['웹사이트/모바일앱 UXUI 디자인','M3 4h18v16H3zM3 9h18M7 6.5h.01M10 6.5h.01M9 13l-2 2 2 2M15 13l2 2-2 2','기획, UI 디자인, 테스트 업무 포함'],
@@ -522,7 +522,7 @@ function home(){
  const platformLogos={'Threads 마케팅':'threads.svg','Instagram 마케팅':'instagram.svg','Youtube 마케팅':'youtube.svg','브런치스토리 마케팅':'brunchstory.png','링크드인 마케팅':'linkedin.svg','이메일 마케팅':'gmail.svg','PDF 디자인':'pdf.svg'};
  // In each group, cards that already have a step page come first; the rest keep the list order above.
  const taskGroups=[
-  [FIELD_GROUPS.planning,['사업/제품 기획','웹사이트/모바일앱 기획','프로젝트 관리 (PM)']],
+  [FIELD_GROUPS.planning,['사업 아이템 고르기','웹사이트/모바일앱 기획','프로젝트 관리 (PM)']],
   [FIELD_GROUPS.design,['상세 페이지 디자인','웹사이트/모바일앱 UXUI 디자인','브랜드 디자인','PDF 디자인','이미지 제작','영상 제작']],
   [FIELD_GROUPS.development,['웹사이트 개발','모바일앱 개발']],
   [FIELD_GROUPS.marketing,['Threads 마케팅','Instagram 마케팅','Youtube 마케팅','브런치스토리 마케팅','링크드인 마케팅','이메일 마케팅']],

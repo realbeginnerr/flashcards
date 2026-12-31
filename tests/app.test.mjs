@@ -777,7 +777,7 @@ test('AI guide lists eleven guides followed by an active Instagram request card'
  const ui=await setup();try{
   const section=ui.doc.querySelector('.study-field-section');
   assert.deepEqual([...section.querySelectorAll('.ai-group-title')].map(node=>node.textContent),['기획, 관리 분야','디자인, 브랜딩 분야','개발, 기술 분야','마케팅 분야','기타 분야']);
-  const expected=['프로젝트 관리 (PM)','사업/제품 기획','웹사이트/모바일앱 기획','상세 페이지 디자인','웹사이트/모바일앱 UXUI 디자인','브랜드 디자인','PDF 디자인','이미지 제작','영상 제작','웹사이트 개발','모바일앱 개발','Threads 마케팅','Instagram 마케팅','Youtube 마케팅','브런치스토리 마케팅','링크드인 마케팅','이메일 마케팅','식단 관리','운동 관리','다른 가이드가 필요하다면?'];
+  const expected=['프로젝트 관리 (PM)','사업 아이템 고르기','웹사이트/모바일앱 기획','상세 페이지 디자인','웹사이트/모바일앱 UXUI 디자인','브랜드 디자인','PDF 디자인','이미지 제작','영상 제작','웹사이트 개발','모바일앱 개발','Threads 마케팅','Instagram 마케팅','Youtube 마케팅','브런치스토리 마케팅','링크드인 마케팅','이메일 마케팅','식단 관리','운동 관리','다른 가이드가 필요하다면?'];
   assert.deepEqual([...section.querySelectorAll('.ai-task-grid li h4')].map(node=>node.textContent),expected);
   const links=[...section.querySelectorAll('.ai-task-grid .ai-task-link:not(.ai-request-card)')];
   assert.deepEqual(links.map(node=>node.getAttribute('href')),['./project-management.html','./detail-page-designer.html','./uxui-designer.html','./web-development.html','./app-development.html','./thread-marketer.html']);
