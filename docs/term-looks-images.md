@@ -28,7 +28,7 @@
 | r100-look.jpg | 무대를 보며 환호하는 관객 | https://images.unsplash.com/photo-1501386761578-eac5c94b800a |
 | r188-look.jpg | 노트북 자판 위의 자물쇠 | https://images.unsplash.com/photo-1614064641938-3bbee52942c7 |
 | r145-look.jpg | 책상 위의 컴퓨터 화면과 자판 | https://images.unsplash.com/photo-1587831990711-23ca6441447b |
-| r158-look.jpg | 덮개를 연 하드디스크 | https://images.unsplash.com/photo-1601737487795-dab272f52420 |
+| r158-look.jpg | 데이터베이스 코드(SQL) 화면 | 직접 그린 그림(외부 출처 없음) |
 | r156-look.jpg | 저장 장치가 줄지어 꽂힌 서버 | https://images.unsplash.com/photo-1762163516269-3c143e04175c |
 | r113-look.jpg | 'welcome'이라고 적힌 팻말 | https://images.unsplash.com/photo-1595853035070-59a39fe84de3 |
 | r105-look.jpg | 휴대폰을 써 보는 사람과 옆에서 적는 사람 | https://images.unsplash.com/photo-1585624882829-f92c2d4cd89d |
