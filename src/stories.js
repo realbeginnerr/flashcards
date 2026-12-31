@@ -105,6 +105,16 @@ const STORIES={
  'glossary-r018':"'사용자 경험'이라는 말은 컴퓨터 회사의 직함에도 쓰였어요.\n'직함'은 일하는 자리의 이름이에요.\n1990년대에 도널드 노먼은 컴퓨터 회사 애플에서 일했어요.\n그의 팀 이름이 '사용자 경험' 사무실이었어요. 노먼의 팀은 화면만이 아니라 사람이 겪는 일 전체를 보려 했어요.",
  // https://blog.adobe.com/en/publish/2025/02/19/celebrating-35-years-of-creativity-community-innovation-with-adobe-photoshop
  'glossary-r029':"유명한 사진 고치기 도구에도 처음에는 겹이 없었어요.\n'포토샵'이라는 도구예요.\n1994년에 나온 세 번째 판에서 레이어 기능이 생겼어요.\n그래서 사람들이 그림의 한 부분만 따로 고칠 수 있게 되었어요.",
+ // https://en.wikipedia.org/wiki/Leading
+ 'glossary-r043':"영어에서는 행간을 '레딩'이라고도 불러요.\n'레드'는 '납'이라는 금속이에요.\n옛날 인쇄공은 금속 글자로 한 줄씩 짜 맞췄어요.\n인쇄공은 줄 사이를 띄우려고 얇은 납 조각을 끼웠어요.\n그 납 조각의 이름이 지금까지 남았어요.",
+ // https://www.fastcompany.com/1403230/googles-marissa-mayer-assaults-designers-data
+ 'glossary-r064':"구글은 파란색 하나를 고르려고 41가지 파란색을 시험했다고 해요.\n디자이너들이 두 파란색 가운데 고르지 못했어요.\n그래서 팀은 그 사이의 색을 잘게 나누었어요.\n어느 색의 글자를 사람들이 더 누르는지 견주었어요.\n숫자를 지나치게 따른다는 비판도 있었어요.",
+ // https://en.wikipedia.org/wiki/CMYK_color_model
+ 'glossary-r068':"CMYK의 K는 '검정(black)'의 첫 글자가 아니에요.\nK는 '열쇠'라는 뜻의 영어 'Key'에서 왔어요.\n옛 인쇄에서는 가장 자세한 그림을 담은 판을 '키 판'이라고 불렀어요.\n다른 색의 판들은 이 키 판에 위치를 맞췄어요.\n키 판에는 주로 검정 잉크를 썼어요.",
+ // https://amitmerchant.com/why-radio-buttons-are-called-radio-buttons
+ 'glossary-r073':"이 이름은 옛날 라디오에서 왔다고 해요.\n특히 자동차 라디오에는 방송을 골라 두는 버튼이 줄지어 있었어요.\n운전하는 사람이 한 버튼을 누르면 눌려 있던 버튼이 튀어나왔어요.\n화면의 동그라미도 똑같이 하나만 눌려요.",
+ // https://www.cs.cmu.edu/~bam/papers/percentdoneCHI85.pdf
+ 'glossary-r082':"1985년에 연구자 브래드 마이어스가 진행 표시를 시험했어요.\n48명이 진행 표시가 있는 화면과 없는 화면을 써 봤어요.\n열 명 가운데 아홉 명 가까이가 진행 표시를 좋아했어요.\n마이어스는 표시가 정확하지 않아도 없는 것보다 낫게 여겼다고 말했어요.",
 
 };
 export const TERM_STORIES=Object.fromEntries(Object.entries(STORIES).map(([id,story])=>[id,polite(story)]));

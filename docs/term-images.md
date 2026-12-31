@@ -127,5 +127,30 @@ Unsplash에서 받은 사진은 Unsplash 사용 조건(https://unsplash.com/lice
 | r034-memo.jpg | 진열 선반이 있는 가게 | https://unsplash.com/photos/t18do8VtNKI |
 | r035-memo.jpg | 손뼉을 마주치는 두 사람 | https://unsplash.com/photos/_0Sw8lB5GVU |
 | r036-memo.jpg | 줄지어 놓인 의자 | https://unsplash.com/photos/2xaF4TbjXT0 |
+| r038-memo.jpg | 화가의 작업 책상 | https://unsplash.com/photos/Lp7iAR8vp5M |
+| r041-memo.jpg | 나무 액자 | https://unsplash.com/photos/3sota8eWAv8 |
+| r042-memo.jpg | 카메라 렌즈 | https://unsplash.com/photos/N10auyEVst8 |
+| r043-memo.jpg | 층층이 쌓은 케이크 | https://unsplash.com/photos/6jHpcBPw7i8 |
+| r043-story.jpg | 금속과 나무로 된 옛 활자 | https://unsplash.com/photos/GkinCd2enIY |
+| r046-memo.jpg | 파랑과 빨강 빛 | https://unsplash.com/photos/YBGy4KkvJdo |
+| r051-memo.jpg | 선풍기 | https://unsplash.com/photos/RNQA0_f1ASI |
+| r055-memo.jpg | 식탁에 모인 가족 | https://unsplash.com/photos/cfGG0niafjc |
+| r057-memo.jpg | 그릇이 놓인 밥상 | https://unsplash.com/photos/Q_Moi2xjieU |
+| r058-memo.jpg | 자석이 붙은 냉장고 | https://unsplash.com/photos/uYtyhKO3ygU |
+| r061-memo.jpg | 완충재 비닐 | https://unsplash.com/photos/O0IjGbFT4tY |
+| r063-memo.jpg | 도면과 연필 | https://unsplash.com/photos/fteR0e2BzKo |
+| r064-memo.jpg | 과일을 진열한 가게 | https://unsplash.com/photos/pRJhn4MbsMM |
+| r064-story.jpg | 여러 파란색 조각 | https://unsplash.com/photos/0JPMHlHKos0 |
+| r067-memo.jpg | 게임기 조종기 | https://unsplash.com/photos/0YOxwiwjMoU |
+| r068-memo.jpg | 네 가지 색 잉크병 | https://unsplash.com/photos/eVhc4EojmlY |
+| r068-story.jpg | 인쇄기 | https://unsplash.com/photos/Tzm3Oyu_6sk |
+| r073-memo.jpg | 여러 색의 누름 버튼 | https://unsplash.com/photos/HPZZHJ-LuDI |
+| r073-story.jpg | 옛날 라디오 | https://unsplash.com/photos/UOVWVVTEsxQ |
+| r075-memo.jpg | 허리가 편한 바지 | https://unsplash.com/photos/3WDPbgyV1ec |
+| r078-memo.jpg | 통에 담아 둔 음식 재료 | https://unsplash.com/photos/lMcRyBx4G50 |
+| r080-memo.jpg | 음식이 나오기 전의 상 | https://unsplash.com/photos/PCE0T5i4pDI |
+| r081-memo.jpg | 전화 수화기 | https://unsplash.com/photos/JYGnB9gTCls |
+| r082-memo.jpg | 컵에 물을 따르는 모습 | https://unsplash.com/photos/4bFKX8G419Q |
+| r082-story.jpg | 불러오는 중을 알리는 막대 그림 | https://unsplash.com/photos/jf1EomjlQi0 |
 
 server.jpg, meeting.jpg, postit.png, waiter.jpg는 대표님이 준 파일이며 출처를 확인하지 못했다.
