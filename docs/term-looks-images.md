@@ -7,7 +7,7 @@
 | r219-look.jpg | 프로그램 코드가 적힌 컴퓨터 화면 | https://images.unsplash.com/photo-1461749280684-dccba630e2f6 |
 | r164-look.jpg | 숫자와 그래프가 모인 화면 | https://images.unsplash.com/photo-1526628953301-3e589a6a8b74 |
 | r018-look.jpg | 마주 앉아 이야기하는 두 사람 | https://images.unsplash.com/photo-1573497620053-ea5300f94f21 |
-| r161-look.jpg | 초록 불이 켜진 서버 컴퓨터 장비 | https://images.unsplash.com/photo-1762163516269-3c143e04175c |
+| r161-look.jpg | 가비아 웹호스팅 요금제 화면(2026-12-31(목) 캡처, 권리는 가비아) | https://webhosting.gabia.com/service |
 | r015-look.jpg | 벽에 붙인 지도에 메모를 붙이는 손 | https://images.unsplash.com/photo-1586863065451-6a82fa7e81b9 |
 | r011-look.jpg | 벽의 메모를 살펴보는 사람 | https://images.unsplash.com/photo-1758876201723-9f050343325c |
 | r020-look.jpg | 태블릿에 사진을 모아 놓은 화면 | https://images.unsplash.com/photo-1652404445394-99b607de5e95 |

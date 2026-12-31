@@ -4,7 +4,7 @@ export const TERM_LOOKS={
  'glossary-r219':{title:'개발 화면은 이렇게 생겼어요',image:'r219-look.jpg',alt:'프로그램 코드가 여러 색 글자로 적힌 컴퓨터 화면',note:'개발 화면은 개발자가 프로그램 코드를 적는 화면이에요. 코드는 컴퓨터가 할 일을 정해진 말로 적은 글이에요.'},
  'glossary-r164':{title:'KPI 대시보드는 이렇게 생겼어요',image:'r164-look.jpg',alt:'숫자와 그래프가 모인 화면',note:'KPI는 형체가 없지만, 회사에서는 \'KPI 대시보드\'로 자주 봐요. 목표 숫자를 한 화면에 모아 둔 곳이에요.'},
  'glossary-r018':{title:'UX 인터뷰는 이렇게 생겼어요',image:'r018-look.jpg',alt:'마주 앉아 이야기하는 두 사람',note:'UX는 형체가 없어서 \'UX 인터뷰\' 장면으로 보여 드려요. 사용자에게 써 보며 느낀 점을 직접 묻는 일이에요.'},
- 'glossary-r161':{title:'호스팅 서버는 이렇게 생겼어요',image:'r161-look.jpg',alt:'초록 불이 켜진 서버 컴퓨터 장비',note:'\'서버\'는 늘 켜 두고 홈페이지를 보여 주는 컴퓨터예요. 내 홈페이지도 이런 컴퓨터에 올라가요.'},
+ 'glossary-r161':{title:'호스팅 요금제 화면은 이렇게 생겼어요',image:'r161-look.jpg',alt:'가비아 웹호스팅의 월 요금제와 신청하기 버튼이 있는 화면',note:'호스팅 회사 \'가비아\'의 화면이에요. 요금제를 고르고 \'신청하기\'를 눌러 사요. 가격은 2026년 12월 기준이라 바뀔 수 있어요.'},
  'glossary-r084':{title:'커뮤니티는 이렇게 생겼어요',image:'r084-figma.jpg',alt:'피그마 커뮤니티 첫 화면'},
  'glossary-r162':{title:"HTML 코드는 이렇게 생겼어요",code:"<h1>고양이 영상 모음</h1>\n<video src=\"cat.mp4\" controls></video>\n<p>조회수 1,200회</p>\n<button>구독</button>",keys:["<h1>","</h1>","<video","</video>","<p>","</p>","<button>","</button>"],note:"유튜브의 동영상 화면에 제목, 영상, 조회수, 구독 버튼을 놓는 HTML이에요."},
  'glossary-r063':{title:'프로토타입은 이렇게 생겼어요',image:'r063-figma.jpg',alt:'피그마에서 버튼과 다음 화면을 선으로 이은 모습'},
