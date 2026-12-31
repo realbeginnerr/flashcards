@@ -70,6 +70,15 @@ test('every word page asks what was hard, just above the related words',async()=
   const ask=ui.doc.querySelector('.term-detail .term-feedback');
   assert.equal(ask.querySelector('h2').textContent,'어려운 부분이 있었다면 알려주세요');
   assert.ok(ask.nextElementSibling.classList.contains('term-related'));
+  const link=ask.querySelector('a');
+  assert.equal(link.textContent,'DM으로 알려주기');
+  assert.ok(link.href.startsWith('https://ig.me/m/uxui_needesignlab?text='));
+  assert.ok(decodeURIComponent(link.href).endsWith('#/term/glossary-r167'));
+  let copied='';
+  Object.defineProperty(ui.win.navigator,'clipboard',{configurable:true,value:{writeText:async text=>{copied=text;}}});
+  link.addEventListener('click',event=>event.preventDefault());
+  link.click();
+  assert.equal(copied,link.dataset.copyAddress);
  }finally{ui.close();}
 });
 test('deleted term links show a useful empty state',async()=>{

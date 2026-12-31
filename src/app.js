@@ -65,8 +65,12 @@ const RELATED_WORDS={'glossary-r167':['glossary-r158','glossary-r161'],
  'glossary-r026':['glossary-r027'],
  'glossary-r027':['glossary-r026']};
 const relatedCard=t=>`<li><a class="related-card" href="#/term/${encodeURIComponent(t.id)}" target="_blank" rel="noopener">${tags(t)}<h3>${e(t.term)}</h3>${bilingual(t)?`<p class="english">${e(bilingual(t))}</p>`:''}</a></li>`;
-// The same on every word, right above the related words.
-const FEEDBACK_BLOCK='<section class="definition-example term-feedback"><h2>어려운 부분이 있었다면 알려주세요</h2><p>어려웠던 부분, 아직도 잘 이해가지 않는 부분이 있었다면 알려주세요. 좀 더 쉽게 풀어서 설명해드릴게요.</p></section>';
+// The same on every word, right above the related words. Instagram does not promise to fill the
+// message box from a link, so the click also copies the address for the reader to paste.
+const DM_LINK='https://ig.me/m/uxui_needesignlab';
+const pageAddress=term=>`${location.origin}${location.pathname}#/term/${encodeURIComponent(term.id)}`;
+const feedbackBlock=term=>`<section class="definition-example term-feedback"><h2>어려운 부분이 있었다면 알려주세요</h2><p>어려웠던 부분, 아직도 잘 이해가지 않는 부분이 있었다면 알려주세요. 좀 더 쉽게 풀어서 설명해드릴게요.</p><a class="btn primary" data-copy-address="${e(pageAddress(term))}" href="${e(`${DM_LINK}?text=${encodeURIComponent(pageAddress(term))}`)}" target="_blank" rel="noopener noreferrer">DM으로 알려주기</a><p class="feedback-hint">버튼을 누르면 이 카드 주소가 복사돼요. DM 입력칸에 주소가 없으면 붙여넣어 주세요.</p></section>`;
+document.addEventListener('click',ev=>{const link=ev.target.closest?.('[data-copy-address]');if(link)navigator.clipboard?.writeText(link.dataset.copyAddress).catch(()=>{});});
 const relatedBlock=term=>{const list=(RELATED_WORDS[term.id]??[]).map(id=>terms.find(item=>item.id===id)).filter(Boolean).slice(0,3);return list.length?`<section class="definition-example term-related"><h2>관련 단어를 함께 학습하면 더 좋아요</h2><ul class="related-list">${list.map(relatedCard).join('')}</ul></section>`:'';};
 const TERM_LOOKS={'glossary-r167':{title:'서버는 이렇게 생겼어요',image:'server.jpg'}};
 const lookBlock=term=>{const look=TERM_LOOKS[term.id];return look?`<section class="definition-example term-look"><h2>${e(look.title)}</h2>${look.image?`<img src="./images/terms/${e(look.image)}" alt="${e(term.term)} 생김새" loading="lazy">`:''}</section>`:'';};
@@ -694,7 +698,7 @@ async function openTerm(){
   const term=terms.find(item=>item.id===id);
   if(!term)return empty('이 단어를 찾을 수 없어요.','삭제되었거나 링크가 변경되었을 수 있어요.');
   const english=bilingual(term);
-  render(`<section class="study-shell term-detail"><div class="term-back"><a href="#/study"><span aria-hidden="true">← </span>단어목록으로 돌아가기</a></div><article class="flashcard back">${tags(term).replace(/<\/div>$/,`<div class="term-actions">${listenButton()}${checkButton(term)}</div></div>`)}<div class="term-heading"><p class="eyebrow">단어 뜻</p><h1 tabindex="-1">${e(term.term)}</h1>${english?`<p class="english">${e(english)}</p>`:''}</div>${referenceMedia(term)}<div class="definition"><p class="preserve">${e(term.definition)}</p>${lookBlock(term)}${exampleBlock(term)}${vibeBlock(term)}${storyBlock(term)}${memoryBlock(term)}${relationBlock(term.synonyms,'비슷한 말')}${relationBlock(term.antonyms,'반대말')}${term.sources.length?`<details class="references"><summary>참고 자료</summary>${term.sources.map(src=>`<a href="${e(src.url)}" target="_blank" rel="noopener noreferrer">${e(src.title)}</a>`).join('')}</details>`:''}${FEEDBACK_BLOCK}${relatedBlock(term)}</div></article></section>`,{wide:true});
+  render(`<section class="study-shell term-detail"><div class="term-back"><a href="#/study"><span aria-hidden="true">← </span>단어목록으로 돌아가기</a></div><article class="flashcard back">${tags(term).replace(/<\/div>$/,`<div class="term-actions">${listenButton()}${checkButton(term)}</div></div>`)}<div class="term-heading"><p class="eyebrow">단어 뜻</p><h1 tabindex="-1">${e(term.term)}</h1>${english?`<p class="english">${e(english)}</p>`:''}</div>${referenceMedia(term)}<div class="definition"><p class="preserve">${e(term.definition)}</p>${lookBlock(term)}${exampleBlock(term)}${vibeBlock(term)}${storyBlock(term)}${memoryBlock(term)}${relationBlock(term.synonyms,'비슷한 말')}${relationBlock(term.antonyms,'반대말')}${term.sources.length?`<details class="references"><summary>참고 자료</summary>${term.sources.map(src=>`<a href="${e(src.url)}" target="_blank" rel="noopener noreferrer">${e(src.title)}</a>`).join('')}</details>`:''}${feedbackBlock(term)}${relatedBlock(term)}</div></article></section>`,{wide:true});
  }catch{
   if(location.hash===requestedHash)render(`<section class="empty-state"><h1 tabindex="-1">단어를 불러오지 못했어요.</h1><p>잠시 후 다시 시도해주세요.</p>${button('다시 시도','retry')}</section>`);
  }

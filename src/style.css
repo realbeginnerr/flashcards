@@ -442,3 +442,5 @@ main#main .admin-login form{max-width:500px}
 .board-table th{background:var(--layer-canvas);font-weight:var(--weight-semibold)}
 .board-link{margin-bottom:var(--space-05);overflow-wrap:anywhere}
 .board-link a{color:var(--link-term);text-decoration:underline}
+.term-feedback .btn{margin-top:var(--space-05);text-decoration:none}
+.term-feedback .feedback-hint{margin-top:var(--space-04);color:var(--text-secondary);font-size:var(--type-label-size)}
