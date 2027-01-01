@@ -496,19 +496,22 @@ main#main .study-shell.term-detail,main#main .account-page{width:100%}
 .word-map-mini .map-root{fill:var(--map-root)}.word-map-mini .map-screen{fill:var(--map-screen)}.word-map-mini .map-link{fill:var(--map-link)}.word-map-mini .map-server{fill:var(--map-server)}.word-map-mini .map-data{fill:var(--map-data)}.word-map-mini .map-work{fill:var(--map-work)}.word-map-mini .map-ai{fill:var(--map-ai)}.word-map-mini .map-design{fill:var(--map-design)}.word-map-mini .map-figma{fill:var(--map-figma)}.word-map-mini .map-market{fill:var(--map-market)}
 .word-map-bar .cds-dropdown-list{max-height:min(400px,60dvh);overflow-y:auto}
 .word-map-dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;padding:0;border:0;background:var(--background);color:var(--text-primary)}
-.word-map-dialog[open]{display:flex;flex-direction:column}
-.word-map-head{display:flex;align-items:center;justify-content:space-between;padding-left:var(--space-05);border-bottom:var(--border-width-sm) solid var(--border-subtle)}
-.word-map-head h2{margin:0;font-size:var(--type-heading-03-size);line-height:var(--type-heading-03-line)}
-.word-map-close{width:var(--control-height-lg);height:var(--control-height-lg);background:transparent;border:0;color:var(--text-primary);font-size:var(--type-heading-04-size);cursor:pointer}
-.word-map-close:hover{background:var(--layer-hover)}
-.word-map-bar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-03);padding:var(--space-03) var(--space-05);border-bottom:var(--border-width-sm) solid var(--border-subtle);font-size:var(--type-body-size)}
+.word-map-dialog[open]{display:grid;grid-template-columns:280px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.word-map-panel{display:flex;flex-direction:column;gap:var(--space-05);min-height:0;overflow-y:auto;padding:var(--space-05);border-right:var(--border-width-sm) solid var(--border-subtle)}
+.word-map-panel h2{margin:0;font-size:var(--type-heading-03-size);line-height:var(--type-heading-03-line)}
+.word-map-close{position:absolute;top:0;right:0;z-index:1;width:var(--control-height-lg);height:var(--control-height-lg);background:transparent;border:0;color:var(--map-text);font-size:var(--type-heading-04-size);cursor:pointer}
+.word-map-close:hover{background:var(--layer-inverse-01)}
+.word-map-bar{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:var(--space-03);font-size:var(--type-body-size)}
+.word-map-bar .word-filters{flex-direction:column;width:100%;gap:var(--space-03)}.word-map-bar .word-filter .cds-dropdown{width:100%}.word-map-bar .word-filter{width:100%}.word-map-bar .word-map-search{width:100%}
 .word-map-search{height:var(--control-height-md);width:240px;max-width:100%;padding:0 var(--space-05);border:var(--border-width-sm) solid var(--border-control);font-size:var(--type-body-size);background:var(--background);color:var(--text-primary)}
 .word-map-tool{min-width:var(--control-height-md);height:var(--control-height-md);padding:0 var(--space-05);background:var(--background);border:var(--border-width-sm) solid var(--border-strong);color:var(--text-primary);font-size:var(--type-body-size);cursor:pointer}
 .word-map-tool:hover{background:var(--layer-hover)}
-.word-map-note{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-05);margin-left:var(--space-03)}
+.word-map-note{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-03);width:100%;margin-top:var(--space-03)}
 .word-map-note p{margin:0}.word-map-open{color:var(--link-term)}
-.word-map-canvas{flex:1;width:100%;min-height:0;background:var(--background-inverse);touch-action:none;cursor:grab}
+.word-map-canvas{width:100%;height:100%;min-height:0;background:var(--background-inverse);touch-action:none;cursor:grab}
 .word-map-canvas:active{cursor:grabbing}
 @media(max-width:760px){.word-columns{grid-template-columns:minmax(0,1fr)}.word-map-side{grid-column:1;position:static}.word-column{grid-row:2}}
 /* Phone: the listen button sits at the left. */
 @media(max-width:760px){.wordbook .word-bar .start-actions{margin-left:0;justify-content:flex-start}}
+/* Phone: a side panel would leave no room for the map, so the controls stay above it. */
+@media(max-width:760px){.word-map-dialog[open]{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.word-map-panel{gap:var(--space-03);border-right:0;border-bottom:var(--border-width-sm) solid var(--border-subtle);overflow:visible}.word-map-bar .word-filters{flex-direction:row}.word-map-bar .word-filter,.word-map-bar .word-filter .cds-dropdown{width:160px}.word-map-close{color:var(--text-primary)}.word-map-close:hover{background:var(--layer-hover)}}
