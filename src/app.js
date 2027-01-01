@@ -717,7 +717,7 @@ const aiTasks=[
  ['식단 관리','M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 3c-2 1-3 4-3 8h3v10','식단 계획, 식사 기록 업무 포함'],
  ['운동 관리','M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12','운동 계획, 운동 기록 업무 포함']
 ];
-const guidePages={'Threads 마케팅':'./thread-marketer.html','상세 페이지 디자인':'./detail-page-designer.html','웹사이트/모바일앱 UXUI 디자인':'./uxui-designer.html','웹사이트 개발':'./web-development.html','모바일앱 개발':'./app-development.html','프로젝트 관리 (PM)':'./project-management.html','사업 아이템 고르기':'./business-item.html','웹사이트/모바일앱 기획':'./planning.html','브랜드 디자인':'./brand-design.html','이미지 제작':'./image-production.html','문서 디자인':'./document-design.html','토큰 절약 방법':'./token-saving.html'};
+const guidePages={'Threads 마케팅':'./thread-marketer.html','상세 페이지 디자인':'./detail-page-designer.html','웹사이트/모바일앱 UXUI 디자인':'./uxui-designer.html','웹사이트 개발':'./web-development.html','모바일앱 개발':'./app-development.html','프로젝트 관리 (PM)':'./project-management.html','사업 아이템 고르기':'./business-item.html','웹사이트/모바일앱 기획':'./planning.html','브랜드 디자인':'./brand-design.html','이미지 제작':'./image-production.html','문서 디자인':'./document-design.html','토큰 절약 방법':'./token-saving.html','식단 관리':'https://realbeginnerr.github.io/recipes/recipes?view=calendar'};
 function home(){
  session=null;dirty=false;editing=null;
  const studySection=studyFieldSection(true);
@@ -731,7 +731,7 @@ function home(){
   [FIELD_GROUPS.marketing,['Threads 마케팅','Instagram 마케팅','Youtube 마케팅','브런치스토리 마케팅','링크드인 마케팅','이메일 마케팅']],
   [FIELD_GROUPS.etc,['토큰 절약 방법','식단 관리','운동 관리']]
  ];
- const taskCard=([title,icon,description])=>{const href=guidePages[title],logo=platformLogos[title];return `<li>${href?`<a class="card ai-task-card ai-task-link" href="${href}">`:'<div class="card ai-task-card is-disabled" aria-disabled="true">'}<span class="ai-task-icon${logo?' ai-task-logo':''}" aria-hidden="true">${logo?`<img src="./logos/${logo}" alt="" width="28" height="28">`:`<svg viewBox="0 0 24 24"><path d="${icon}"/></svg>`}</span><h4>${e(title)}</h4><span class="ai-task-description">${e(description)}</span>${href?'<span class="ai-task-open">읽어보기</span></a>':'</div>'}</li>`;};
+ const taskCard=([title,icon,description])=>{const href=guidePages[title],logo=platformLogos[title];return `<li>${href?`<a class="card ai-task-card ai-task-link" href="${href}"${/^https:/.test(href)?' target="_blank" rel="noopener"':''}>`:'<div class="card ai-task-card is-disabled" aria-disabled="true">'}<span class="ai-task-icon${logo?' ai-task-logo':''}" aria-hidden="true">${logo?`<img src="./logos/${logo}" alt="" width="28" height="28">`:`<svg viewBox="0 0 24 24"><path d="${icon}"/></svg>`}</span><h4>${e(title)}</h4><span class="ai-task-description">${e(description)}</span>${href?'<span class="ai-task-open">읽어보기</span></a>':'</div>'}</li>`;};
  // The request card closes the last group.
  const taskGroupsMarkup=taskGroups.map(([name,titles],index)=>{const tasks=aiTasks.filter(([title])=>titles.includes(title)).sort((a,b)=>Number(Boolean(guidePages[b[0]]))-Number(Boolean(guidePages[a[0]])));return `<h3 class="ai-group-title">${name}</h3><ul class="ai-task-grid">${tasks.map(taskCard).join('')}${index===taskGroups.length-1?requestCard:''}</ul>`;}).join('');
  const firstStudySection=`<section class="study-field-section" aria-labelledby="ai-guide-title"><div class="start-panel"><div class="panel-heading"><h2 id="ai-guide-title"><span aria-hidden="true">🙂 </span><strong>학습 가이드</strong></h2><p class="muted">가이드를 하나씩 따라 하며 내 AI가 특정 업무를 잘 수행하도록 세팅해요</p></div>${taskGroupsMarkup}</div></section>`;

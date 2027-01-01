@@ -43,7 +43,7 @@ export function mountSearch({root,window,query,from,guides,getTerms,loadTerms,e,
  const hidden=running.filter(team=>privateTeams.has(team.id)).map(team=>`<p class="team-message">${e(team.name)}은 내 카드를 공개하면 찾을 수 있어요.</p>`).join('');
  // Guides that have a page come first; the rest are listed as not ready. A match by name comes before one in the text.
  let pages={};
- const guideRow=(guide,inside)=>guide.href?row(e,guide.href,guide.title,guide.description,'',inside):`<li><span class="home-search-result is-disabled"><span class="search-term">${e(guide.title)}</span><span class="search-english">준비 중</span></span></li>`;
+ const guideRow=(guide,inside)=>guide.href?row(e,guide.href,guide.title,guide.description,/^https:/.test(guide.href)?' target="_blank" rel="noopener"':'',inside):`<li><span class="home-search-result is-disabled"><span class="search-term">${e(guide.title)}</span><span class="search-english">준비 중</span></span></li>`;
  const guideList=()=>{
   const named=guides.filter(guide=>matches(guide.title,guide.description)).sort((a,b)=>Number(Boolean(b.href))-Number(Boolean(a.href)));
   const inside=guides.filter(guide=>!named.includes(guide)).map(guide=>[guide,snippet(pages[guide.href],needle)]).filter(([,found])=>found);
