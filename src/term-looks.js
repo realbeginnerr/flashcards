@@ -200,3 +200,6 @@ export const TERM_LOOKS={
  'added-cohort':{title:'코호트는 이렇게 생겼어요',image:'added-cohort-look.svg',alt:'가입한 달별로 남은 비율을 보는 표'},
  'glossary-r144':{title:'행동 맵핑은 이렇게 생겼어요',image:'r144-look.svg',alt:'가게 도면에 사람의 움직임을 표시한 그림'},
 };
+
+// 생김새 그림이 따로 없는 개발 단어는 '개발 화면' 그림을 함께 쓴다(2027-01-01(금) 대표님 지시).
+for(const id of ['glossary-r003','glossary-r006','glossary-r014','glossary-r035','glossary-r086-part-2','glossary-r096','glossary-r128-part-3','glossary-r130','glossary-r152','glossary-r153','glossary-r155','glossary-r160','glossary-r171','glossary-r184','glossary-r192','glossary-r193','glossary-r195','glossary-r198','glossary-r200','glossary-r204','glossary-r212','glossary-r221','glossary-r222','glossary-r223','glossary-r224','glossary-r225','glossary-r234','glossary-r236','glossary-r239','added-orchestration','added-loop-engineering','added-hook','added-mcp','added-artifact','added-ssh','added-router','added-e2e'])TERM_LOOKS[id]??=TERM_LOOKS['glossary-r219'];
