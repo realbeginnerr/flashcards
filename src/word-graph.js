@@ -1,15 +1,32 @@
 // 옵시디언처럼 움직이는 단어 그래프: 점끼리 밀고 선이 당기는 계산과, 캔버스에 그리고 끌고 확대하는 동작.
 
+// 원(무리)들을 큰 것부터 놓되, 이미 놓은 원에 붙으면서 가운데에 가장 가까운 자리를 고른다.
+function pack(radii,gap=0){
+ const placed=[],homes=[];
+ for(const index of radii.map((_,at)=>at).sort((a,b)=>radii[b]-radii[a])){
+  const r=radii[index];
+  let best=placed.length?null:{x:0,y:0};
+  for(const other of placed)for(let step=0;step<72;step++){
+   const turn=step/72*Math.PI*2,far=other.r+r+gap,x=other.x+Math.cos(turn)*far,y=other.y+Math.sin(turn)*far;
+   if(placed.every(p=>Math.hypot(p.x-x,p.y-y)>=p.r+r+gap-1)&&(!best||Math.hypot(x,y)<Math.hypot(best.x,best.y)))best={x,y};
+  }
+  placed.push({...best,r});homes[index]=best;
+ }
+ return homes;
+}
+
 // groups: [{title, family, category, words:[{id,term}]}], pairs: [[id,id]], colours: {category: family}
 // 카테고리마다 중심점을 두고, 그 둘레에 묶음과 단어를 놓는다. 모두를 묶는 점은 두지 않는다.
 export function createGraph(groups,pairs,colours={}){
  const nodes=[],links=[],categories=[...new Set(groups.map(group=>group.category))];
+ // 무리가 차지하는 크기: 묶음이 하나면 작고, 많을수록 크다.
+ const ringOf=count=>count===1?110:Math.max(220,count*30);
+ const homes=pack(categories.map(category=>ringOf(groups.filter(group=>group.category===category).length)+40));
  categories.forEach((category,index)=>{
-  const turn=index/categories.length*Math.PI*2-Math.PI/2,far=categories.length>1?850:0;
-  const home={x:Math.cos(turn)*far,y:Math.sin(turn)*far};
+  const home=homes[index];
   const centre={id:`category-${index}`,label:category,kind:'category',family:colours[category]??'work',home,...home};
   nodes.push(centre);
-  const own=groups.filter(group=>group.category===category),ring=Math.max(240,own.length*34);
+  const own=groups.filter(group=>group.category===category),ring=ringOf(own.length);
   own.forEach((group,at)=>{
    const angle=at/own.length*Math.PI*2;
    // 카테고리와 이름이 같은 묶음 하나뿐이면 중심점에 단어를 바로 잇는다.
