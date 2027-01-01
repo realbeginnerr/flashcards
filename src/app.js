@@ -3,6 +3,7 @@ import {libraryMarkup} from './library.js';
 import {linkTerms} from './term-links.js';
 import {wordMapMarkup,watchWordMap,graphGroups} from './word-map.js';
 import {TERM_LOOKS} from './term-looks.js';
+import {cardAnswer} from './practice-words.js';
 import {mountGoalBoard} from './grapes.js';
 import {mountSearch,parseSearch} from './search.js';
 import {loadingMarkup,skeletonWordsMarkup,skeletonTermMarkup,watchSlowLoad} from './loading.js';
@@ -51,7 +52,7 @@ const exampleBlock=term=>term.explanation?`<section class="definition-example"><
 const vibeBlock=term=>VIBE_USES[term.id]?`<section class="definition-example term-vibe"><h2>${VIBE_TITLE}</h2>${VIBE_USES[term.id]==='위와 동일'?'':sectionImage('vibe.jpg','노트북으로 혼자 일하는 모습')}<p class="preserve">${e(VIBE_USES[term.id])}</p></section>`:'';
 // Question 1 is answered with the card's own picture or code; the others with its written answers.
 const practiceAnswer=(term,index)=>{
- const look=TERM_LOOKS[term.id],answer=PRACTICE_ANSWERS[term.id];
+ const look=TERM_LOOKS[term.id],answer=PRACTICE_ANSWERS[term.id]??cardAnswer(term);
  if(index===0)return look?look.code?`<pre class="code-example"><code>${markKeys(look.code,look.keys)}</code></pre>`:sectionImage(look.image,look.alt??`${term.term} 생김새`):'';
  const text=answer&&[answer.word,answer.sentence,answer.explain][index-1];
  return text?`<p>${e(text)}</p>`:'';
