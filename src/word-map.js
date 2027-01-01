@@ -4,7 +4,7 @@ import {createGraph,runGraph} from './word-graph.js';
 
 export const MAP_CATEGORY='개발';
 // 카테고리 중심점의 색
-const CATEGORY_COLOUR={'개발':'screen','UX/UI 디자인':'design','피그마':'figma','AI 툴':'ai','마케팅':'market'};
+const CATEGORY_COLOUR={'개발':'screen','UX/UI 디자인':'design','피그마':'design','AI 툴':'ai','마케팅':'market'};
 const ids=text=>text.split(' ').map(id=>/^\d/.test(id)?`glossary-r${id}`:`added-${id}`);
 // 윗줄은 누른 것이 전해지는 순서(화면 → 연결 → 서버 → 데이터), 아랫줄은 만드는 일이다.
 const FLOW=[
@@ -47,7 +47,8 @@ const MORE=[
 // 묶음에 적지 않은 새 단어는 '그 밖의 단어'에 저절로 들어간다.
 export function graphGroups(terms){
  const left=new Map(terms.map(term=>[term.id,term]));
- const owner={design:'UX/UI 디자인',figma:'피그마',ai:'AI 툴',market:'마케팅'};
+ // 피그마는 지도에서 UX/UI 디자인의 한 묶음이다. 카테고리는 교육용으로 따로 두어 색 설명에는 남긴다.
+ const owner={design:'UX/UI 디자인',figma:'UX/UI 디자인',ai:'AI 툴',market:'마케팅'};
  const take=(family,title,list,only)=>({family,title,category:only??owner[family],words:ids(list).flatMap(id=>{const word=left.get(id);if(!word||(only&&!word.categories.includes(only)))return [];left.delete(id);return [word];})});
  const family=['screen','link','server','data'];
  const groups=[
@@ -55,7 +56,8 @@ export function graphGroups(terms){
   ...WORK.map(([title,list])=>take('work',title,list,MAP_CATEGORY)),
   ...MORE.map(([colour,title,list])=>take(colour,title,list)),
  ];
- for(const category of new Set([...left.values()].map(word=>word.categories[0])))groups.push({family:'work',title:'그 밖의 단어',category,words:[...left.values()].filter(word=>word.categories[0]===category)});
+ const home=word=>word.categories[0]==='피그마'?'UX/UI 디자인':word.categories[0];
+ for(const category of new Set([...left.values()].map(home)))groups.push({family:'work',title:'그 밖의 단어',category,words:[...left.values()].filter(word=>home(word)===category)});
  // 색은 카테고리마다 하나다.
  return groups.filter(group=>group.words.length).map(group=>({...group,family:CATEGORY_COLOUR[group.category]??group.family}));
 }
@@ -116,7 +118,7 @@ export function watchWordMap(doc,getData){
   note.innerHTML=groups.length?HINT:'<p>조건에 맞는 단어가 없어요.</p>';
   graph?.stop();
   // 지금 지도에 없는 카테고리는 색 설명에서 누를 수 없다.
-  for(const item of dialog.querySelectorAll('[data-map-category]'))item.disabled=!groups.some(group=>group.category===item.dataset.mapCategory);
+  for(const item of dialog.querySelectorAll('[data-map-category]'))item.disabled=!groups.some(group=>group.category===item.dataset.mapCategory||group.title===item.dataset.mapCategory);
   graph=runGraph(dialog.querySelector('canvas'),createGraph(groups,pairs,CATEGORY_COLOUR),{onPick:node=>{
    if(!node){note.innerHTML=HINT;return;}
    const count=[...node.near].filter(other=>other.kind==='word').length;

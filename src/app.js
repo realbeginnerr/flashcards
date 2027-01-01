@@ -521,7 +521,7 @@ function markChosen(box,value){
 // A group belongs to a category: it can be chosen only after a category, and only from that category's groups.
 function narrowGroups(row,category){
  const box=row.querySelector('[data-filter="map-group"]');
- const own=new Set(graphGroups(terms).filter(group=>group.category===category).map(group=>group.title));
+ const own=new Set(graphGroups(terms).filter(group=>group.category===category||(category==='피그마'&&group.title==='피그마')).map(group=>group.title));
  markChosen(box,'전체');
  for(const option of box.querySelectorAll('[role="option"]'))option.hidden=option.dataset.value!=='전체'&&!own.has(option.dataset.value);
  box.querySelector('.cds-dropdown-field').disabled=category==='전체';
