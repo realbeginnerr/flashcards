@@ -1,0 +1,22 @@
+// '이렇게 생겼어요'가 코드인 카드의 1번 정답 사진. 2번 정답 단어로 찾는다(작성 가이드 18장).
+export const PRACTICE_IMAGES={
+ '고치기':{image:'answer-01.jpg',alt:'\'고치기\'를 나타내는 사진',credit:'사진: Jorge Royan, CC BY-SA 3.0',creditUrl:'https://commons.wikimedia.org/wiki/File:Munich_-_Two_men_working_in_a_Bicycle_repair_shop_-_5893.jpg'},
+ '가까이 두기':{image:'answer-02.jpg',alt:'\'가까이 두기\'를 나타내는 사진',credit:'사진: Infrogmation of New Orleans, CC BY 2.0',creditUrl:'https://commons.wikimedia.org/wiki/File:Kitchen_Wall_Spice_Rack_and_Old_Fire_Extinguisher.jpg'},
+ '고정':{image:'answer-03.jpg',alt:'\'고정\'를 나타내는 사진',credit:'사진: David Levine from Portland, USA, CC BY 2.0',creditUrl:'https://commons.wikimedia.org/wiki/File:Tack_sharp.jpg'},
+ '꾸밈':{image:'answer-04.jpg',alt:'\'꾸밈\'를 나타내는 사진',credit:'사진: Lotus Head from Johannesburg, Gauteng, South Africa, CC BY-SA 3.0',creditUrl:'https://commons.wikimedia.org/wiki/File:Christmas_tree_sxc_hu.jpg'},
+ '움직임':{image:'answer-05.jpg',alt:'\'움직임\'를 나타내는 사진',credit:'사진: Muybridge, Eadweard, 1830-1904, 저작권 없음',creditUrl:'https://commons.wikimedia.org/wiki/File:Man_in_pelvis_cloth_running_and_jumping_(rbm-QP301M8-1887-159a~6).jpg'},
+ '도구 상자':{image:'answer-06.jpg',alt:'\'도구 상자\'를 나타내는 사진',credit:'사진: Rieul Techer, CC BY-SA 4.0',creditUrl:'https://commons.wikimedia.org/wiki/File:Caisse_%C3%A0_outils_avec_petit_outillage.JPG'},
+ '실행':{image:'answer-07.jpg',alt:'\'실행\'를 나타내는 사진',credit:'사진: Shixart1985, CC BY 2.0',creditUrl:'https://commons.wikimedia.org/wiki/File:Coffee_maker_in_a_kitchen_with_a_hand_pressing_a_button_to_start_brewing_coffee.jpg'},
+ '부탁':{image:'answer-09.jpg',alt:'\'부탁\'를 나타내는 사진',credit:'사진: Miscellaneous Items in High Demand, PPOC, Library of Congres, 저작권 없음',creditUrl:'https://commons.wikimedia.org/wiki/File:Waiter_taking_an_order_from_two_men_in_restaurant_LCCN92515990.jpg'},
+ '창고':{image:'answer-10.jpg',alt:'\'창고\'를 나타내는 사진',credit:'사진: Adamhallgmbh, CC BY-SA 3.0 de',creditUrl:'https://commons.wikimedia.org/wiki/File:Adam_Hall_Lager.JPG'},
+ '앱 도구':{image:'answer-12.jpg',alt:'\'앱 도구\'를 나타내는 사진',credit:'사진: Gannu03, CC BY-SA 4.0',creditUrl:'https://commons.wikimedia.org/wiki/File:OnePlus_Nord_smartphone_displaying_Android_home_screen.jpg'},
+ '짧은 낱말':{image:'answer-13.jpg',alt:'\'짧은 낱말\'를 나타내는 사진',credit:'사진: Forth With Life, CC BY 2.0',creditUrl:'https://commons.wikimedia.org/wiki/File:Stress_Spelled_Out_In_Scrabble_Tiles.jpg'},
+ '의견 나눔':{image:'answer-14.jpg',alt:'\'의견 나눔\'를 나타내는 사진',credit:'사진: Hassan Hassoon, CC BY-SA 4.0',creditUrl:'https://commons.wikimedia.org/wiki/File:Sudan_Wikimedia_community_meeting_10.jpg'},
+ '사진 비교':{image:'answer-17.jpg',alt:'\'사진 비교\'를 나타내는 사진',credit:'사진: (Original, top): File:Yamaha GS1 FM Synthesizer (inside), Ce, CC BY 2.0',creditUrl:'https://commons.wikimedia.org/wiki/File:Before-and-after_comparison_of_image_retouche_on_Yamaha_GS1_FM_synthesizer.jpg'},
+ '기준':{image:'answer-18.jpg',alt:'\'기준\'를 나타내는 사진',credit:'사진: Rama, CC BY-SA 3.0 fr',creditUrl:'https://commons.wikimedia.org/wiki/File:Measuring_ruler-N_1538-IMG_4492-gradient.jpg'},
+ '그대로':{image:'answer-19.jpg',alt:'\'그대로\'를 나타내는 사진',credit:'사진: Joseph Barillari at en.wikipedia., CC BY-SA 3.0',creditUrl:'https://commons.wikimedia.org/wiki/File:Xerox_photocopier_in_GlenOak_High_School_library_2004.jpg'},
+ '글쓰기 도구':{image:'answer-20.jpg',alt:'\'글쓰기 도구\'를 나타내는 사진',credit:'사진: Petar Milošević, CC BY-SA 4.0',creditUrl:'https://commons.wikimedia.org/wiki/File:Fountain_pen_writing_(literacy).jpg'},
+ '통역':{image:'answer-21.jpg',alt:'\'통역\'를 나타내는 사진',credit:'사진: World Trade Organization from Switzerland, CC BY-SA 2.0',creditUrl:'https://commons.wikimedia.org/wiki/File:Heads_of_Delegation_meeting,_11_December_(38130168095).jpg'},
+ '자동 검사':{image:'answer-22.jpg',alt:'\'자동 검사\'를 나타내는 사진',credit:'사진: Jamain, CC BY-SA 4.0',creditUrl:'https://commons.wikimedia.org/wiki/File:Fabric_inspection_machine_J1.jpg'},
+ '결과물':{image:'answer-24.jpg',alt:'\'결과물\'를 나타내는 사진',credit:'사진: পাপৰি বৰা, CC BY-SA 4.0',creditUrl:'https://commons.wikimedia.org/wiki/File:Bamboo_Handicraft_2.jpg'},
+};

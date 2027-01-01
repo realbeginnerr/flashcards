@@ -4,6 +4,7 @@ import {linkTerms} from './term-links.js';
 import {wordMapMarkup,watchWordMap,graphGroups} from './word-map.js';
 import {TERM_LOOKS} from './term-looks.js';
 import {cardAnswer} from './practice-words.js';
+import {PRACTICE_IMAGES} from './practice-images.js';
 import {mountGoalBoard} from './grapes.js';
 import {mountSearch,parseSearch} from './search.js';
 import {loadingMarkup,skeletonWordsMarkup,skeletonTermMarkup,watchSlowLoad} from './loading.js';
@@ -53,6 +54,9 @@ const vibeBlock=term=>VIBE_USES[term.id]?`<section class="definition-example ter
 // Question 1 is answered with the card's own picture or code; the others with its written answers.
 const practiceAnswer=(term,index)=>{
  const look=TERM_LOOKS[term.id],answer=PRACTICE_ANSWERS[term.id]??cardAnswer(term);
+ // 코드는 떠올려도 외우는 데 도움이 안 되므로, 2번 단어의 사진이 있으면 그것을 정답으로 쓴다.
+ const photo=(look?.code||look?.image==='r219-look.jpg')&&PRACTICE_IMAGES[answer?.word];
+ if(index===0&&photo)return `${sectionImage(photo.image,photo.alt)}<p class="look-credit"><a href="${e(photo.creditUrl)}" target="_blank" rel="noopener noreferrer">${e(photo.credit)}</a></p>`;
  if(index===0)return look?look.code?`<pre class="code-example"><code>${markKeys(look.code,look.keys)}</code></pre>`:sectionImage(look.image,look.alt??`${term.term} 생김새`):'';
  const text=answer&&[answer.word,answer.sentence,answer.explain][index-1];
  return text?`<p>${e(text)}</p>`:'';

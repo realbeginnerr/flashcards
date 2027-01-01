@@ -79,3 +79,25 @@ server.jpg는 대표님이 준 파일이며 출처를 확인하지 못했다.
 
 - `r017-look.png`, `r032-look.png`: 대표님이 2027-01-01(금)에 준 작업 화면 캡처.
 - `r129-look.jpg`: 사진: Magnific (대표님이 골라 내려받음). https://www.magnific.com/free-photo/business-people-analyzing-research-information-documents-looking-papers-with-rate-charts-graphs-office-employees-working-with-infographics-report-review-close-up_30828021.htm
+
+## 2027-01-01(금) '정답 보기' 1번 사진(코드 카드)
+
+- `answer-01.jpg` (고치기): 사진: Jorge Royan, CC BY-SA 3.0. https://commons.wikimedia.org/wiki/File:Munich_-_Two_men_working_in_a_Bicycle_repair_shop_-_5893.jpg
+- `answer-02.jpg` (가까이 두기): 사진: Infrogmation of New Orleans, CC BY 2.0. https://commons.wikimedia.org/wiki/File:Kitchen_Wall_Spice_Rack_and_Old_Fire_Extinguisher.jpg
+- `answer-03.jpg` (고정): 사진: David Levine from Portland, USA, CC BY 2.0. https://commons.wikimedia.org/wiki/File:Tack_sharp.jpg
+- `answer-04.jpg` (꾸밈): 사진: Lotus Head from Johannesburg, Gauteng, South Africa, CC BY-SA 3.0. https://commons.wikimedia.org/wiki/File:Christmas_tree_sxc_hu.jpg
+- `answer-05.jpg` (움직임): 사진: Muybridge, Eadweard, 1830-1904, 저작권 없음. https://commons.wikimedia.org/wiki/File:Man_in_pelvis_cloth_running_and_jumping_(rbm-QP301M8-1887-159a~6).jpg
+- `answer-06.jpg` (도구 상자): 사진: Rieul Techer, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:Caisse_%C3%A0_outils_avec_petit_outillage.JPG
+- `answer-07.jpg` (실행): 사진: Shixart1985, CC BY 2.0. https://commons.wikimedia.org/wiki/File:Coffee_maker_in_a_kitchen_with_a_hand_pressing_a_button_to_start_brewing_coffee.jpg
+- `answer-09.jpg` (부탁): 사진: Miscellaneous Items in High Demand, PPOC, Library of Congres, 저작권 없음. https://commons.wikimedia.org/wiki/File:Waiter_taking_an_order_from_two_men_in_restaurant_LCCN92515990.jpg
+- `answer-10.jpg` (창고): 사진: Adamhallgmbh, CC BY-SA 3.0 de. https://commons.wikimedia.org/wiki/File:Adam_Hall_Lager.JPG
+- `answer-12.jpg` (앱 도구): 사진: Gannu03, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:OnePlus_Nord_smartphone_displaying_Android_home_screen.jpg
+- `answer-13.jpg` (짧은 낱말): 사진: Forth With Life, CC BY 2.0. https://commons.wikimedia.org/wiki/File:Stress_Spelled_Out_In_Scrabble_Tiles.jpg
+- `answer-14.jpg` (의견 나눔): 사진: Hassan Hassoon, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:Sudan_Wikimedia_community_meeting_10.jpg
+- `answer-17.jpg` (사진 비교): 사진: (Original, top): File:Yamaha GS1 FM Synthesizer (inside), Ce, CC BY 2.0. https://commons.wikimedia.org/wiki/File:Before-and-after_comparison_of_image_retouche_on_Yamaha_GS1_FM_synthesizer.jpg
+- `answer-18.jpg` (기준): 사진: Rama, CC BY-SA 3.0 fr. https://commons.wikimedia.org/wiki/File:Measuring_ruler-N_1538-IMG_4492-gradient.jpg
+- `answer-19.jpg` (그대로): 사진: Joseph Barillari at en.wikipedia., CC BY-SA 3.0. https://commons.wikimedia.org/wiki/File:Xerox_photocopier_in_GlenOak_High_School_library_2004.jpg
+- `answer-20.jpg` (글쓰기 도구): 사진: Petar Milošević, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:Fountain_pen_writing_(literacy).jpg
+- `answer-21.jpg` (통역): 사진: World Trade Organization from Switzerland, CC BY-SA 2.0. https://commons.wikimedia.org/wiki/File:Heads_of_Delegation_meeting,_11_December_(38130168095).jpg
+- `answer-22.jpg` (자동 검사): 사진: Jamain, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:Fabric_inspection_machine_J1.jpg
+- `answer-24.jpg` (결과물): 사진: পাপৰি বৰা, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:Bamboo_Handicraft_2.jpg
