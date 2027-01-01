@@ -545,3 +545,7 @@ main#main .study-shell.term-detail,main#main .account-page{width:100%}
 .word-map-legend-item:focus-visible{outline:var(--border-width-md) solid var(--focus);outline-offset:0}
 .word-map-legend-item:disabled{color:var(--text-disabled);background:transparent;cursor:not-allowed}
 .word-map-legend li{padding:0}
+/* Zoom and whole-view buttons: the same surface as the panel, white on it. */
+.word-map-tools .word-map-tool{background:var(--neutral-90);color:var(--neutral-0);border:var(--border-width-sm) solid var(--neutral-80)}
+.word-map-tools .word-map-tool:hover{background:var(--neutral-80)}
+.word-map-tools .word-map-tool:focus-visible{outline:var(--border-width-md) solid var(--neutral-0);outline-offset:0}
