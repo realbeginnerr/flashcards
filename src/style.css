@@ -509,3 +509,5 @@ main#main .study-shell.term-detail,main#main .account-page{width:100%}
 .word-map-canvas{flex:1;width:100%;min-height:0;background:var(--background-inverse);touch-action:none;cursor:grab}
 .word-map-canvas:active{cursor:grabbing}
 @media(max-width:760px){.word-columns{grid-template-columns:minmax(0,1fr)}.word-map-side{grid-column:1;position:static}.word-column{grid-row:2}}
+/* Phone: the listen button sits at the left. */
+@media(max-width:760px){.wordbook .word-bar .start-actions{margin-left:0;justify-content:flex-start}}
