@@ -89,25 +89,35 @@ export function runGraph(canvas,graph,{onPick}){
   const drift=still||node===graph.held?0:3;
   return [(node.x+Math.sin(time/1400+node.phase)*drift-camera.x)*camera.scale+width/2,(node.y+Math.cos(time/1700+node.phase)*drift-camera.y)*camera.scale+height/2];
  };
+ // 밝기·크기·이름은 바로 바뀌지 않고 목표값을 따라 서서히 간다(0.3초쯤). 그래야 포커스가 끊겨 보이지 않는다.
+ let last=null;
  const draw=time=>{
+  const part=still||last===null?1:1-Math.exp(-Math.min(64,time-last)/110);last=time;
+  const ease=(item,key,goal)=>item[key]=item[key]===undefined?goal:item[key]+(goal-item[key])*part;
   context.clearRect(0,0,width,height);
   const focus=hover||selected,lit=node=>!focus||node===focus||focus.near.has(node);
-  for(const {a,b,kind} of graph.links){
-   const on=focus&&(a===focus||b===focus);
-   context.globalAlpha=on?.95:focus?.06:kind==='tree'?.28:.1;
-   context.strokeStyle=color(on?'--map-line-on':'--map-line');
-   context.lineWidth=on?2:1;
+  const stroke=(a,b,name,alpha,thick)=>{
+   if(alpha<.01)return;
+   context.globalAlpha=alpha;context.strokeStyle=color(name);context.lineWidth=thick;
    context.beginPath();context.moveTo(...screen(a,time));context.lineTo(...screen(b,time));context.stroke();
+  };
+  for(const link of graph.links){
+   const {a,b,kind}=link,on=Boolean(focus)&&(a===focus||b===focus);
+   // 보통 선은 흐려지고, 이어진 선은 그 위에 밝게 떠오른다.
+   stroke(a,b,'--map-line',ease(link,'base',on?0:focus?.06:kind==='tree'?.28:.1),1);
+   stroke(a,b,'--map-line-on',ease(link,'glow',on?.95:0),2);
   }
   const zoom=Math.min(1.6,Math.max(.7,camera.scale));
   context.textAlign='center';context.textBaseline='top';
   for(const node of graph.nodes){
-   const [x,y]=screen(node,time),radius=SIZE[node.kind]*zoom*(node===focus?1.5:1);
-   context.globalAlpha=lit(node)?1:.15;
+   const [x,y]=screen(node,time),light=ease(node,'light',lit(node)?1:.15),radius=SIZE[node.kind]*zoom*ease(node,'swell',node===focus?1.5:1);
+   context.globalAlpha=light;
    context.fillStyle=color(`--map-${node.family}`);
    context.beginPath();context.arc(x,y,radius,0,Math.PI*2);context.fill();
    // 낱말 이름은 확대했거나 지금 보고 있는 점과 이어졌을 때만 보인다.
-   if(node.kind==='word'&&camera.scale<1.1&&!(focus&&lit(node)))continue;
+   const name=ease(node,'name',node.kind!=='word'||camera.scale>=1.1||Boolean(focus&&lit(node))?1:0);
+   if(name<.01)continue;
+   context.globalAlpha=light*name;
    context.font=`${node.kind==='word'?400:600} 16px Pretendard, sans-serif`;
    context.fillStyle=color('--map-text');
    context.fillText(node.label,x,y+radius+4);
