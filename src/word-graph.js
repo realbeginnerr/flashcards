@@ -29,9 +29,9 @@ export function createGraph(groups,pairs,colours={}){
   const own=groups.filter(group=>group.category===category),ring=ringOf(own.length);
   own.forEach((group,at)=>{
    const angle=at/own.length*Math.PI*2;
-   // 카테고리와 이름이 같은 묶음 하나뿐이면 중심점에 단어를 바로 잇는다.
+   // 카테고리와 이름이 같은 묶음은 따로 점을 두지 않고 단어를 중심점에 바로 잇는다.
    let hub=centre;
-   if(!(own.length===1&&group.title===category)){
+   if(group.title!==category){
     hub={id:`group-${index}-${at}`,label:group.title,kind:'group',family:group.family,home,x:home.x+Math.cos(angle)*ring,y:home.y+Math.sin(angle)*ring};
     nodes.push(hub);links.push({a:centre,b:hub,length:ring-20,strength:.02,kind:'tree'});
    }

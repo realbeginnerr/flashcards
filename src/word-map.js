@@ -37,7 +37,7 @@ const MORE=[
  ['design','색·글자·그림','023 031 046 068 120 121'],
  ['design','디자인하는 사람','013 056 059'],
  ['figma','피그마','012 025 029 030 036 037 038 040 041 043 048 058 066 071 074 077 079 089 122 125 127 146'],
- ['ai','AI 도구','051 051-part-2 154 227 228 agent harness llm llm-wiki obsidian sop token'],
+ ['ai','AI 툴','051 051-part-2 154 227 228 agent harness llm llm-wiki obsidian sop token'],
  ['market','물건 팔기','007 008 024 076 099 116 117 181 182'],
  ['market','손님 찾아오게 하기','100 104 201 cohort seo geo satellite'],
  ['market','성과 재기','005 064 118 164 166 202 235'],
