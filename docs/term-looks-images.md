@@ -76,3 +76,5 @@ server.jpg는 대표님이 준 파일이며 출처를 확인하지 못했다.
 - `r101-look.jpg`: 사진: Jami (Wiki Ed), CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:SFSU_Wiki_Ed_Usability_testing_2.jpg
 - `r021-look.jpg`: 사진: State Library and Archives of Florida, 저작권 없음. https://commons.wikimedia.org/wiki/File:Billboard_advertisement_for_Miami_Beach_(8900864753).jpg
 - `r120-look.png`: 화면: FontForge developers, VulcanSphere, GPL. https://commons.wikimedia.org/wiki/File:FontForge_20200314_screenshot.png
+
+- `r017-look.png`, `r032-look.png`: 대표님이 2027-01-01(금)에 준 작업 화면 캡처.

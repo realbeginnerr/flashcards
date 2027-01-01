@@ -209,3 +209,11 @@ TERM_LOOKS['glossary-r005']={title:'방문 분석 화면은 이렇게 생겼어�
 TERM_LOOKS['glossary-r101']={title:'화면을 살펴보는 일은 이렇게 생겼어요',image:'r101-look.jpg',alt:'노트북 화면을 살펴보는 사람들',credit:'사진: Jami (Wiki Ed), CC BY-SA 4.0',creditUrl:'https://commons.wikimedia.org/wiki/File:SFSU_Wiki_Ed_Usability_testing_2.jpg'};
 TERM_LOOKS['glossary-r021']={title:'광고 대표 그림은 이렇게 생겼어요',image:'r021-look.jpg',alt:'마이애미 해변을 알리는 큰 광고판',credit:'사진: State Library and Archives of Florida, 저작권 없음',creditUrl:'https://commons.wikimedia.org/wiki/File:Billboard_advertisement_for_Miami_Beach_(8900864753).jpg'};
 TERM_LOOKS['glossary-r120']={title:'글꼴 파일을 만드는 화면은 이렇게 생겼어요',image:'r120-look.png',alt:'OTF 글꼴 파일을 연 글꼴 편집 화면',credit:'화면: FontForge developers, VulcanSphere, GPL',creditUrl:'https://commons.wikimedia.org/wiki/File:FontForge_20200314_screenshot.png'};
+
+// 대표님 작업 화면(r017, r032)과 직접 그린 그림.
+TERM_LOOKS['glossary-r017']={title:'콘텐츠 디자인 작업은 이렇게 생겼어요',image:'r017-look.png',alt:'SNS에 올릴 카드 여러 장을 디자인하는 작업 화면'};
+TERM_LOOKS['glossary-r032']={title:'상세페이지 디자인은 이렇게 생겼어요',image:'r032-look.png',alt:'크림 상세페이지 시안 세 개를 나란히 둔 작업 화면'};
+TERM_LOOKS['glossary-r111']={title:'BS는 이렇게 해요',image:'r111-look.svg',alt:'1조는 A안만, 2조는 B안만 써 보는 그림'};
+TERM_LOOKS['glossary-r112']={title:'WS는 이렇게 해요',image:'r112-look.svg',alt:'같은 사람이 A안을 쓴 뒤 B안도 써 보는 그림'};
+TERM_LOOKS['glossary-r121']={title:'TTF는 이렇게 생겼어요',image:'r121-look.svg',alt:'TTF 글꼴 파일과 점과 선으로 그린 글자'};
+TERM_LOOKS['glossary-r132']={title:'코딩 스킴은 이렇게 생겼어요',image:'r132-look.svg',alt:'이름표와 붙이는 기준을 적은 표'};
