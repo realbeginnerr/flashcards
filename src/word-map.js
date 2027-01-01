@@ -53,12 +53,12 @@ const miniature=groups=>{
  return `<svg class="word-map-mini" viewBox="0 0 200 160" aria-hidden="true">${parts}<circle cx="100" cy="80" r="6" class="map-root"/></svg>`;
 };
 
-export function wordMapMarkup(terms){
+export function wordMapMarkup(terms,filters=''){
  const groups=graphGroups(terms),words=groups.flatMap(group=>group.words);
  if(!words.length)return '';
  return `<aside class="word-map-side"><button type="button" class="word-map-preview" data-map-open aria-haspopup="dialog" aria-label="개발 단어 지도 크게 보기">${miniature(groups)}</button></aside>
  <dialog class="word-map-dialog" aria-labelledby="word-map-title"><div class="word-map-head"><h2 id="word-map-title">개발 단어 지도</h2><button type="button" class="word-map-close" data-map-close aria-label="닫기">×</button></div>
- <div class="word-map-bar"><input type="search" class="word-map-search" list="word-map-list" placeholder="단어 찾기" aria-label="단어 찾기"><datalist id="word-map-list">${words.map(word=>`<option value="${escape(word.term)}"></option>`).join('')}</datalist><button type="button" class="word-map-tool" data-map-zoom="1.3" aria-label="확대">+</button><button type="button" class="word-map-tool" data-map-zoom="0.77" aria-label="축소">−</button><button type="button" class="word-map-tool" data-map-reset>전체 보기</button><div class="word-map-note" role="status"></div></div>
+ <div class="word-map-bar">${filters}<input type="search" class="word-map-search" list="word-map-list" placeholder="단어 찾기" aria-label="단어 찾기"><datalist id="word-map-list">${words.map(word=>`<option value="${escape(word.term)}"></option>`).join('')}</datalist><button type="button" class="word-map-tool" data-map-zoom="1.3" aria-label="확대">+</button><button type="button" class="word-map-tool" data-map-zoom="0.77" aria-label="축소">−</button><button type="button" class="word-map-tool" data-map-reset>전체 보기</button><div class="word-map-note" role="status"></div></div>
  <canvas class="word-map-canvas" role="img" aria-label="개발 단어가 이어진 그림. 단어 찾기 칸에서 단어를 고를 수 있어요."></canvas></dialog>`;
 }
 
@@ -79,20 +79,31 @@ const HINT='<p>점을 끌어 보세요. 마우스 휠로 확대하고, 점을 �
 
 // getData는 지금 화면의 단어 목록과 관련 단어를 돌려준다.
 export function watchWordMap(doc,getData){
- let graph=null;
- const open=dialog=>{
-  const {terms,related}=getData(),groups=graphGroups(terms);
-  const pairs=groups.flatMap(group=>group.words).flatMap(word=>connected(doc,terms,related,word.id).map(other=>[word.id,other]));
+ let graph=null,pairs=[];
+ // 위쪽에서 고른 묶음·레벨·미암기 조건에 맞는 단어만 남겨 다시 그린다.
+ const draw=dialog=>{
+  const {terms,levels={},ratings={}}=getData();
+  const chosen=key=>dialog.querySelector(`[data-filter="${key}"] [aria-selected="true"]`)?.dataset.value??'전체';
+  const title=chosen('map-group'),level=chosen('map-level'),unknownOnly=dialog.querySelector('#map-unknown')?.checked;
+  const groups=graphGroups(terms).filter(group=>title==='전체'||group.title===title).map(group=>({...group,words:group.words.filter(word=>(level==='전체'||`Lv${levels[word.id]}`===level)&&(!unknownOnly||ratings[word.id]!=='known'))})).filter(group=>group.words.length);
   const note=dialog.querySelector('.word-map-note');
-  note.innerHTML=HINT;
-  dialog.showModal?.();
+  note.innerHTML=groups.length?HINT:'<p>조건에 맞는 단어가 없어요.</p>';
+  graph?.stop();
   graph=runGraph(dialog.querySelector('canvas'),createGraph(groups,pairs),{onPick:node=>{
    if(!node){note.innerHTML=HINT;return;}
    const count=[...node.near].filter(other=>other.kind==='word').length;
    note.innerHTML=`<p><strong>${escape(node.label)}</strong> · 이어진 단어 ${count}개</p>${node.kind==='word'?`<a class="word-map-open" href="#/term/${encodeURIComponent(node.id)}" target="_blank" rel="noopener">단어 카드 열기</a>`:''}`;
   }});
+ };
+ const open=dialog=>{
+  const {terms,related}=getData();
+  pairs=graphGroups(terms).flatMap(group=>group.words).flatMap(word=>connected(doc,terms,related,word.id).map(other=>[word.id,other]));
+  dialog.showModal?.();
+  draw(dialog);
   dialog.addEventListener('close',()=>{graph?.stop();graph=null;},{once:true});
  };
+ doc.addEventListener('mapfilter',event=>{const dialog=event.target.closest('.word-map-dialog');if(dialog&&graph)draw(dialog);});
+ doc.addEventListener('change',event=>{if(event.target.id==='map-unknown'&&graph)draw(event.target.closest('.word-map-dialog'));});
  doc.addEventListener('click',event=>{
   const target=event.target;
   if(target.closest?.('[data-map-open]')){const dialog=doc.querySelector('.word-map-dialog');if(dialog&&!graph)open(dialog);return;}
