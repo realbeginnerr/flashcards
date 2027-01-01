@@ -3,6 +3,8 @@ import {linkTerms} from './term-links.js';
 import {createGraph,runGraph} from './word-graph.js';
 
 export const MAP_CATEGORY='개발';
+// 카테고리 중심점의 색
+const CATEGORY_COLOUR={'개발':'root','UX/UI 디자인':'design','피그마':'figma','AI 툴':'ai','마케팅':'market'};
 const ids=text=>text.split(' ').map(id=>/^\d/.test(id)?`glossary-r${id}`:`added-${id}`);
 // 윗줄은 누른 것이 전해지는 순서(화면 → 연결 → 서버 → 데이터), 아랫줄은 만드는 일이다.
 const FLOW=[
@@ -45,25 +47,28 @@ const MORE=[
 // 묶음에 적지 않은 새 단어는 '그 밖의 단어'에 저절로 들어간다.
 export function graphGroups(terms){
  const left=new Map(terms.map(term=>[term.id,term]));
- const take=(family,title,list,only)=>({family,title,words:ids(list).flatMap(id=>{const word=left.get(id);if(!word||(only&&!word.categories.includes(only)))return [];left.delete(id);return [word];})});
+ const owner={design:'UX/UI 디자인',figma:'피그마',ai:'AI 툴',market:'마케팅'};
+ const take=(family,title,list,only)=>({family,title,category:only??owner[family],words:ids(list).flatMap(id=>{const word=left.get(id);if(!word||(only&&!word.categories.includes(only)))return [];left.delete(id);return [word];})});
  const family=['screen','link','server','data'];
  const groups=[
   ...FLOW.flatMap((column,index)=>column[1].map(([title,list])=>take(family[index],title,list,MAP_CATEGORY))),
   ...WORK.map(([title,list])=>take(title==='AI에게 맡기기'?'ai':'work',title,list,MAP_CATEGORY)),
   ...MORE.map(([colour,title,list])=>take(colour,title,list)),
  ];
- if(left.size)groups.push({family:'work',title:'그 밖의 단어',words:[...left.values()]});
+ for(const category of new Set([...left.values()].map(word=>word.categories[0])))groups.push({family:'work',title:'그 밖의 단어',category,words:[...left.values()].filter(word=>word.categories[0]===category)});
  return groups.filter(group=>group.words.length);
 }
 
-// 미리보기는 실제 묶음 수와 크기를 따른 작은 별자리 그림이다.
+// 미리보기는 카테고리마다 중심을 둔 작은 별자리 그림이다.
 const miniature=groups=>{
- const parts=groups.map((group,index)=>{
-  const angle=index/groups.length*Math.PI*2,x=100+Math.cos(angle)*56,y=80+Math.sin(angle)*46;
-  const dots=group.words.slice(0,9).map((word,at)=>{const turn=at*2.4+index,far=9+at*1.6;const dx=(x+Math.cos(turn)*far).toFixed(1),dy=(y+Math.sin(turn)*far).toFixed(1);return `<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${dx}" y2="${dy}"/><circle cx="${dx}" cy="${dy}" r="2" class="map-${group.family}"/>`;}).join('');
-  return `<line x1="100" y1="80" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>${dots}<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" class="map-${group.family}"/>`;
+ const categories=[...new Set(groups.map(group=>group.category))];
+ const parts=categories.map((category,index)=>{
+  const angle=index/categories.length*Math.PI*2-Math.PI/2,x=100+Math.cos(angle)*62,y=82+Math.sin(angle)*52;
+  const words=groups.filter(group=>group.category===category).flatMap(group=>group.words.map(()=>group.family));
+  const dots=words.slice(0,28).map((family,at)=>{const turn=at*2.4,far=6+Math.sqrt(at)*4.6;const dx=(x+Math.cos(turn)*far).toFixed(1),dy=(y+Math.sin(turn)*far).toFixed(1);return `<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${dx}" y2="${dy}"/><circle cx="${dx}" cy="${dy}" r="2" class="map-${family}"/>`;}).join('');
+  return `${dots}<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" class="map-${CATEGORY_COLOUR[category]??'work'}"/>`;
  }).join('');
- return `<svg class="word-map-mini" viewBox="0 0 200 160" aria-hidden="true">${parts}<circle cx="100" cy="80" r="6" class="map-root"/></svg>`;
+ return `<svg class="word-map-mini" viewBox="0 0 200 164" aria-hidden="true">${parts}</svg>`;
 };
 
 // 단어장에는 새 창 링크(그림)를 함께 두고, 지도 전용 화면(#/map)에는 지도만 둔다.
@@ -104,10 +109,10 @@ export function watchWordMap(doc,getData){
   const note=dialog.querySelector('.word-map-note');
   note.innerHTML=groups.length?HINT:'<p>조건에 맞는 단어가 없어요.</p>';
   graph?.stop();
-  graph=runGraph(dialog.querySelector('canvas'),createGraph(groups,pairs),{onPick:node=>{
+  graph=runGraph(dialog.querySelector('canvas'),createGraph(groups,pairs,CATEGORY_COLOUR),{onPick:node=>{
    if(!node){note.innerHTML=HINT;return;}
    const count=[...node.near].filter(other=>other.kind==='word').length;
-   note.innerHTML=`<p><strong>${escape(node.label)}</strong> · 이어진 단어 ${count}개</p>${node.kind==='word'?`<a class="word-map-open" href="#/term/${encodeURIComponent(node.id)}" target="_blank" rel="noopener">단어 카드 열기</a>`:''}`;
+   note.innerHTML=`<p><strong>${escape(node.label)}</strong> ${count?` · 이어진 단어 ${count}개`:''}</p>${node.kind==='word'?`<a class="word-map-open" href="#/term/${encodeURIComponent(node.id)}" target="_blank" rel="noopener">단어 카드 열기</a>`:''}`;
   }});
  };
  const open=dialog=>{

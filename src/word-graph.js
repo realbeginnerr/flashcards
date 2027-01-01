@@ -1,16 +1,28 @@
 // 옵시디언처럼 움직이는 단어 그래프: 점끼리 밀고 선이 당기는 계산과, 캔버스에 그리고 끌고 확대하는 동작.
 
-// groups: [{title, family, words:[{id,term}]}], pairs: [[id,id]]
-export function createGraph(groups,pairs){
- const nodes=[{id:'root',label:'단어',kind:'root',family:'root',x:0,y:0}],links=[];
- const ring=Math.max(320,groups.length*36);
- groups.forEach((group,index)=>{
-  const angle=index/groups.length*Math.PI*2,hub={id:`group-${index}`,label:group.title,kind:'group',family:group.family,x:Math.cos(angle)*ring,y:Math.sin(angle)*ring};
-  nodes.push(hub);links.push({a:nodes[0],b:hub,length:ring-20,strength:.02,kind:'tree'});
-  group.words.forEach((word,at)=>{
-   const turn=at*2.4,radius=30+at*5;
-   const node={id:word.id,label:word.term,kind:'word',family:group.family,x:hub.x+Math.cos(turn)*radius,y:hub.y+Math.sin(turn)*radius};
-   nodes.push(node);links.push({a:hub,b:node,length:80,strength:.08,kind:'tree'});
+// groups: [{title, family, category, words:[{id,term}]}], pairs: [[id,id]], colours: {category: family}
+// 카테고리마다 중심점을 두고, 그 둘레에 묶음과 단어를 놓는다. 모두를 묶는 점은 두지 않는다.
+export function createGraph(groups,pairs,colours={}){
+ const nodes=[],links=[],categories=[...new Set(groups.map(group=>group.category))];
+ categories.forEach((category,index)=>{
+  const turn=index/categories.length*Math.PI*2-Math.PI/2,far=categories.length>1?850:0;
+  const home={x:Math.cos(turn)*far,y:Math.sin(turn)*far};
+  const centre={id:`category-${index}`,label:category,kind:'category',family:colours[category]??'work',home,...home};
+  nodes.push(centre);
+  const own=groups.filter(group=>group.category===category),ring=Math.max(240,own.length*34);
+  own.forEach((group,at)=>{
+   const angle=at/own.length*Math.PI*2;
+   // 카테고리와 이름이 같은 묶음 하나뿐이면 중심점에 단어를 바로 잇는다.
+   let hub=centre;
+   if(!(own.length===1&&group.title===category)){
+    hub={id:`group-${index}-${at}`,label:group.title,kind:'group',family:group.family,home,x:home.x+Math.cos(angle)*ring,y:home.y+Math.sin(angle)*ring};
+    nodes.push(hub);links.push({a:centre,b:hub,length:ring-20,strength:.02,kind:'tree'});
+   }
+   group.words.forEach((word,n)=>{
+    const spin=n*2.4,radius=30+n*5;
+    nodes.push({id:word.id,label:word.term,kind:'word',family:group.family,home,x:hub.x+Math.cos(spin)*radius,y:hub.y+Math.sin(spin)*radius});
+    links.push({a:hub,b:nodes.at(-1),length:80,strength:.08,kind:'tree'});
+   });
   });
  });
  const byId=new Map(nodes.map((node,index)=>[node.id,Object.assign(node,{vx:0,vy:0,phase:index*1.7,near:new Set()})]));
@@ -44,13 +56,15 @@ export function tick(graph){
  }
  for(const node of nodes){
   if(node===graph.held){node.vx=node.vy=0;continue;}
-  node.vx=(node.vx-node.x*.002*alpha)*.82;node.vy=(node.vy-node.y*.002*alpha)*.82;
+  // 중심점은 제자리를 지키고, 나머지는 제 카테고리 쪽으로 살짝 당겨져 서로 섞이지 않는다.
+  const hold=(node.kind==='category'?.02:.0006)*alpha;
+  node.vx=(node.vx-(node.x-node.home.x)*hold)*.82;node.vy=(node.vy-(node.y-node.home.y)*hold)*.82;
   node.x+=node.vx;node.y+=node.vy;
  }
  graph.alpha*=.99;
 }
 
-const SIZE={root:18,group:12,word:5};
+const SIZE={category:18,group:12,word:5};
 
 // onPick(node|null)는 누른 점을 알려 준다. 돌려주는 값으로 밖에서 단어를 고르고 확대하고 멈춘다.
 export function runGraph(canvas,graph,{onPick}){
