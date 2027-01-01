@@ -77,8 +77,8 @@ export function wordMapMarkup(terms,filters='',{preview=true}={}){
  if(!words.length)return '';
  return `${preview?`<aside class="word-map-side"><a class="word-map-preview" href="#/map" target="_blank" rel="noopener" aria-label="단어 지도 새 창으로 보기">${miniature(groups)}</a></aside>`:''}
  <dialog class="word-map-dialog" aria-labelledby="word-map-title"><button type="button" class="word-map-close" data-map-close aria-label="닫기">×</button>
- <div class="word-map-panel"><h2 id="word-map-title">단어 지도</h2>
- <div class="word-map-bar">${filters}<input type="search" class="word-map-search" list="word-map-list" placeholder="단어 찾기" aria-label="단어 찾기"><datalist id="word-map-list">${words.map(word=>`<option value="${escape(word.term)}"></option>`).join('')}</datalist><div class="word-map-note" role="status"></div></div></div>
+ <div class="word-map-panel"><input type="search" class="word-map-search" list="word-map-list" placeholder="단어 찾기" aria-label="단어 찾기"><h2 id="word-map-title">단어 지도</h2>
+ <div class="word-map-bar">${filters}<datalist id="word-map-list">${words.map(word=>`<option value="${escape(word.term)}"></option>`).join('')}</datalist><div class="word-map-note" role="status"></div></div></div>
  <canvas class="word-map-canvas" role="img" aria-label="단어가 이어진 그림. 단어 찾기 칸에서 단어를 고를 수 있어요."></canvas><div class="word-map-tools"><button type="button" class="word-map-tool" data-map-zoom="1.3" aria-label="확대">+</button><button type="button" class="word-map-tool" data-map-zoom="0.77" aria-label="축소">−</button><button type="button" class="word-map-tool" data-map-reset>전체 보기</button></div></dialog>`;
 }
 
