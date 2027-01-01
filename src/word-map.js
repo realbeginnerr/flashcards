@@ -75,7 +75,7 @@ export function connected(doc,terms,related,id){
  return [...found].filter(other=>inMap.has(other));
 }
 
-const HINT='<p>점을 끌어 보세요. 마우스 휠로 확대하고, 점을 누르면 이어진 단어만 밝아져요.</p>';
+const HINT='';
 
 // getData는 지금 화면의 단어 목록과 관련 단어를 돌려준다.
 export function watchWordMap(doc,getData){
