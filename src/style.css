@@ -436,7 +436,7 @@ main#main .study-shell.term-detail,main#main .account-page{width:100%}
 .word-filter{display:flex;align-items:center;gap:var(--space-03);color:var(--text-secondary)}
 .word-filter .cds-dropdown{width:160px}
 /* Phone: the filters stay on one line and scroll sideways, with no scroll bar. */
-@media(max-width:760px){.word-filters{flex-wrap:nowrap;overflow-x:auto;width:100%;min-width:0;scrollbar-width:none}.word-filters::-webkit-scrollbar{display:none}.word-filters>*{flex:none;white-space:nowrap}.word-filters .cds-dropdown-list{position:fixed;right:auto}}
+@media(max-width:760px){.word-filters{flex-wrap:nowrap;overflow-x:auto;user-select:none;width:100%;min-width:0;scrollbar-width:none}.word-filters::-webkit-scrollbar{display:none}.word-filters>*{flex:none;white-space:nowrap}.word-filters .cds-dropdown-list{position:fixed;right:auto}}
 .word-empty{margin:0;padding:var(--space-07);background:var(--background);color:var(--text-secondary)}
 /* A card is as tall as what is written on it. The 440px floor belonged to the two-faced card. */
 .flashcard.back{min-height:0}

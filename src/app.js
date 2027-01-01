@@ -494,6 +494,22 @@ function redrawFilters(focus){
 }
 // A list placed on the screen would not follow a scroll, so scrolling closes it.
 document.addEventListener('scroll',()=>main.querySelectorAll('[data-filter]').forEach(box=>{const list=box.querySelector('.cds-dropdown-list');if(!list.hidden&&window.getComputedStyle(list).position==='fixed')filterOpen(box,false);}),{capture:true,passive:true});
+// A browser scrolls a row by touch or wheel, not by a mouse drag, so the filter row gets that here.
+let rowDrag=null,rowDragged=false;
+document.addEventListener('pointerdown',ev=>{
+ rowDragged=false;
+ const row=ev.pointerType==='mouse'&&ev.button===0&&ev.target.closest?.('.word-filters');
+ rowDrag=row&&row.scrollWidth>row.clientWidth?{row,x:ev.clientX,left:row.scrollLeft}:null;
+});
+document.addEventListener('pointermove',ev=>{
+ if(!rowDrag)return;
+ const moved=ev.clientX-rowDrag.x;
+ if(Math.abs(moved)>4)rowDragged=true;
+ if(rowDragged)rowDrag.row.scrollLeft=rowDrag.left-moved;
+});
+document.addEventListener('pointerup',()=>{rowDrag=null;});
+// The press that ends a drag is not a choice.
+document.addEventListener('click',ev=>{if(!rowDragged)return;rowDragged=false;ev.preventDefault();ev.stopPropagation();},{capture:true});
 function filterChoose(box,value){
  const key=box.dataset.filter;
  if(key==='category')wordFilter=value;else if(key==='level')wordLevel=value;else wordSort=value;
