@@ -499,7 +499,7 @@ main#main .study-shell.term-detail,main#main .account-page{width:100%}
 .word-map-dialog[open]{display:grid;grid-template-columns:280px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
 .word-map-panel{display:flex;flex-direction:column;gap:var(--space-05);min-height:0;overflow-y:auto;padding:var(--space-05);border-right:var(--border-width-sm) solid var(--border-subtle)}
 .word-map-panel h2{margin:0;font-size:var(--type-heading-03-size);line-height:var(--type-heading-03-line)}
-.word-map-close{position:absolute;top:0;right:0;z-index:1;width:var(--control-height-lg);height:var(--control-height-lg);background:transparent;border:0;color:var(--map-text);font-size:var(--type-heading-04-size);cursor:pointer}
+.word-map-close{position:absolute;top:var(--space-05);right:var(--space-05);z-index:1;width:var(--control-height-lg);height:var(--control-height-lg);background:transparent;border:0;color:var(--map-text);font-size:var(--type-heading-04-size);cursor:pointer}
 .word-map-close:hover{background:var(--layer-inverse-01)}
 .word-map-bar{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:var(--space-03);font-size:var(--type-body-size)}
 .word-map-bar .word-filters{flex-direction:column;width:100%;gap:var(--space-03)}.word-map-bar .word-filter .cds-dropdown{width:100%}.word-map-bar .word-filter{width:100%}.word-map-bar .word-map-search{width:100%}
