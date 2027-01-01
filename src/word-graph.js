@@ -72,17 +72,20 @@ export function runGraph(canvas,graph,{onPick}){
   return {scale:Math.min(1.4,Math.max(.25,Math.min(width/(right-left+120),height/(bottom-top+120)))),x:(left+right)/2,y:(top+bottom)/2};
  };
  // 다가가고 물러나는 모습이 보이게 화면을 천천히 옮긴다. 목표는 움직이는 점을 따라 매번 다시 읽는다.
- const GLIDE=700;
  const glide=target=>{
   if(still){Object.assign(camera,target());return;}
-  move={target,from:{...camera},start:null};
+  const to=target(),away=Math.hypot(to.x-camera.x,to.y-camera.y)*Math.max(camera.scale,to.scale),grow=Math.abs(Math.log2(to.scale/camera.scale));
+  // 멀리 가거나 크게 확대할수록 오래 걸린다(0.8~1.4초).
+  move={target,from:{...camera},start:null,time:Math.min(1400,800+away*.6+grow*150)};
  };
  const step=time=>{
   if(!move)return;
   move.start??=time;
-  const part=Math.min(1,(time-move.start)/GLIDE),eased=part<.5?4*part**3:1-(-2*part+2)**3/2,to=move.target(),{from}=move;
-  camera.x=from.x+(to.x-from.x)*eased;camera.y=from.y+(to.y-from.y)*eased;
+  const part=Math.min(1,(time-move.start)/move.time),eased=(1-Math.cos(Math.PI*part))/2,to=move.target(),{from}=move;
   camera.scale=from.scale*(to.scale/from.scale)**eased;
+  // 이동은 화면에서 본 거리로 계산해, 확대 중에도 목표가 일정하게 가운데로 온다.
+  const left=(1-eased)*from.scale/camera.scale;
+  camera.x=to.x-(to.x-from.x)*left;camera.y=to.y-(to.y-from.y)*left;
   if(part===1)move=null;
  };
  const screen=(node,time)=>{
