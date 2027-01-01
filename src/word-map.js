@@ -123,10 +123,18 @@ export function watchWordMap(doc,getData){
    note.innerHTML=`<p><strong>${escape(node.label)}</strong> ${count?` · 이어진 단어 ${count}개`:''}</p>${node.kind==='word'?`<a class="word-map-open" href="#/term/${encodeURIComponent(node.id)}" target="_blank" rel="noopener">단어 카드 열기</a>`:''}`;
   }});
  };
- const open=dialog=>{
+ // 이어진 단어 찾기는 시간이 걸린다. 조금씩 나눠 계산해 그동안 로딩 모양이 멈추지 않게 한다.
+ const open=async dialog=>{
   const {terms,related}=getData();
-  // 이어진 단어 찾기는 시간이 걸려, 단어 목록이 같으면 다시 계산하지 않는다.
-  if(cache!==terms){cache=terms;pairs=terms.flatMap(word=>connected(doc,terms,related,word.id).map(other=>[word.id,other]));}
+  if(cache!==terms){
+   const found=[];
+   for(let index=0;index<terms.length;index++){
+    if(index%10===0)await new Promise(resolve=>doc.defaultView.setTimeout(resolve));
+    for(const other of connected(doc,terms,related,terms[index].id))found.push([terms[index].id,other]);
+   }
+   cache=terms;pairs=found;
+  }
+  if(!dialog.isConnected)return;
   dialog.showModal?.();
   draw(dialog);
   dialog.addEventListener('close',()=>{graph?.stop();graph=null;},{once:true});
@@ -146,5 +154,5 @@ export function watchWordMap(doc,getData){
   const found=name&&getData().terms.find(term=>term.term.toLowerCase()===name);
   if(found)graph?.focus(found.id);
  });
- return {open:()=>{const dialog=doc.querySelector('.word-map-dialog');if(!dialog)return null;graph?.stop();graph=null;open(dialog);return dialog;}};
+ return {open:()=>{const dialog=doc.querySelector('.word-map-dialog');if(!dialog)return null;graph?.stop();graph=null;return {dialog,ready:open(dialog)};}};
 }

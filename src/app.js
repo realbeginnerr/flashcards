@@ -1034,13 +1034,21 @@ async function openPageStudy(){
 async function openMapPage(){
  session=null;dirty=false;
  const requestedHash=location.hash;
- render('<section class="empty-state"><h1 tabindex="-1">단어 지도</h1><p role="status">단어를 불러오는 중이에요.</p></section>');
- try{await ensureStudyData();}
- catch(error){if(location.hash===requestedHash)main.querySelector('[role="status"]').textContent=error.message;return;}
- if(location.hash!==requestedHash)return;
- render(`<div class="home-sections wordbook"><h1 class="sr-only" tabindex="-1">단어 지도</h1>${wordMapMarkup(terms,mapFilters(),{preview:false})}</div>`,{wide:true});
- // Closing the map closes its window; a window the browser will not close shows the word list instead.
- wordMap.open()?.addEventListener('close',()=>{window.close();window.setTimeout(()=>{if(location.hash==='#/map')location.hash='#/study';},200);},{once:true});
+ // The loading cover is as dark and as large as the map that follows, so no other screen shows in between.
+ const cover=`<div class="map-loading"><div role="status">${loadingMarkup('지도를 불러오는 중이에요.')}</div></div>`;
+ render(`<h1 class="sr-only" tabindex="-1">단어 지도</h1>${cover}`);
+ const stopWatching=watchWait(main.querySelector('.map-loading [role="status"]'));
+ try{
+  await ensureStudyData();
+  if(location.hash!==requestedHash)return;
+  render(`<div class="home-sections wordbook"><h1 class="sr-only" tabindex="-1">단어 지도</h1>${wordMapMarkup(terms,mapFilters(),{preview:false})}</div>${cover}`,{wide:true});
+  const map=wordMap.open();
+  // Closing the map closes its window; a window the browser will not close shows the word list instead.
+  map.dialog.addEventListener('close',()=>{window.close();window.setTimeout(()=>{if(location.hash==='#/map')location.hash='#/study';},200);},{once:true});
+  await map.ready;
+  main.querySelector('.map-loading')?.remove();
+ }catch(error){if(location.hash===requestedHash){const status=main.querySelector('.map-loading [role="status"]');if(status)status.textContent=error.message;}}
+ finally{stopWatching();}
 }
 // 단어장 (#/study): load the words, then show the category screen. 학습 시작 / 틀린 단어 복습 start the cards.
 async function openStudy(){
