@@ -30,7 +30,8 @@ export function createGraph(groups,pairs,colours={}){
  for(const [from,to] of pairs){
   const a=byId.get(from),b=byId.get(to),key=[from,to].sort().join(' ');
   if(!a||!b||a===b||seen.has(key))continue;
-  seen.add(key);links.push({a,b,length:180,strength:.002,kind:'related'});
+  // 카테고리를 넘는 선은 보이기만 하고 당기지 않는다. 당기면 무리가 가운데로 끌려와 섞인다.
+  seen.add(key);links.push({a,b,length:180,strength:a.home===b.home?.002:0,kind:'related'});
  }
  for(const {a,b} of links){a.near.add(b);b.near.add(a);}
  return {nodes,links,byId,alpha:1,held:null};

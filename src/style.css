@@ -519,7 +519,7 @@ main#main .study-shell.term-detail,main#main .account-page{width:100%}
 .word-map-tools{position:absolute;right:var(--space-06);bottom:var(--space-06);display:flex;gap:var(--space-03)}
 /* The search field is the first thing of the panel; on a phone it leaves room for the close button. */
 .word-map-panel>.word-map-search{flex:none;width:100%}
-@media(max-width:760px){.word-map-panel>.word-map-search{width:calc(100% - var(--control-height-lg) - var(--space-05))}}
+@media(max-width:760px){.word-map-panel>input.word-map-search{width:calc(100% - var(--control-height-lg) - var(--space-05))}}
 /* Carbon disabled dropdown; an option kept out of the list stays out. */
 .cds-dropdown-field:disabled{color:var(--text-disabled);border-bottom-color:transparent;cursor:not-allowed}
 .cds-dropdown-field:disabled:hover{background:var(--background)}
