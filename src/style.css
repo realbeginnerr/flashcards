@@ -536,3 +536,6 @@ main#main .study-shell.term-detail,main#main .account-page{width:100%}
 .map-loading{position:fixed;inset:0;z-index:var(--z-toast);display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--background-inverse);color:var(--text-inverse)}
 .map-loading .loading-text,.map-loading button{color:var(--text-inverse)}
 .map-loading .spinner{border-color:var(--layer-inverse-01);border-top-color:var(--text-inverse)}
+/* The panel is a dark surface a step lighter than the map: the role colors are turned light inside it only. */
+.word-map-panel{color-scheme:dark;--background:var(--neutral-90);--layer-hover:var(--neutral-80);--text-primary:var(--neutral-0);--text-secondary:var(--neutral-40);--text-disabled:var(--neutral-60);--border-subtle:var(--neutral-80);--border-strong:var(--neutral-60);--border-control:var(--neutral-60);--interactive:var(--neutral-50);--focus:var(--neutral-0);--link-term:var(--map-screen);background:var(--background);color:var(--text-primary)}
+.word-map-close{color:var(--map-text)}
