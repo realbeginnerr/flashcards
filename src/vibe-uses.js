@@ -282,4 +282,5 @@ AI에게 "버튼 색을 #18221F로 해 줘."라고 말해요. 그러면 내가 �
  'glossary-r234':"글에 적은 기호가 이상하게 사라지거나 깨질 때 이 말을 보게 돼요.\n나는 AI에게 \"손님이 적은 글을 안전하게 이스케이프해 줘.\"라고 말해요.",
 
 };
-export const VIBE_USES=Object.fromEntries(Object.entries(BODIES).map(([id,body])=>[id,body===SAME?SAME:`${LEAD}\n${body}`]));
+// 한 문단이므로 본문의 줄바꿈은 빈칸으로 이어 보여 준다(작성 가이드 '문단 안 줄바꿈 없음').
+export const VIBE_USES=Object.fromEntries(Object.entries(BODIES).map(([id,body])=>[id,body===SAME?SAME:`${LEAD} ${body.replace(/\n/g,' ')}`]));
