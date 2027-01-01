@@ -57,7 +57,7 @@ export function runGraph(canvas,graph,{onPick}){
  const still=view.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  const style=view.getComputedStyle(canvas),color=name=>style.getPropertyValue(name).trim()||'gray';
  const camera={x:0,y:0,scale:1},pointers=new Map();
- let width=0,height=0,frame=0,hover=null,selected=null,down=null,pinch=0;
+ let width=0,height=0,frame=0,hover=null,selected=null,down=null,pinch=0,move=null;
  for(let i=0;i<(still?400:120);i++)tick(graph);
 
  const resize=()=>{
@@ -66,11 +66,24 @@ export function runGraph(canvas,graph,{onPick}){
   canvas.width=width*ratio;canvas.height=height*ratio;
   context.setTransform(ratio,0,0,ratio,0,0);
  };
- const fit=()=>{
+ const whole=()=>{
   const xs=graph.nodes.map(node=>node.x),ys=graph.nodes.map(node=>node.y);
   const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys);
-  camera.scale=Math.min(1.4,Math.max(.25,Math.min(width/(right-left+120),height/(bottom-top+120))));
-  camera.x=(left+right)/2;camera.y=(top+bottom)/2;
+  return {scale:Math.min(1.4,Math.max(.25,Math.min(width/(right-left+120),height/(bottom-top+120)))),x:(left+right)/2,y:(top+bottom)/2};
+ };
+ // 다가가고 물러나는 모습이 보이게 화면을 천천히 옮긴다. 목표는 움직이는 점을 따라 매번 다시 읽는다.
+ const GLIDE=700;
+ const glide=target=>{
+  if(still){Object.assign(camera,target());return;}
+  move={target,from:{...camera},start:null};
+ };
+ const step=time=>{
+  if(!move)return;
+  move.start??=time;
+  const part=Math.min(1,(time-move.start)/GLIDE),eased=part<.5?4*part**3:1-(-2*part+2)**3/2,to=move.target(),{from}=move;
+  camera.x=from.x+(to.x-from.x)*eased;camera.y=from.y+(to.y-from.y)*eased;
+  camera.scale=from.scale*(to.scale/from.scale)**eased;
+  if(part===1)move=null;
  };
  const screen=(node,time)=>{
   const drift=still||node===graph.held?0:3;
@@ -101,7 +114,7 @@ export function runGraph(canvas,graph,{onPick}){
   }
   context.globalAlpha=1;
  };
- const loop=time=>{tick(graph);draw(time);frame=view.requestAnimationFrame(loop);};
+ const loop=time=>{tick(graph);step(time);draw(time);frame=view.requestAnimationFrame(loop);};
 
  const point=event=>{const box=canvas.getBoundingClientRect();return [event.clientX-box.left,event.clientY-box.top];};
  const nodeAt=([x,y])=>{
@@ -110,12 +123,14 @@ export function runGraph(canvas,graph,{onPick}){
   return best;
  };
  const zoomAt=(factor,[x,y]=[width/2,height/2])=>{
+  move=null;
   const next=Math.min(4,Math.max(.2,camera.scale*factor)),wx=(x-width/2)/camera.scale+camera.x,wy=(y-height/2)/camera.scale+camera.y;
   camera.scale=next;camera.x=wx-(x-width/2)/next;camera.y=wy-(y-height/2)/next;
  };
  const pick=node=>{selected=node;onPick(node);};
  const handlers={
   pointerdown:event=>{
+   move=null;
    canvas.setPointerCapture?.(event.pointerId);
    const at=point(event);pointers.set(event.pointerId,at);
    if(pointers.size>1){const [a,b]=[...pointers.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1]);graph.held=null;down=null;return;}
@@ -147,12 +162,12 @@ export function runGraph(canvas,graph,{onPick}){
  for(const [name,handler] of Object.entries(handlers))canvas.addEventListener(name,handler,{passive:false});
  const onResize=()=>resize();
  view.addEventListener('resize',onResize);
- resize();fit();frame=view.requestAnimationFrame(loop);
+ resize();Object.assign(camera,whole());frame=view.requestAnimationFrame(loop);
 
  return {
   zoom:factor=>zoomAt(factor),
-  reset:()=>{pick(null);fit();graph.alpha=Math.max(graph.alpha,.5);},
-  focus:id=>{const node=graph.byId.get(id);if(!node)return;camera.x=node.x;camera.y=node.y;camera.scale=Math.max(camera.scale,1.4);pick(node);},
+  reset:()=>{pick(null);glide(whole);},
+  focus:id=>{const node=graph.byId.get(id);if(!node)return;const scale=Math.max(camera.scale,1.4);glide(()=>({x:node.x,y:node.y,scale}));pick(node);},
   stop:()=>{
    view.cancelAnimationFrame(frame);view.removeEventListener('resize',onResize);
    for(const [name,handler] of Object.entries(handlers))canvas.removeEventListener(name,handler);
