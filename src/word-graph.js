@@ -235,6 +235,13 @@ export function runGraph(canvas,graph,{onPick}){
   zoom:factor=>zoomAt(factor),
   reset:()=>{pick(null);glide(whole);},
   focus:id=>{const node=graph.byId.get(id);if(node)approach(node);},
+  // 색 설명에서 고른 카테고리: 그 중심점으로 다가가고, 이어진 점이 화면에 들어올 만큼만 확대한다.
+  focusCategory:label=>{
+   const node=graph.nodes.find(item=>item.kind==='category'&&item.label===label);if(!node)return;
+   const reach=()=>Math.max(1,...[...node.near].filter(other=>other.home===node.home).map(other=>Math.hypot(other.x-node.x,other.y-node.y)));
+   const scale=Math.min(1.4,Math.min(width,height)/(reach()*2+120));
+   glide(()=>({x:node.x,y:node.y,scale}));pick(node);
+  },
   stop:()=>{
    view.cancelAnimationFrame(frame);view.removeEventListener('resize',onResize);
    for(const [name,handler] of Object.entries(handlers))canvas.removeEventListener(name,handler);

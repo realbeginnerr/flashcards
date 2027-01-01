@@ -74,7 +74,7 @@ const miniature=groups=>{
 
 // 색 설명: 카테고리마다 색 하나.
 const LEGEND=Object.entries(CATEGORY_COLOUR);
-const legendItem=([name,colour])=>`<li><span class="map-dot map-${colour}" aria-hidden="true"></span>${escape(name)}</li>`;
+const legendItem=([name,colour])=>`<li><button type="button" class="word-map-legend-item" data-map-category="${escape(name)}"><span class="map-dot map-${colour}" aria-hidden="true"></span>${escape(name)}</button></li>`;
 const legendMarkup=()=>`<div class="word-map-legend"><h3>색이 뜻하는 것</h3><ul>${LEGEND.map(legendItem).join('')}</ul></div>`;
 
 // 단어장에는 새 창 링크(그림)를 함께 두고, 지도 전용 화면(#/map)에는 지도만 둔다.
@@ -115,6 +115,8 @@ export function watchWordMap(doc,getData){
   const note=dialog.querySelector('.word-map-note');
   note.innerHTML=groups.length?HINT:'<p>조건에 맞는 단어가 없어요.</p>';
   graph?.stop();
+  // 지금 지도에 없는 카테고리는 색 설명에서 누를 수 없다.
+  for(const item of dialog.querySelectorAll('[data-map-category]'))item.disabled=!groups.some(group=>group.category===item.dataset.mapCategory);
   graph=runGraph(dialog.querySelector('canvas'),createGraph(groups,pairs,CATEGORY_COLOUR),{onPick:node=>{
    if(!node){note.innerHTML=HINT;return;}
    const count=[...node.near].filter(other=>other.kind==='word').length;
@@ -144,6 +146,8 @@ export function watchWordMap(doc,getData){
   if(target.closest?.('[data-map-close]')){const dialog=target.closest('dialog');graph?.stop();graph=null;dialog.close?.();return;}
   const zoom=target.closest?.('[data-map-zoom]');
   if(zoom){graph?.zoom(Number(zoom.dataset.mapZoom));return;}
+  const legend=target.closest?.('[data-map-category]');
+  if(legend){graph?.focusCategory(legend.dataset.mapCategory);return;}
   if(target.closest?.('[data-map-reset]'))graph?.reset();
  });
  doc.addEventListener('change',event=>{
