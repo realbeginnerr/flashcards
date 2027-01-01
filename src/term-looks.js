@@ -217,3 +217,4 @@ TERM_LOOKS['glossary-r111']={title:'BS는 이렇게 해요',image:'r111-look.svg
 TERM_LOOKS['glossary-r112']={title:'WS는 이렇게 해요',image:'r112-look.svg',alt:'같은 사람이 A안을 쓴 뒤 B안도 써 보는 그림'};
 TERM_LOOKS['glossary-r121']={title:'TTF는 이렇게 생겼어요',image:'r121-look.svg',alt:'TTF 글꼴 파일과 점과 선으로 그린 글자'};
 TERM_LOOKS['glossary-r132']={title:'코딩 스킴은 이렇게 생겼어요',image:'r132-look.svg',alt:'이름표와 붙이는 기준을 적은 표'};
+TERM_LOOKS['glossary-r129']={title:'일하는 곳에서 묻는 조사는 이런 모습이에요',image:'r129-look.jpg',alt:'일하는 책상에서 자료를 함께 보며 이야기하는 사람들',credit:'사진: Magnific',creditUrl:'https://www.magnific.com/free-photo/business-people-analyzing-research-information-documents-looking-papers-with-rate-charts-graphs-office-employees-working-with-infographics-report-review-close-up_30828021.htm'};

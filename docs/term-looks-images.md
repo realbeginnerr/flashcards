@@ -78,3 +78,4 @@ server.jpg는 대표님이 준 파일이며 출처를 확인하지 못했다.
 - `r120-look.png`: 화면: FontForge developers, VulcanSphere, GPL. https://commons.wikimedia.org/wiki/File:FontForge_20200314_screenshot.png
 
 - `r017-look.png`, `r032-look.png`: 대표님이 2027-01-01(금)에 준 작업 화면 캡처.
+- `r129-look.jpg`: 사진: Magnific (대표님이 골라 내려받음). https://www.magnific.com/free-photo/business-people-analyzing-research-information-documents-looking-papers-with-rate-charts-graphs-office-employees-working-with-infographics-report-review-close-up_30828021.htm
