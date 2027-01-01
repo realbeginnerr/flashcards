@@ -75,7 +75,7 @@ const miniature=groups=>{
 // 색 설명: 카테고리마다 색 하나.
 const LEGEND=Object.entries(CATEGORY_COLOUR);
 const legendItem=([name,colour])=>`<li><button type="button" class="word-map-legend-item" data-map-category="${escape(name)}"><span class="map-dot map-${colour}" aria-hidden="true"></span>${escape(name)}</button></li>`;
-const legendMarkup=()=>`<div class="word-map-legend"><h3>색이 뜻하는 것</h3><ul>${LEGEND.map(legendItem).join('')}</ul></div>`;
+const legendMarkup=()=>`<details class="word-map-legend" open><summary>색이 뜻하는 것</summary><ul>${LEGEND.map(legendItem).join('')}</ul></details>`;
 
 // 단어장에는 새 창 링크(그림)를 함께 두고, 지도 전용 화면(#/map)에는 지도만 둔다.
 export function wordMapMarkup(terms,filters='',{preview=true}={}){
@@ -123,6 +123,13 @@ export function watchWordMap(doc,getData){
    note.innerHTML=`<p><strong>${escape(node.label)}</strong> ${count?` · 이어진 단어 ${count}개`:''}</p>${node.kind==='word'?`<a class="word-map-open" href="#/term/${encodeURIComponent(node.id)}" target="_blank" rel="noopener">단어 카드 열기</a>`:''}`;
   }});
  };
+ // 색 설명: 좁은 화면에서는 접어 두고 누르면 펼친다. 넓은 화면에서는 늘 펼쳐 둔다.
+ const foldLegend=dialog=>{
+  const narrow=doc.defaultView.matchMedia?.('(max-width:760px)'),legend=dialog.querySelector('.word-map-legend');
+  if(!narrow||!legend)return;
+  const apply=()=>{legend.open=!narrow.matches;legend.querySelector('summary').tabIndex=narrow.matches?0:-1;};
+  apply();narrow.addEventListener?.('change',apply);
+ };
  // 이어진 단어 찾기는 시간이 걸린다. 조금씩 나눠 계산해 그동안 로딩 모양이 멈추지 않게 한다.
  const open=async dialog=>{
   const {terms,related}=getData();
@@ -135,7 +142,7 @@ export function watchWordMap(doc,getData){
    cache=terms;pairs=found;
   }
   if(!dialog.isConnected)return;
-  dialog.showModal?.();
+  dialog.showModal?.();foldLegend(dialog);
   draw(dialog);
   dialog.addEventListener('close',()=>{graph?.stop();graph=null;},{once:true});
  };
