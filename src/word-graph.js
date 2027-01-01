@@ -138,6 +138,8 @@ export function runGraph(canvas,graph,{onPick}){
   camera.scale=next;camera.x=wx-(x-width/2)/next;camera.y=wy-(y-height/2)/next;
  };
  const pick=node=>{selected=node;onPick(node);};
+ // 점을 누르거나 단어를 찾으면 그 점으로 다가간다.
+ const approach=node=>{const scale=Math.max(camera.scale,1.4);glide(()=>({x:node.x,y:node.y,scale}));pick(node);};
  const handlers={
   pointerdown:event=>{
    move=null;
@@ -162,7 +164,7 @@ export function runGraph(canvas,graph,{onPick}){
   },
   pointerup:event=>{
    pointers.delete(event.pointerId);
-   if(down&&!down.moved)pick(down.node);
+   if(down&&!down.moved){if(down.node)approach(down.node);else pick(null);}
    down=null;graph.held=null;pinch=0;
   },
   pointercancel:event=>{pointers.delete(event.pointerId);down=null;graph.held=null;pinch=0;},
@@ -177,7 +179,7 @@ export function runGraph(canvas,graph,{onPick}){
  return {
   zoom:factor=>zoomAt(factor),
   reset:()=>{pick(null);glide(whole);},
-  focus:id=>{const node=graph.byId.get(id);if(!node)return;const scale=Math.max(camera.scale,1.4);glide(()=>({x:node.x,y:node.y,scale}));pick(node);},
+  focus:id=>{const node=graph.byId.get(id);if(node)approach(node);},
   stop:()=>{
    view.cancelAnimationFrame(frame);view.removeEventListener('resize',onResize);
    for(const [name,handler] of Object.entries(handlers))canvas.removeEventListener(name,handler);
