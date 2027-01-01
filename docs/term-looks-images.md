@@ -101,3 +101,46 @@ server.jpg는 대표님이 준 파일이며 출처를 확인하지 못했다.
 - `answer-21.jpg` (통역): 사진: World Trade Organization from Switzerland, CC BY-SA 2.0. https://commons.wikimedia.org/wiki/File:Heads_of_Delegation_meeting,_11_December_(38130168095).jpg
 - `answer-22.jpg` (자동 검사): 사진: Jamain, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:Fabric_inspection_machine_J1.jpg
 - `answer-24.jpg` (결과물): 사진: পাপৰি বৰা, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:Bamboo_Handicraft_2.jpg
+
+## 2027-01-01(금) Pixabay 사진(코드 카드의 1번 정답)
+
+Pixabay 콘텐츠 라이선스(https://pixabay.com/service/license-summary/)로 무료이며 출처 표시 의무가 없다.
+
+- `answer-px00.jpg` (만들기): https://cdn.pixabay.com/photo/2016/01/13/23/12/clay-1139098_640.jpg
+- `answer-px01.png` (표시): https://cdn.pixabay.com/photo/2018/01/31/05/43/web-3120321_640.png
+- `answer-px02.jpg` (모음): https://cdn.pixabay.com/photo/2014/08/16/10/48/library-419254_640.jpg
+- `answer-px03.jpg` (창구): https://cdn.pixabay.com/photo/2017/06/13/23/43/train-2400570_640.jpg
+- `answer-px04.jpg` (안 깨짐): https://cdn.pixabay.com/photo/2026/03/04/20/58/20-58-08-485_640.jpg
+- `answer-px05.jpg` (건너뛰기): https://cdn.pixabay.com/photo/2015/12/07/10/58/architect-1080592_640.jpg
+- `answer-px06.jpg` (저장): https://cdn.pixabay.com/photo/2014/08/26/15/28/jam-428094_640.jpg
+- `answer-px07.jpg` (기록): https://cdn.pixabay.com/photo/2017/05/12/08/29/coffee-2306471_640.jpg
+- `answer-px08.jpg` (약속): https://cdn.pixabay.com/photo/2026/12/19/10/50/10-50-13-933_640.jpg
+- `answer-px09.jpg` (나누기): https://cdn.pixabay.com/photo/2017/12/09/08/18/pizza-3007395_640.jpg
+- `answer-px10.jpg` (묻기): https://cdn.pixabay.com/photo/2013/11/28/11/28/hands-220163_640.jpg
+- `answer-px11.png` (검사 먼저): https://cdn.pixabay.com/photo/2017/06/10/07/18/list-2389219_640.png
+- `answer-px12.jpg` (기대기): https://cdn.pixabay.com/photo/2017/01/13/18/36/ladder-1977946_640.jpg
+- `answer-px13.jpg` (길): https://cdn.pixabay.com/photo/2026/11/20/19/05/gewoon-forest-10581227_640.jpg
+- `answer-px14.jpg` (묶음): https://cdn.pixabay.com/photo/2021/08/11/03/19/incense-sticks-6537298_640.jpg
+- `answer-px16.jpg` (화면 만들기): https://cdn.pixabay.com/photo/2015/05/28/14/38/ux-787980_640.jpg
+- `answer-px17.jpg` (미리 만든 모양): https://cdn.pixabay.com/photo/2017/01/05/03/32/valentine-1953862_640.jpg
+- `answer-px18.jpg` (틀): https://cdn.pixabay.com/photo/2022/02/19/19/03/kitchen-7023276_640.jpg
+- `answer-px19.jpg` (문지기): https://cdn.pixabay.com/photo/2015/07/31/15/01/security-869216_640.jpg
+- `answer-px20.jpg` (도우미): https://cdn.pixabay.com/photo/2017/12/23/17/54/hand-3035665_640.jpg
+- `answer-px21.jpg` (말로 만들기): https://cdn.pixabay.com/photo/2014/01/04/13/38/tin-can-238488_640.jpg
+- `answer-px22.jpg` (반응): https://cdn.pixabay.com/photo/2014/08/19/23/56/thumb-422147_640.jpg
+- `answer-px24.jpg` (길 안내): https://cdn.pixabay.com/photo/2013/12/29/10/15/directory-235079_640.jpg
+- `answer-px25.png` (출입증): https://cdn.pixabay.com/photo/2022/01/09/20/11/identification-card-6926907_640.png
+- `answer-px27.jpg` (그림 그리기): https://cdn.pixabay.com/photo/2019/04/25/14/43/workplace-4155023_640.jpg
+- `answer-px28.png` (기호): https://cdn.pixabay.com/photo/2017/09/05/10/18/stop-2717058_640.png
+- `answer-px29.jpg` (점검): https://cdn.pixabay.com/photo/2014/06/04/16/36/man-362150_640.jpg
+- `answer-px30.jpg` (설명서): https://cdn.pixabay.com/photo/2023/09/01/12/58/handcraft-8226964_640.jpg
+- `answer-px31.jpg` (편하게): https://cdn.pixabay.com/photo/2016/11/19/15/18/woman-1839798_640.jpg
+- `answer-px32.jpg` (함께 보관): https://cdn.pixabay.com/photo/2016/08/31/13/19/files-1633406_640.jpg
+- `answer-px33.jpg` (관리): https://cdn.pixabay.com/photo/2023/02/22/14/18/pruning-7806717_640.jpg
+- `answer-px35.jpg` (자리 빌리기): https://cdn.pixabay.com/photo/2024/09/20/01/37/spice-market-9060102_640.jpg
+- `answer-px36.jpg` (대신 누르기): https://cdn.pixabay.com/photo/2026/08/05/19/01/19-01-24-202_640.jpg
+- `answer-px37.jpg` (지휘): https://cdn.pixabay.com/photo/2020/05/11/09/03/conductor-5157153_640.jpg
+- `answer-px38.jpg` (반복): https://cdn.pixabay.com/photo/2015/10/30/12/23/hamster-wheel-1014036_640.jpg
+- `answer-px41.jpg` (원격): https://cdn.pixabay.com/photo/2017/07/31/18/28/room-2559790_640.jpg
+- `answer-px42.png` (길잡이): https://cdn.pixabay.com/photo/2016/01/03/11/32/wireless-signal-1119306_640.png
+- `answer-px43.jpg` (처음부터 끝까지): https://cdn.pixabay.com/photo/2016/02/28/21/46/competition-1227639_640.jpg
