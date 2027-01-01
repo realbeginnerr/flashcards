@@ -1,6 +1,7 @@
 import {initHeader,setHeaderAccount} from './header.js';
 import {libraryMarkup} from './library.js';
 import {linkTerms} from './term-links.js';
+import {wordMapMarkup,watchWordMap} from './word-map.js';
 import {TERM_LOOKS} from './term-looks.js';
 import {mountGoalBoard} from './grapes.js';
 import {mountSearch,parseSearch} from './search.js';
@@ -602,9 +603,10 @@ async function toggleListening(){
  next();
 }
 window.addEventListener('hashchange',()=>stopListening());
+watchWordMap(document,()=>({terms,related:RELATED_WORDS}));
 function wordbookMarkup(){
  const rows=listed();
- return `<div class="home-sections wordbook"><h1 class="sr-only" tabindex="-1">단어장</h1><section class="study-field-section" aria-labelledby="start-title"><div class="start-panel"><div class="panel-heading">${STUDY_HEADING}</div><div class="word-bar"><div class="word-filters">${filterMarkup('category','카테고리',['전체',...CATEGORIES],wordFilter,value=>value==='전체'?'전체 카테고리':value)}${filterMarkup('level','레벨',['전체','Lv1','Lv2','Lv3','Lv4','Lv5'],wordLevel,value=>value==='전체'?'전체 레벨':value)}${filterMarkup('sort','정렬 순서',Object.keys(WORD_SORTS),wordSort)}</div><div class="start-actions study-entry">${listenButton()}</div></div>${rows.length?`<ul class="word-list">${rows.map(wordRow).join('')}</ul>`:'<p class="word-empty">조건에 맞는 단어가 없어요.</p>'}</div></section></div>`;
+ return `<div class="home-sections wordbook"><h1 class="sr-only" tabindex="-1">단어장</h1><section class="study-field-section" aria-labelledby="start-title"><div class="start-panel"><div class="panel-heading">${STUDY_HEADING}</div><div class="word-bar"><div class="word-filters">${filterMarkup('category','카테고리',['전체',...CATEGORIES],wordFilter,value=>value==='전체'?'전체 카테고리':value)}${filterMarkup('level','레벨',['전체','Lv1','Lv2','Lv3','Lv4','Lv5'],wordLevel,value=>value==='전체'?'전체 레벨':value)}${filterMarkup('sort','정렬 순서',Object.keys(WORD_SORTS),wordSort)}</div><div class="start-actions study-entry">${listenButton()}</div></div><div class="word-columns">${wordMapMarkup(terms)}<div class="word-column">${rows.length?`<ul class="word-list">${rows.map(wordRow).join('')}</ul>`:'<p class="word-empty">조건에 맞는 단어가 없어요.</p>'}</div></div></div></section></div>`;
 }
 // A player shows only for a word that has its mp3. The file is asked for when its row comes near the screen.
 function watchAudio(){

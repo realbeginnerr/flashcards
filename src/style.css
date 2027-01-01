@@ -482,3 +482,39 @@ main#main .study-shell.term-detail,main#main .account-page{width:100%}
 .practice-answer summary{display:inline-flex;align-items:center;height:var(--control-height-sm);padding:0 var(--space-05);border:var(--border-width-sm) solid var(--border-strong);font-size:var(--type-body-compact-size);line-height:var(--type-body-compact-line);cursor:pointer}
 .practice-answer summary:hover{background:var(--layer-hover)}
 .practice-answer[open] summary{margin-bottom:var(--space-03)}
+/* Word map: a preview left of the word list, and a full-screen Carbon modal (close 48px, head 16px, heading-03). */
+.word-columns{display:grid;grid-template-columns:240px minmax(0,1fr);gap:var(--space-06);align-items:start}
+.word-columns>.word-column:only-child{grid-column:1/-1}
+.word-map-side{position:sticky;top:calc(60px + var(--space-05))}
+.word-map-preview{display:flex;flex-direction:column;gap:var(--space-05);width:100%;padding:var(--space-05);background:var(--background);border:var(--border-width-sm) solid var(--border-subtle);color:var(--text-primary);font-size:var(--type-body-size);text-align:left;cursor:pointer}
+.word-map-preview:hover{background:var(--layer-hover)}
+.word-map-mini{display:flex;flex-direction:column;align-items:center;gap:var(--space-02)}
+.word-map-mini span{width:100%;padding:var(--space-03);border:var(--border-width-sm) solid var(--border-strong);text-align:center}
+.word-map-mini i{font-style:normal;color:var(--text-secondary)}
+.word-map-more{color:var(--text-secondary)}
+.word-map-dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;padding:0;border:0;background:var(--background);color:var(--text-primary)}
+.word-map-dialog[open]{display:flex;flex-direction:column}
+.word-map-head{display:flex;align-items:center;justify-content:space-between;padding-left:var(--space-05);border-bottom:var(--border-width-sm) solid var(--border-subtle)}
+.word-map-head h2{margin:0;font-size:var(--type-heading-03-size);line-height:var(--type-heading-03-line)}
+.word-map-close{width:var(--control-height-lg);height:var(--control-height-lg);background:transparent;border:0;color:var(--text-primary);font-size:var(--type-heading-04-size);cursor:pointer}
+.word-map-close:hover{background:var(--layer-hover)}
+.word-map-note{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-05);padding:var(--space-03) var(--space-05);border-bottom:var(--border-width-sm) solid var(--border-subtle);font-size:var(--type-body-size)}
+.word-map-note p{margin:0}.word-map-open{color:var(--link-term)}
+.word-map-body{flex:1;overflow:auto;padding:var(--space-05)}
+.word-map-canvas{position:relative;display:flex;flex-direction:column;gap:var(--space-05)}
+.word-map-canvas h3,.word-map-canvas h4{margin:0;font-size:var(--type-body-size);font-weight:var(--weight-semibold)}
+.word-map-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.word-map-lines line{stroke:var(--link-term);stroke-width:var(--border-width-sm)}
+.map-flow{display:grid;grid-template-columns:minmax(0,2fr) auto minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:var(--space-04);align-items:start}
+.map-column{display:flex;flex-direction:column;gap:var(--space-04);padding:var(--space-04);background:var(--layer-01)}
+.map-arrow{align-self:center;color:var(--text-secondary)}
+.map-work{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:var(--space-04);align-items:start}
+.map-group{display:flex;flex-direction:column;gap:var(--space-03)}
+.map-work .map-group{padding:var(--space-04);background:var(--layer-01)}
+.map-group ul{display:flex;flex-wrap:wrap;gap:var(--space-03);margin:0;padding:0;list-style:none}
+.map-word{position:relative;z-index:2;min-height:var(--control-height-sm);padding:0 var(--space-04);background:var(--background);border:var(--border-width-sm) solid var(--border-subtle);color:var(--text-primary);font-size:var(--type-body-size);cursor:pointer}
+.map-word:hover{background:var(--layer-hover)}
+.has-choice .map-word{color:var(--text-secondary)}
+.has-choice .map-word.is-linked{color:var(--link-term);border-color:var(--link-term)}
+.has-choice .map-word[aria-pressed="true"]{background:var(--link-term);border-color:var(--link-term);color:var(--text-on-color)}
+@media(max-width:760px){.word-columns{grid-template-columns:minmax(0,1fr)}.word-map-side{position:static}.word-map-mini{display:none}.map-flow{grid-template-columns:minmax(0,1fr)}.map-arrow{justify-self:center;transform:rotate(90deg)}}
