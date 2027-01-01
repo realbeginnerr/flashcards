@@ -1,13 +1,17 @@
-// '이 개념 까먹지 않게 도와드릴게요' and '연습하기' of a word: the same practice steps on every card
-// (docs/term-definition-guide.md, section 18). This fixed text is outside the character limits.
+// '이 개념 까먹지 않게 도와드릴게요' of a word: four recall questions, each with a '정답 보기' answer
+// (docs/term-definition-guide.md, section 18). The answers only repeat what the card already says.
 export const MEMORY_TITLE='이 개념 까먹지 않게 도와드릴게요';
-// Every card's text opens with the same sentences, so the reader knows to read this part.
-const LEAD='지금은 확실히 이해했고 기억에 남을 것 같아도 내일이면 까먹을 수 있어요. 그러니 다음 단계를 틀리지 않을 때까지 반복해서 연습해주세요.';
-const STEPS=`1. 이미지 떠올리기. 글자보다는 이미지가 기억하기 더 쉽기 때문이에요.
-2. 단어 떠올리기. 긴 문장보다는 짧은 단어 하나가 당연히 기억하기 더 쉬워요.
-3. 문장 떠올리기. 단어 떠올리기 연습을 충분히 했다면, 이제는 문장을 떠올려주세요. 아무래도 단어 하나 가지고는 해당 개념을 구체적으로 이해하기 어렵기 때문이에요.
-4. 설명하기. 문장 떠올리기 연습도 충분히 했다면 그 다음으로는 엄마한테 설명해준다고 생각하고 마음속으로 설명하는 연습을 해주세요. 타인에게 무언가를 설명하는 방법은 해당 개념을 확실히 익히기 가장 좋은 방법이에요.`;
 export const PRACTICE_TITLE='연습하기';
+export const PRACTICE_QUESTIONS=[
+ '이 단어의 개념을 잘 나타내주는 이미지를 하나 떠올려주세요.',
+ '이 단어의 개념을 잘 나타내주는 쉬운 단어를 하나 말해주세요.',
+ '이 단어의 개념을 한 문장으로 설명해주세요.',
+ '엄마한테 설명한다고 생각하고 이 단어의 개념을 10초 이내로 설명해주세요.',
+];
+// Answers to questions 2 to 4. Question 1 shows the picture or code under '이렇게 생겼어요'.
+export const PRACTICE_ANSWERS={
+ 'glossary-r167':{word:'내주다',sentence:'서버는 요청받은 것을 내주는 컴퓨터나 프로그램이에요.',explain:"서버는 다른 컴퓨터가 뭔가를 요청하면 내주는 컴퓨터예요. 휴대폰 앱에서 '주문 내역'을 누르면 서버가 주문 정보를 보내 줘요."},
+};
 // 이라는 after a final consonant, 라는 otherwise. English is judged by how its last letter is read (엘, 엠, 엔, 알).
 const hasFinal=word=>{
  const last=word.at(-1),code=last.charCodeAt(0);
@@ -16,16 +20,13 @@ const hasFinal=word=>{
  if(/\d/.test(last))return '013678'.includes(last);
  return /^[A-Z0-9]+$/.test(word)?/[LMNR]/.test(last):/(?:[lmn]|ng)$/i.test(word);
 };
-export const practiceText=term=>{
+export const practiceIntro=term=>{
  // 'PR (개발)' is said as PR.
  const word=term.replace(/\s*\([^)]*\)\s*$/,'');
- return `회사에서 누가 '${word}'${hasFinal(word)?'이라는':'라는'} 단어를 언급했다고 가정해볼게요.
-
-1. 이미지 떠올리기
-2. 단어 떠올리기
-3. 문장 떠올리기
-4. 설명하기`;
+ return `회사에서 누가 '${word}'${hasFinal(word)?'이라는':'라는'} 단어를 언급했다고 가정해볼게요.`;
 };
+// What is read aloud: the questions without their answers.
+export const practiceText=term=>[practiceIntro(term),...PRACTICE_QUESTIONS].join('\n');
 // Which cards show the two sections. The comparisons written here are no longer shown.
 const BODIES={
  // The owner approved this text on 2026-12-30.
@@ -293,4 +294,4 @@ const BODIES={
  'glossary-r234':"액자에 넣은 편지를 떠올려 보세요. '어서 오세요'라고 적혀 있어도 읽기만 해요.\n이스케이프는 명령을 액자에 넣어 글자로만 보이게 해요.",
 
 };
-export const MEMORY_AIDS=Object.fromEntries(Object.keys(BODIES).map(id=>[id,`${LEAD}\n\n${STEPS}`]));
+export const MEMORY_AIDS=Object.fromEntries(Object.keys(BODIES).map(id=>[id,[...PRACTICE_QUESTIONS,...Object.values(PRACTICE_ANSWERS[id]??{})].join('\n')]));

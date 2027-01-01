@@ -478,3 +478,8 @@ main#main .study-shell.term-detail,main#main .account-page{width:100%}
 .term-compare .compare-table thead tr:has(th:nth-child(3):last-child) th+th{width:49%}
 .term-compare .compare-table thead tr:has(th:nth-child(4):last-child) th+th{width:32%}
 .definition mark.key-point{background:linear-gradient(transparent 45%,var(--highlight) 45%);color:inherit;font-weight:var(--weight-semibold);padding:0 var(--space-01)}
+/* Practice questions of a word card: a small Carbon button opens each answer. */
+.practice-list{margin:var(--space-05) 0 0;padding-left:var(--space-06)}.practice-list li{margin-bottom:var(--space-06)}.practice-list p{margin:0 0 var(--space-03)}
+.practice-answer summary{display:inline-flex;align-items:center;height:var(--control-height-sm);padding:0 var(--space-05);border:var(--border-width-sm) solid var(--border-strong);font-size:var(--type-body-compact-size);line-height:var(--type-body-compact-line);cursor:pointer}
+.practice-answer summary:hover{background:var(--layer-hover)}
+.practice-answer[open] summary{margin-bottom:var(--space-03)}
