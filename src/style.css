@@ -515,3 +515,5 @@ main#main .study-shell.term-detail,main#main .account-page{width:100%}
 @media(max-width:760px){.wordbook .word-bar .start-actions{margin-left:0;justify-content:flex-start}}
 /* Phone: a side panel would leave no room for the map, so the controls stay above it. */
 @media(max-width:760px){.word-map-dialog[open]{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.word-map-panel{gap:var(--space-03);border-right:0;border-bottom:var(--border-width-sm) solid var(--border-subtle);overflow:visible}.word-map-bar .word-filters{flex-direction:row}.word-map-bar .word-filter,.word-map-bar .word-filter .cds-dropdown{width:160px}.word-map-close{color:var(--text-primary)}.word-map-close:hover{background:var(--layer-hover)}}
+/* Zoom and show-all sit at the bottom right of the map, near the pointer. */
+.word-map-tools{position:absolute;right:var(--space-06);bottom:var(--space-06);display:flex;gap:var(--space-03)}
