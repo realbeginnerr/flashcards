@@ -10,7 +10,7 @@ export const PRACTICE_QUESTIONS=[
 ];
 // Answers to questions 2 to 4. Question 1 shows the picture or code under '이렇게 생겼어요'.
 export const PRACTICE_ANSWERS={
- 'glossary-r167':{word:'내주다',sentence:'서버는 요청받은 것을 내주는 컴퓨터나 프로그램이에요.',explain:"서버는 다른 컴퓨터가 뭔가를 요청하면 내주는 컴퓨터예요. 휴대폰 앱에서 '주문 내역'을 누르면 서버가 주문 정보를 보내 줘요."},
+ 'glossary-r167':{word:'내주다',sentence:'서버는 부탁받은 것을 내주는 컴퓨터예요.',explain:"서버는 다른 컴퓨터가 뭔가를 부탁하면 그 컴퓨터에게 내주는 컴퓨터예요. 휴대폰에서 '주문 내역'을 누르면 서버가 휴대폰에 주문 정보를 보내 줘요."},
 };
 // 이라는 after a final consonant, 라는 otherwise. English is judged by how its last letter is read (엘, 엠, 엔, 알).
 const hasFinal=word=>{
