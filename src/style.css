@@ -524,3 +524,11 @@ main#main .study-shell.term-detail,main#main .account-page{width:100%}
 .cds-dropdown-field:disabled{color:var(--text-disabled);border-bottom-color:transparent;cursor:not-allowed}
 .cds-dropdown-field:disabled:hover{background:var(--background)}
 .cds-dropdown-list [role="option"][hidden]{display:none}
+/* Legend: on the same dark ground as the map, so the colours look the same and the white dot shows. */
+.word-map-legend{margin-top:auto;padding:var(--space-05);background:var(--background-inverse);color:var(--map-text);border-radius:var(--radius-md);font-size:var(--type-body-size)}
+.word-map-legend h3{margin:0 0 var(--space-03);font-size:var(--type-body-size);font-weight:var(--weight-semibold)}
+.word-map-legend ul{margin:0;padding:0;list-style:none}.word-map-legend li ul{padding-left:var(--space-05)}
+.word-map-legend li{line-height:var(--type-body-line);padding:var(--space-01) 0}
+.map-dot{display:inline-block;width:var(--space-04);height:var(--space-04);margin-right:var(--space-03);border-radius:var(--radius-full)}
+.map-dot.map-root{background:var(--map-root)}.map-dot.map-screen{background:var(--map-screen)}.map-dot.map-link{background:var(--map-link)}.map-dot.map-server{background:var(--map-server)}.map-dot.map-data{background:var(--map-data)}.map-dot.map-work{background:var(--map-work)}.map-dot.map-design{background:var(--map-design)}.map-dot.map-figma{background:var(--map-figma)}.map-dot.map-ai{background:var(--map-ai)}.map-dot.map-market{background:var(--map-market)}
+@media(max-width:760px){.word-map-legend{margin-top:0;padding:var(--space-03)}.word-map-legend h3{display:none}.word-map-legend ul,.word-map-legend li ul{display:flex;flex-wrap:wrap;gap:0 var(--space-04);padding:0}}

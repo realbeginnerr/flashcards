@@ -52,7 +52,7 @@ export function graphGroups(terms){
  const family=['screen','link','server','data'];
  const groups=[
   ...FLOW.flatMap((column,index)=>column[1].map(([title,list])=>take(family[index],title,list,MAP_CATEGORY))),
-  ...WORK.map(([title,list])=>take(title==='AI에게 맡기기'?'ai':'work',title,list,MAP_CATEGORY)),
+  ...WORK.map(([title,list])=>take('work',title,list,MAP_CATEGORY)),
   ...MORE.map(([colour,title,list])=>take(colour,title,list)),
  ];
  for(const category of new Set([...left.values()].map(word=>word.categories[0])))groups.push({family:'work',title:'그 밖의 단어',category,words:[...left.values()].filter(word=>word.categories[0]===category)});
@@ -71,6 +71,14 @@ const miniature=groups=>{
  return `<svg class="word-map-mini" viewBox="0 0 200 164" aria-hidden="true">${parts}</svg>`;
 };
 
+// 색 설명: 개발은 중심점이 흰색이고 단어는 하는 일에 따라 색이 나뉜다.
+const LEGEND=[
+ ['root','개발 (중심점)',[['screen','화면'],['link','주고받기'],['server','서버'],['data','데이터'],['work','만들 때 하는 일']]],
+ ['design','UX/UI 디자인'],['figma','피그마'],['ai','AI 툴'],['market','마케팅'],
+];
+const legendItem=([colour,name,children])=>`<li><span class="map-dot map-${colour}" aria-hidden="true"></span>${escape(name)}${children?`<ul>${children.map(legendItem).join('')}</ul>`:''}</li>`;
+const legendMarkup=()=>`<div class="word-map-legend"><h3>색이 뜻하는 것</h3><ul>${LEGEND.map(legendItem).join('')}</ul></div>`;
+
 // 단어장에는 새 창 링크(그림)를 함께 두고, 지도 전용 화면(#/map)에는 지도만 둔다.
 export function wordMapMarkup(terms,filters='',{preview=true}={}){
  const groups=graphGroups(terms),words=groups.flatMap(group=>group.words);
@@ -78,7 +86,7 @@ export function wordMapMarkup(terms,filters='',{preview=true}={}){
  return `${preview?`<aside class="word-map-side"><a class="word-map-preview" href="#/map" target="_blank" rel="noopener" aria-label="단어 지도 새 창으로 보기">${miniature(groups)}</a></aside>`:''}
  <dialog class="word-map-dialog" aria-labelledby="word-map-title"><button type="button" class="word-map-close" data-map-close aria-label="닫기">×</button>
  <div class="word-map-panel"><input type="search" class="word-map-search" list="word-map-list" placeholder="단어 찾기" aria-label="단어 찾기"><h2 id="word-map-title">단어 지도</h2>
- <div class="word-map-bar">${filters}<datalist id="word-map-list">${words.map(word=>`<option value="${escape(word.term)}"></option>`).join('')}</datalist><div class="word-map-note" role="status"></div></div></div>
+ <div class="word-map-bar">${filters}<datalist id="word-map-list">${words.map(word=>`<option value="${escape(word.term)}"></option>`).join('')}</datalist><div class="word-map-note" role="status"></div></div>${legendMarkup()}</div>
  <canvas class="word-map-canvas" role="img" aria-label="단어가 이어진 그림. 단어 찾기 칸에서 단어를 고를 수 있어요."></canvas><div class="word-map-tools"><button type="button" class="word-map-tool" data-map-zoom="1.3" aria-label="확대">+</button><button type="button" class="word-map-tool" data-map-zoom="0.77" aria-label="축소">−</button><button type="button" class="word-map-tool" data-map-reset>전체 보기</button></div></dialog>`;
 }
 
