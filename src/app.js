@@ -477,7 +477,7 @@ const filterChevron='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 11 
 // The name of a filter is for screen readers only; what is chosen says which filter it is.
 const filterMarkup=(key,label,values,now,shown=value=>value)=>`<div class="word-filter"><span class="sr-only" id="filter-${key}-label">${label}</span><div class="cds-dropdown" data-filter="${key}"><button type="button" class="cds-dropdown-field" id="filter-${key}" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="filter-${key}-list" aria-labelledby="filter-${key}-label filter-${key}"><span>${e(shown(now))}</span>${filterChevron}</button><ul class="cds-dropdown-list" id="filter-${key}-list" role="listbox" aria-labelledby="filter-${key}-label" hidden>${values.map((value,i)=>`<li role="option" id="filter-${key}-${i}" data-value="${e(value)}" aria-selected="${value===now}">${e(shown(value))}${value===now?checkIcon.replace('<svg','<svg class="cds-dropdown-check"'):''}</li>`).join('')}</ul></div></div>`;
 function filterOpen(box,open,at){
- const field=box.querySelector('.cds-dropdown-field'),options=[...box.querySelectorAll('[role="option"]')];
+ const field=box.querySelector('.cds-dropdown-field'),options=[...box.querySelectorAll('[role="option"]:not([hidden])')];
  field.setAttribute('aria-expanded',String(open));const list=box.querySelector('.cds-dropdown-list');list.hidden=!open;
  if(open&&window.getComputedStyle(list).position==='fixed'){const at=field.getBoundingClientRect();Object.assign(list.style,{top:`${at.bottom}px`,left:`${at.left}px`,width:`${at.width}px`});}
  options.forEach(option=>option.classList.remove('is-active'));
@@ -510,15 +510,28 @@ document.addEventListener('pointermove',ev=>{
 document.addEventListener('pointerup',()=>{rowDrag=null;});
 // The press that ends a drag is not a choice.
 document.addEventListener('click',ev=>{if(!rowDragged)return;rowDragged=false;ev.preventDefault();ev.stopPropagation();},{capture:true});
+// Shows an option as chosen without drawing the screen again.
+function markChosen(box,value){
+ for(const option of box.querySelectorAll('[role="option"]')){
+  const on=option.dataset.value===value,check=option.querySelector('.cds-dropdown-check');
+  option.setAttribute('aria-selected',String(on));
+  if(on){box.querySelector('.cds-dropdown-field span').textContent=option.textContent;if(!check)option.insertAdjacentHTML('beforeend',checkIcon.replace('<svg','<svg class="cds-dropdown-check"'));}else check?.remove();
+ }
+}
+// A group belongs to a category: it can be chosen only after a category, and only from that category's groups.
+function narrowGroups(row,category){
+ const box=row.querySelector('[data-filter="map-group"]');
+ const own=new Set(graphGroups(terms).filter(group=>group.category===category).map(group=>group.title));
+ markChosen(box,'전체');
+ for(const option of box.querySelectorAll('[role="option"]'))option.hidden=option.dataset.value!=='전체'&&!own.has(option.dataset.value);
+ box.querySelector('.cds-dropdown-field').disabled=category==='전체';
+}
 function filterChoose(box,value){
  const key=box.dataset.filter;
  // A condition of the map changes only the map, so the screen is not drawn again and the popup stays open.
  if(key.startsWith('map-')){
-  for(const option of box.querySelectorAll('[role="option"]')){
-   const on=option.dataset.value===value,check=option.querySelector('.cds-dropdown-check');
-   option.setAttribute('aria-selected',String(on));
-   if(on){box.querySelector('.cds-dropdown-field span').textContent=option.textContent;if(!check)option.insertAdjacentHTML('beforeend',checkIcon.replace('<svg','<svg class="cds-dropdown-check"'));}else check?.remove();
-  }
+  markChosen(box,value);
+  if(key==='map-category')narrowGroups(box.closest('.word-filters'),value);
   filterOpen(box,false);box.querySelector('.cds-dropdown-field').focus({preventScroll:true});
   box.dispatchEvent(new window.CustomEvent('mapfilter',{bubbles:true}));return;
  }
@@ -538,7 +551,7 @@ document.addEventListener('click',ev=>{
 document.addEventListener('keydown',ev=>{
  const box=ev.target.matches?.('[data-filter] .cds-dropdown-field')&&ev.target.closest('[data-filter]');
  if(!box)return;
- const open=ev.target.getAttribute('aria-expanded')==='true',options=[...box.querySelectorAll('[role="option"]')],now=options.findIndex(option=>option.classList.contains('is-active')),key=ev.key;
+ const open=ev.target.getAttribute('aria-expanded')==='true',options=[...box.querySelectorAll('[role="option"]:not([hidden])')],now=options.findIndex(option=>option.classList.contains('is-active')),key=ev.key;
  const to={ArrowDown:now+1,ArrowUp:now-1,Home:0,End:options.length-1}[key];
  if(key==='ArrowDown'||key==='ArrowUp'){ev.preventDefault();return filterOpen(box,true,open?to:undefined);}
  if(open&&(key==='Home'||key==='End')){ev.preventDefault();return filterOpen(box,true,to);}
@@ -641,7 +654,7 @@ async function toggleListening(){
 window.addEventListener('hashchange',()=>stopListening());
 const wordMap=watchWordMap(document,()=>({terms,related:RELATED_WORDS,levels:TERM_LEVELS,ratings:state.ratings}));
 // The map's own conditions, drawn with the same dropdown as the list. The map reads what is chosen from them.
-const mapFilters=()=>`<div class="word-filters">${filterMarkup('map-category','카테고리',['전체',...CATEGORIES],'전체',value=>value==='전체'?'전체 카테고리':value)}${filterMarkup('map-group','묶음',['전체',...graphGroups(terms).map(group=>group.title)],'전체',value=>value==='전체'?'전체 묶음':value)}${filterMarkup('map-level','레벨',['전체','Lv1','Lv2','Lv3','Lv4','Lv5'],'전체',value=>value==='전체'?'전체 레벨':value)}<label class="word-unknown"><input type="checkbox" id="map-unknown">미암기 단어만 보기</label></div>`;
+const mapFilters=()=>`<div class="word-filters">${filterMarkup('map-category','카테고리',['전체',...CATEGORIES],'전체',value=>value==='전체'?'전체 카테고리':value)}${filterMarkup('map-group','묶음',['전체',...graphGroups(terms).map(group=>group.title)],'전체',value=>value==='전체'?'전체 묶음':value).replace('role="combobox"','role="combobox" disabled')}${filterMarkup('map-level','레벨',['전체','Lv1','Lv2','Lv3','Lv4','Lv5'],'전체',value=>value==='전체'?'전체 레벨':value)}<label class="word-unknown"><input type="checkbox" id="map-unknown">미암기 단어만 보기</label></div>`;
 function wordbookMarkup(){
  const rows=listed();
  return `<div class="home-sections wordbook"><h1 class="sr-only" tabindex="-1">단어장</h1><section class="study-field-section" aria-labelledby="start-title"><div class="start-panel"><div class="panel-heading">${STUDY_HEADING}</div><div class="word-bar"><div class="word-filters">${filterMarkup('category','카테고리',['전체',...CATEGORIES],wordFilter,value=>value==='전체'?'전체 카테고리':value)}${filterMarkup('level','레벨',['전체','Lv1','Lv2','Lv3','Lv4','Lv5'],wordLevel,value=>value==='전체'?'전체 레벨':value)}${filterMarkup('sort','정렬 순서',Object.keys(WORD_SORTS),wordSort)}<label class="word-unknown"><input type="checkbox" id="unknown-only"${wordUnknownOnly?' checked':''}>미암기 단어만 보기</label></div><div class="start-actions study-entry">${listenButton()}</div></div><div class="word-columns">${wordMapMarkup(terms,mapFilters())}<div class="word-column">${rows.length?`<ul class="word-list">${rows.map(wordRow).join('')}</ul>`:'<p class="word-empty">조건에 맞는 단어가 없어요.</p>'}</div></div></div></section></div>`;
