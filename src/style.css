@@ -486,12 +486,10 @@ main#main .study-shell.term-detail,main#main .account-page{width:100%}
 .word-columns{display:grid;grid-template-columns:240px minmax(0,1fr);gap:var(--space-06);align-items:start}
 .word-columns>.word-column:only-child{grid-column:1/-1}
 .word-map-side{position:sticky;top:calc(60px + var(--space-05))}
-.word-map-preview{display:flex;flex-direction:column;gap:var(--space-05);width:100%;padding:var(--space-05);background:var(--background);border:var(--border-width-sm) solid var(--border-subtle);color:var(--text-primary);font-size:var(--type-body-size);text-align:left;cursor:pointer}
-.word-map-preview:hover{background:var(--layer-hover)}
-.word-map-mini{width:100%;height:auto;background:var(--background-inverse)}
+.word-map-preview{display:block;width:100%;padding:0;background:transparent;border:0;cursor:pointer}
+.word-map-mini{display:block;width:100%;height:auto;background:var(--background-inverse)}
 .word-map-mini line{stroke:var(--map-line);stroke-width:var(--border-width-sm);opacity:.35}
 .word-map-mini .map-root{fill:var(--map-root)}.word-map-mini .map-screen{fill:var(--map-screen)}.word-map-mini .map-link{fill:var(--map-link)}.word-map-mini .map-server{fill:var(--map-server)}.word-map-mini .map-data{fill:var(--map-data)}.word-map-mini .map-work{fill:var(--map-work)}.word-map-mini .map-ai{fill:var(--map-ai)}
-.word-map-more{color:var(--text-secondary)}
 .word-map-dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;padding:0;border:0;background:var(--background);color:var(--text-primary)}
 .word-map-dialog[open]{display:flex;flex-direction:column}
 .word-map-head{display:flex;align-items:center;justify-content:space-between;padding-left:var(--space-05);border-bottom:var(--border-width-sm) solid var(--border-subtle)}
@@ -506,4 +504,4 @@ main#main .study-shell.term-detail,main#main .account-page{width:100%}
 .word-map-note p{margin:0}.word-map-open{color:var(--link-term)}
 .word-map-canvas{flex:1;width:100%;min-height:0;background:var(--background-inverse);touch-action:none;cursor:grab}
 .word-map-canvas:active{cursor:grabbing}
-@media(max-width:760px){.word-columns{grid-template-columns:minmax(0,1fr)}.word-map-side{position:static}.word-map-mini{display:none}}
+@media(max-width:760px){.word-columns{grid-template-columns:minmax(0,1fr)}.word-map-side{position:static}}
