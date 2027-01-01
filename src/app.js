@@ -478,16 +478,26 @@ const filterChevron='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 11 
 const filterMarkup=(key,label,values,now,shown=value=>value)=>`<div class="word-filter"><span class="sr-only" id="filter-${key}-label">${label}</span><div class="cds-dropdown" data-filter="${key}"><button type="button" class="cds-dropdown-field" id="filter-${key}" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="filter-${key}-list" aria-labelledby="filter-${key}-label filter-${key}"><span>${e(shown(now))}</span>${filterChevron}</button><ul class="cds-dropdown-list" id="filter-${key}-list" role="listbox" aria-labelledby="filter-${key}-label" hidden>${values.map((value,i)=>`<li role="option" id="filter-${key}-${i}" data-value="${e(value)}" aria-selected="${value===now}">${e(shown(value))}${value===now?checkIcon.replace('<svg','<svg class="cds-dropdown-check"'):''}</li>`).join('')}</ul></div></div>`;
 function filterOpen(box,open,at){
  const field=box.querySelector('.cds-dropdown-field'),options=[...box.querySelectorAll('[role="option"]')];
- field.setAttribute('aria-expanded',String(open));box.querySelector('.cds-dropdown-list').hidden=!open;
+ field.setAttribute('aria-expanded',String(open));const list=box.querySelector('.cds-dropdown-list');list.hidden=!open;
+ if(open&&window.getComputedStyle(list).position==='fixed'){const at=field.getBoundingClientRect();Object.assign(list.style,{top:`${at.bottom}px`,left:`${at.left}px`,width:`${at.width}px`});}
  options.forEach(option=>option.classList.remove('is-active'));
  if(!open){field.removeAttribute('aria-activedescendant');return;}
  const active=options[Math.min(options.length-1,Math.max(0,at??options.findIndex(option=>option.getAttribute('aria-selected')==='true')))];
  active.classList.add('is-active');field.setAttribute('aria-activedescendant',active.id);
 }
+// The list is drawn again; the filter row stays scrolled where it was.
+function redrawFilters(focus){
+ const left=main.querySelector('.word-filters')?.scrollLeft??0;
+ showWordbook();
+ const row=main.querySelector('.word-filters');if(row)row.scrollLeft=left;
+ main.querySelector(focus)?.focus({preventScroll:true});
+}
+// A list placed on the screen would not follow a scroll, so scrolling closes it.
+document.addEventListener('scroll',()=>main.querySelectorAll('[data-filter]').forEach(box=>{const list=box.querySelector('.cds-dropdown-list');if(!list.hidden&&window.getComputedStyle(list).position==='fixed')filterOpen(box,false);}),{capture:true,passive:true});
 function filterChoose(box,value){
  const key=box.dataset.filter;
  if(key==='category')wordFilter=value;else if(key==='level')wordLevel=value;else wordSort=value;
- stopListening();showWordbook();main.querySelector(`#filter-${key}`)?.focus({preventScroll:true});
+ stopListening();redrawFilters(`#filter-${key}`);
 }
 // An option, Enter or Space chooses; the arrow keys, Home and End move; Esc, Tab or a press elsewhere close the list.
 document.addEventListener('click',ev=>{
@@ -890,7 +900,7 @@ async function startStudyOnDemand(target,mode='normal'){
  begin(mode);
 }
 main.addEventListener('change',ev=>{if(ev.target.closest('#term-form'))dirty=true;});
-main.addEventListener('change',ev=>{if(ev.target.id!=='unknown-only')return;wordUnknownOnly=ev.target.checked;stopListening();showWordbook();main.querySelector('#unknown-only')?.focus({preventScroll:true});});
+main.addEventListener('change',ev=>{if(ev.target.id!=='unknown-only')return;wordUnknownOnly=ev.target.checked;stopListening();redrawFilters('#unknown-only');});
 main.addEventListener('input',ev=>{if(ev.target.id==='term-search'){search=ev.target.value;filterList();}if(ev.target.closest('#term-form'))dirty=true;});
 main.addEventListener('submit',async ev=>{
  if(ev.target.id==='term-form'){ev.preventDefault();saveForm(ev.target);return;}
