@@ -2,10 +2,11 @@
 
 // groups: [{title, family, words:[{id,term}]}], pairs: [[id,id]]
 export function createGraph(groups,pairs){
- const nodes=[{id:'root',label:'개발',kind:'root',family:'root',x:0,y:0}],links=[];
+ const nodes=[{id:'root',label:'단어',kind:'root',family:'root',x:0,y:0}],links=[];
+ const ring=Math.max(320,groups.length*36);
  groups.forEach((group,index)=>{
-  const angle=index/groups.length*Math.PI*2,hub={id:`group-${index}`,label:group.title,kind:'group',family:group.family,x:Math.cos(angle)*320,y:Math.sin(angle)*320};
-  nodes.push(hub);links.push({a:nodes[0],b:hub,length:300,strength:.02,kind:'tree'});
+  const angle=index/groups.length*Math.PI*2,hub={id:`group-${index}`,label:group.title,kind:'group',family:group.family,x:Math.cos(angle)*ring,y:Math.sin(angle)*ring};
+  nodes.push(hub);links.push({a:nodes[0],b:hub,length:ring-20,strength:.02,kind:'tree'});
   group.words.forEach((word,at)=>{
    const turn=at*2.4,radius=30+at*5;
    const node={id:word.id,label:word.term,kind:'word',family:group.family,x:hub.x+Math.cos(turn)*radius,y:hub.y+Math.sin(turn)*radius};
@@ -69,7 +70,7 @@ export function runGraph(canvas,graph,{onPick}){
  const whole=()=>{
   const xs=graph.nodes.map(node=>node.x),ys=graph.nodes.map(node=>node.y);
   const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys);
-  return {scale:Math.min(1.4,Math.max(.25,Math.min(width/(right-left+120),height/(bottom-top+120)))),x:(left+right)/2,y:(top+bottom)/2};
+  return {scale:Math.min(1.4,Math.max(.15,Math.min(width/(right-left+120),height/(bottom-top+120)))),x:(left+right)/2,y:(top+bottom)/2};
  };
  // 다가가고 물러나는 모습이 보이게 화면을 천천히 옮긴다. 목표는 움직이는 점을 따라 매번 다시 읽는다.
  const glide=target=>{
@@ -137,7 +138,7 @@ export function runGraph(canvas,graph,{onPick}){
  };
  const zoomAt=(factor,[x,y]=[width/2,height/2])=>{
   move=null;
-  const next=Math.min(4,Math.max(.2,camera.scale*factor)),wx=(x-width/2)/camera.scale+camera.x,wy=(y-height/2)/camera.scale+camera.y;
+  const next=Math.min(4,Math.max(.12,camera.scale*factor)),wx=(x-width/2)/camera.scale+camera.x,wy=(y-height/2)/camera.scale+camera.y;
   camera.scale=next;camera.x=wx-(x-width/2)/next;camera.y=wy-(y-height/2)/next;
  };
  const pick=node=>{selected=node;onPick(node);};

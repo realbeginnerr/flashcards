@@ -28,7 +28,7 @@
 /* ---------- color: component tokens (one component only; do not reuse elsewhere) ---------- */
 
 /* word map (dark canvas): one colour per family of words */
---map-root:var(--neutral-0);--map-screen:#7cc4ff;--map-link:#c7a6ff;--map-server:#ffb46b;--map-data:#6fe0b0;--map-work:#f2d96b;--map-ai:#ff8fb3;
+--map-root:var(--neutral-0);--map-screen:#7cc4ff;--map-link:#c7a6ff;--map-server:#ffb46b;--map-data:#6fe0b0;--map-work:#f2d96b;--map-ai:#ff8fb3;--map-design:#ff7a6b;--map-figma:#a8e05f;--map-market:#5fe0e0;
 --map-line:var(--neutral-50);--map-line-on:var(--neutral-0);--map-text:var(--neutral-10);
 
 /* ---------- shape ---------- */
