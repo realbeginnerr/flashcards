@@ -460,7 +460,6 @@ main#main .study-shell.term-detail,main#main .account-page{width:100%}
 .board-link a{color:var(--link-term);text-decoration:underline}
 .term-feedback .feedback-actions{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:var(--space-04);margin-top:var(--space-05)}
 .term-feedback .btn{padding-inline:var(--space-05);width:100%;min-width:0;justify-content:center;text-decoration:none;white-space:nowrap}
-.term-feedback .feedback-hint{margin-top:var(--space-04);color:var(--text-secondary);font-size:var(--type-label-size)}
 .related-card .tags>span:not(.term-level){background:var(--layer-hover)}
 .term-qa{margin:var(--space-06) 0}
 .term-qa h3{margin:0 0 var(--space-02);font-size:inherit;line-height:inherit;font-weight:var(--weight-semibold)}

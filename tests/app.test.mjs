@@ -132,15 +132,10 @@ test('every word page asks what was hard, just above the related words',async()=
   const ask=ui.doc.querySelector('.term-detail .term-feedback');
   assert.equal(ask.querySelector('h2').textContent,'어려운 부분이 있었다면 알려주세요');
   assert.ok(ask.nextElementSibling.classList.contains('term-related'));
-  const copy=ask.querySelector('button'),link=ask.querySelector('a');
-  assert.equal(copy.textContent,'① 링크 복사');
-  assert.equal(link.textContent,'② DM으로 알려주기');
+  const link=ask.querySelector('a');
+  assert.equal(ask.querySelector('button'),null);
+  assert.equal(link.textContent,'DM으로 알려주기');
   assert.equal(link.href,'https://ig.me/m/uxui_needesignlab');
-  let copied='';
-  Object.defineProperty(ui.win.navigator,'clipboard',{configurable:true,value:{writeText:async text=>{copied=text;}}});
-  copy.click();await wait(10);
-  assert.ok(copied.endsWith('#/term/glossary-r167'));
-  assert.match(ask.querySelector('.feedback-hint').textContent,/복사했어요/);
  }finally{ui.close();}
 });
 test('a question and answer in a word text gets its own title, without a divider',async()=>{
