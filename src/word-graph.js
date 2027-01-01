@@ -1,0 +1,161 @@
+// 옵시디언처럼 움직이는 단어 그래프: 점끼리 밀고 선이 당기는 계산과, 캔버스에 그리고 끌고 확대하는 동작.
+
+// groups: [{title, family, words:[{id,term}]}], pairs: [[id,id]]
+export function createGraph(groups,pairs){
+ const nodes=[{id:'root',label:'개발',kind:'root',family:'root',x:0,y:0}],links=[];
+ groups.forEach((group,index)=>{
+  const angle=index/groups.length*Math.PI*2,hub={id:`group-${index}`,label:group.title,kind:'group',family:group.family,x:Math.cos(angle)*320,y:Math.sin(angle)*320};
+  nodes.push(hub);links.push({a:nodes[0],b:hub,length:300,strength:.02,kind:'tree'});
+  group.words.forEach((word,at)=>{
+   const turn=at*2.4,radius=30+at*5;
+   const node={id:word.id,label:word.term,kind:'word',family:group.family,x:hub.x+Math.cos(turn)*radius,y:hub.y+Math.sin(turn)*radius};
+   nodes.push(node);links.push({a:hub,b:node,length:80,strength:.08,kind:'tree'});
+  });
+ });
+ const byId=new Map(nodes.map((node,index)=>[node.id,Object.assign(node,{vx:0,vy:0,phase:index*1.7,near:new Set()})]));
+ const seen=new Set();
+ for(const [from,to] of pairs){
+  const a=byId.get(from),b=byId.get(to),key=[from,to].sort().join(' ');
+  if(!a||!b||a===b||seen.has(key))continue;
+  seen.add(key);links.push({a,b,length:180,strength:.002,kind:'related'});
+ }
+ for(const {a,b} of links){a.near.add(b);b.near.add(a);}
+ return {nodes,links,byId,alpha:1,held:null};
+}
+
+export function tick(graph){
+ if(graph.alpha<.004)return;
+ const {nodes,links,alpha}=graph;
+ for(let i=0;i<nodes.length;i++){
+  const a=nodes[i];
+  for(let j=i+1;j<nodes.length;j++){
+   const b=nodes[j];
+   let dx=b.x-a.x,dy=b.y-a.y,square=dx*dx+dy*dy;
+   if(square>160000)continue;
+   if(square<1){dx=.5;dy=.5;square=.5;}
+   const push=(a.kind==='word'&&b.kind==='word'?900:5000)/Math.max(square,100)*alpha,far=Math.sqrt(square);
+   a.vx-=dx/far*push;a.vy-=dy/far*push;b.vx+=dx/far*push;b.vy+=dy/far*push;
+  }
+ }
+ for(const {a,b,length,strength} of links){
+  const dx=b.x-a.x,dy=b.y-a.y,far=Math.hypot(dx,dy)||1,pull=(far-length)/far*strength*alpha;
+  a.vx+=dx*pull;a.vy+=dy*pull;b.vx-=dx*pull;b.vy-=dy*pull;
+ }
+ for(const node of nodes){
+  if(node===graph.held){node.vx=node.vy=0;continue;}
+  node.vx=(node.vx-node.x*.002*alpha)*.82;node.vy=(node.vy-node.y*.002*alpha)*.82;
+  node.x+=node.vx;node.y+=node.vy;
+ }
+ graph.alpha*=.99;
+}
+
+const SIZE={root:18,group:12,word:5};
+
+// onPick(node|null)는 누른 점을 알려 준다. 돌려주는 값으로 밖에서 단어를 고르고 확대하고 멈춘다.
+export function runGraph(canvas,graph,{onPick}){
+ const view=canvas.ownerDocument.defaultView,context=canvas.getContext('2d');
+ const still=view.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ const style=view.getComputedStyle(canvas),color=name=>style.getPropertyValue(name).trim()||'gray';
+ const camera={x:0,y:0,scale:1},pointers=new Map();
+ let width=0,height=0,frame=0,hover=null,selected=null,down=null,pinch=0;
+ for(let i=0;i<(still?400:120);i++)tick(graph);
+
+ const resize=()=>{
+  const ratio=view.devicePixelRatio||1;
+  width=canvas.clientWidth||800;height=canvas.clientHeight||600;
+  canvas.width=width*ratio;canvas.height=height*ratio;
+  context.setTransform(ratio,0,0,ratio,0,0);
+ };
+ const fit=()=>{
+  const xs=graph.nodes.map(node=>node.x),ys=graph.nodes.map(node=>node.y);
+  const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys);
+  camera.scale=Math.min(1.4,Math.max(.25,Math.min(width/(right-left+120),height/(bottom-top+120))));
+  camera.x=(left+right)/2;camera.y=(top+bottom)/2;
+ };
+ const screen=(node,time)=>{
+  const drift=still||node===graph.held?0:3;
+  return [(node.x+Math.sin(time/1400+node.phase)*drift-camera.x)*camera.scale+width/2,(node.y+Math.cos(time/1700+node.phase)*drift-camera.y)*camera.scale+height/2];
+ };
+ const draw=time=>{
+  context.clearRect(0,0,width,height);
+  const focus=hover||selected,lit=node=>!focus||node===focus||focus.near.has(node);
+  for(const {a,b,kind} of graph.links){
+   const on=focus&&(a===focus||b===focus);
+   context.globalAlpha=on?.95:focus?.06:kind==='tree'?.28:.1;
+   context.strokeStyle=color(on?'--map-line-on':'--map-line');
+   context.lineWidth=on?2:1;
+   context.beginPath();context.moveTo(...screen(a,time));context.lineTo(...screen(b,time));context.stroke();
+  }
+  const zoom=Math.min(1.6,Math.max(.7,camera.scale));
+  context.textAlign='center';context.textBaseline='top';
+  for(const node of graph.nodes){
+   const [x,y]=screen(node,time),radius=SIZE[node.kind]*zoom*(node===focus?1.5:1);
+   context.globalAlpha=lit(node)?1:.15;
+   context.fillStyle=color(`--map-${node.family}`);
+   context.beginPath();context.arc(x,y,radius,0,Math.PI*2);context.fill();
+   // 낱말 이름은 확대했거나 지금 보고 있는 점과 이어졌을 때만 보인다.
+   if(node.kind==='word'&&camera.scale<1.1&&!(focus&&lit(node)))continue;
+   context.font=`${node.kind==='word'?400:600} 16px Pretendard, sans-serif`;
+   context.fillStyle=color('--map-text');
+   context.fillText(node.label,x,y+radius+4);
+  }
+  context.globalAlpha=1;
+ };
+ const loop=time=>{tick(graph);draw(time);frame=view.requestAnimationFrame(loop);};
+
+ const point=event=>{const box=canvas.getBoundingClientRect();return [event.clientX-box.left,event.clientY-box.top];};
+ const nodeAt=([x,y])=>{
+  let best=null,nearest=18;
+  for(const node of graph.nodes){const [nx,ny]=screen(node,view.performance.now()),far=Math.hypot(nx-x,ny-y)-SIZE[node.kind];if(far<nearest){best=node;nearest=far;}}
+  return best;
+ };
+ const zoomAt=(factor,[x,y]=[width/2,height/2])=>{
+  const next=Math.min(4,Math.max(.2,camera.scale*factor)),wx=(x-width/2)/camera.scale+camera.x,wy=(y-height/2)/camera.scale+camera.y;
+  camera.scale=next;camera.x=wx-(x-width/2)/next;camera.y=wy-(y-height/2)/next;
+ };
+ const pick=node=>{selected=node;onPick(node);};
+ const handlers={
+  pointerdown:event=>{
+   canvas.setPointerCapture?.(event.pointerId);
+   const at=point(event);pointers.set(event.pointerId,at);
+   if(pointers.size>1){const [a,b]=[...pointers.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1]);graph.held=null;down=null;return;}
+   const node=nodeAt(at);down={at,last:at,node,moved:false};graph.held=node;
+  },
+  pointermove:event=>{
+   const at=point(event);
+   if(pointers.has(event.pointerId))pointers.set(event.pointerId,at);
+   if(pointers.size>1){
+    const [a,b]=[...pointers.values()],far=Math.hypot(a[0]-b[0],a[1]-b[1]);
+    if(pinch&&far)zoomAt(far/pinch,[(a[0]+b[0])/2,(a[1]+b[1])/2]);
+    pinch=far;return;
+   }
+   if(!down){hover=nodeAt(at);canvas.style.cursor=hover?'pointer':'grab';return;}
+   if(Math.hypot(at[0]-down.at[0],at[1]-down.at[1])>4)down.moved=true;
+   const dx=(at[0]-down.last[0])/camera.scale,dy=(at[1]-down.last[1])/camera.scale;down.last=at;
+   // 점을 끌면 이어진 점들이 따라오고, 빈 곳을 끌면 화면이 움직인다.
+   if(down.node){down.node.x+=dx;down.node.y+=dy;graph.alpha=Math.max(graph.alpha,.4);}else{camera.x-=dx;camera.y-=dy;}
+  },
+  pointerup:event=>{
+   pointers.delete(event.pointerId);
+   if(down&&!down.moved)pick(down.node);
+   down=null;graph.held=null;pinch=0;
+  },
+  pointercancel:event=>{pointers.delete(event.pointerId);down=null;graph.held=null;pinch=0;},
+  pointerleave:()=>{if(!down)hover=null;},
+  wheel:event=>{event.preventDefault();zoomAt(event.deltaY<0?1.15:1/1.15,point(event));},
+ };
+ for(const [name,handler] of Object.entries(handlers))canvas.addEventListener(name,handler,{passive:false});
+ const onResize=()=>resize();
+ view.addEventListener('resize',onResize);
+ resize();fit();frame=view.requestAnimationFrame(loop);
+
+ return {
+  zoom:factor=>zoomAt(factor),
+  reset:()=>{pick(null);fit();graph.alpha=Math.max(graph.alpha,.5);},
+  focus:id=>{const node=graph.byId.get(id);if(!node)return;camera.x=node.x;camera.y=node.y;camera.scale=Math.max(camera.scale,1.4);pick(node);},
+  stop:()=>{
+   view.cancelAnimationFrame(frame);view.removeEventListener('resize',onResize);
+   for(const [name,handler] of Object.entries(handlers))canvas.removeEventListener(name,handler);
+  },
+ };
+}

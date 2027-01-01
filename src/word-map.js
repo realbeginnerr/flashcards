@@ -1,5 +1,6 @@
 // 단어장의 '단어 지도': 개발 단어를 쓰임새별로 묶어 보여 주고, 누른 단어와 이어진 단어를 선으로 잇는다.
 import {linkTerms} from './term-links.js';
+import {createGraph,runGraph} from './word-graph.js';
 
 export const MAP_CATEGORY='개발';
 const ids=text=>text.split(' ').map(id=>/^\d/.test(id)?`glossary-r${id}`:`added-${id}`);
@@ -35,17 +36,30 @@ export function mapGroups(terms){
  return {flow,work,count:[...flow.flatMap(column=>column.groups),...work].reduce((sum,group)=>sum+group.words.length,0)};
 }
 
-const groupMarkup=group=>group.words.length?`<section class="map-group"><h4>${escape(group.title)}</h4><ul>${group.words.map(word=>`<li><button type="button" class="map-word" aria-pressed="false" data-map-word="${escape(word.id)}">${escape(word.term)}</button></li>`).join('')}</ul></section>`:'';
+// 색은 6갈래: 화면, 주고받기, 서버, 데이터, 만들 때 하는 일, AI.
+export function graphGroups(terms){
+ const {flow,work}=mapGroups(terms);
+ const family=['screen','link','server','data'];
+ return [...flow.flatMap((column,index)=>column.groups.map(group=>({...group,family:family[index]}))),...work.map(group=>({...group,family:group.title==='AI에게 맡기기'?'ai':'work'}))].filter(group=>group.words.length);
+}
+
+// 미리보기는 실제 묶음 수와 크기를 따른 작은 별자리 그림이다.
+const miniature=groups=>{
+ const parts=groups.map((group,index)=>{
+  const angle=index/groups.length*Math.PI*2,x=100+Math.cos(angle)*56,y=80+Math.sin(angle)*46;
+  const dots=group.words.slice(0,9).map((word,at)=>{const turn=at*2.4+index,far=9+at*1.6;const dx=(x+Math.cos(turn)*far).toFixed(1),dy=(y+Math.sin(turn)*far).toFixed(1);return `<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${dx}" y2="${dy}"/><circle cx="${dx}" cy="${dy}" r="2" class="map-${group.family}"/>`;}).join('');
+  return `<line x1="100" y1="80" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>${dots}<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" class="map-${group.family}"/>`;
+ }).join('');
+ return `<svg class="word-map-mini" viewBox="0 0 200 160" aria-hidden="true">${parts}<circle cx="100" cy="80" r="6" class="map-root"/></svg>`;
+};
 
 export function wordMapMarkup(terms){
- const {flow,work,count}=mapGroups(terms);
- if(!count)return '';
- return `<aside class="word-map-side"><button type="button" class="word-map-preview" data-map-open aria-haspopup="dialog"><strong>개발 단어 지도</strong><span class="word-map-mini" aria-hidden="true">${flow.map(column=>`<span>${escape(column.title)}</span>`).join('<i>↓</i>')}</span><span class="word-map-more">단어 ${count}개 · 크게 보기</span></button></aside>
+ const groups=graphGroups(terms),words=groups.flatMap(group=>group.words);
+ if(!words.length)return '';
+ return `<aside class="word-map-side"><button type="button" class="word-map-preview" data-map-open aria-haspopup="dialog"><strong>개발 단어 지도</strong>${miniature(groups)}<span class="word-map-more">단어 ${words.length}개 · 크게 보기</span></button></aside>
  <dialog class="word-map-dialog" aria-labelledby="word-map-title"><div class="word-map-head"><h2 id="word-map-title">개발 단어 지도</h2><button type="button" class="word-map-close" data-map-close aria-label="닫기">×</button></div>
- <div class="word-map-note" role="status"><p>단어를 누르면 이어진 단어를 선으로 보여 줘요.</p></div>
- <div class="word-map-body"><div class="word-map-canvas"><svg class="word-map-lines" aria-hidden="true"></svg>
- <h3>누른 것이 전해지는 길</h3><div class="map-flow">${flow.map(column=>`<div class="map-column"><h3>${escape(column.title)}</h3>${column.groups.map(groupMarkup).join('')}</div>`).join('<span class="map-arrow" aria-hidden="true">→</span>')}</div>
- <h3>만들 때 하는 일</h3><div class="map-work">${work.map(groupMarkup).join('')}</div></div></div></dialog>`;
+ <div class="word-map-bar"><input type="search" class="word-map-search" list="word-map-list" placeholder="단어 찾기" aria-label="단어 찾기"><datalist id="word-map-list">${words.map(word=>`<option value="${escape(word.term)}"></option>`).join('')}</datalist><button type="button" class="word-map-tool" data-map-zoom="1.3" aria-label="확대">+</button><button type="button" class="word-map-tool" data-map-zoom="0.77" aria-label="축소">−</button><button type="button" class="word-map-tool" data-map-reset>전체 보기</button><div class="word-map-note" role="status"></div></div>
+ <canvas class="word-map-canvas" role="img" aria-label="개발 단어가 이어진 그림. 단어 찾기 칸에서 단어를 고를 수 있어요."></canvas></dialog>`;
 }
 
 // 이어진 단어: 서로를 '관련 단어'로 둔 것과, 그 단어의 뜻 설명에 나오는 것.
@@ -61,31 +75,36 @@ export function connected(doc,terms,related,id){
  return [...found].filter(other=>inMap.has(other));
 }
 
-const drawLines=(canvas,from,targets)=>{
- const svg=canvas.querySelector('.word-map-lines'),base=canvas.getBoundingClientRect();
- const centre=element=>{const box=element.getBoundingClientRect();return [box.left-base.left+box.width/2,box.top-base.top+box.height/2];};
- const [x,y]=centre(from);
- svg.innerHTML=targets.map(target=>{const [tx,ty]=centre(target);return `<line x1="${x}" y1="${y}" x2="${tx}" y2="${ty}"/>`;}).join('');
-};
+const HINT='<p>점을 끌어 보세요. 마우스 휠로 확대하고, 점을 누르면 이어진 단어만 밝아져요.</p>';
 
 // getData는 지금 화면의 단어 목록과 관련 단어를 돌려준다.
 export function watchWordMap(doc,getData){
+ let graph=null;
+ const open=dialog=>{
+  const {terms,related}=getData(),groups=graphGroups(terms);
+  const pairs=groups.flatMap(group=>group.words).flatMap(word=>connected(doc,terms,related,word.id).map(other=>[word.id,other]));
+  const note=dialog.querySelector('.word-map-note');
+  note.innerHTML=HINT;
+  dialog.showModal?.();
+  graph=runGraph(dialog.querySelector('canvas'),createGraph(groups,pairs),{onPick:node=>{
+   if(!node){note.innerHTML=HINT;return;}
+   const count=[...node.near].filter(other=>other.kind==='word').length;
+   note.innerHTML=`<p><strong>${escape(node.label)}</strong> · 이어진 단어 ${count}개</p>${node.kind==='word'?`<a class="word-map-open" href="#/term/${encodeURIComponent(node.id)}" target="_blank" rel="noopener">단어 카드 열기</a>`:''}`;
+  }});
+  dialog.addEventListener('close',()=>{graph?.stop();graph=null;},{once:true});
+ };
  doc.addEventListener('click',event=>{
   const target=event.target;
-  if(target.closest?.('[data-map-open]')){doc.querySelector('.word-map-dialog')?.showModal?.();return;}
-  if(target.closest?.('[data-map-close]')){target.closest('dialog').close?.();return;}
-  const word=target.closest?.('[data-map-word]');
-  if(!word)return;
-  const dialog=word.closest('dialog'),{terms,related}=getData(),id=word.dataset.mapWord;
-  const others=new Set(connected(doc,terms,related,id)),targets=[];
-  for(const button of dialog.querySelectorAll('[data-map-word]')){
-   const linked=others.has(button.dataset.mapWord);
-   button.setAttribute('aria-pressed',String(button===word));
-   button.classList.toggle('is-linked',linked);
-   if(linked)targets.push(button);
-  }
-  dialog.classList.add('has-choice');
-  dialog.querySelector('.word-map-note').innerHTML=`<p><strong>${escape(word.textContent)}</strong> · 이어진 단어 ${targets.length}개</p><a class="word-map-open" href="#/term/${encodeURIComponent(id)}" target="_blank" rel="noopener">단어 카드 열기</a>`;
-  drawLines(dialog.querySelector('.word-map-canvas'),word,targets);
+  if(target.closest?.('[data-map-open]')){const dialog=doc.querySelector('.word-map-dialog');if(dialog&&!graph)open(dialog);return;}
+  if(target.closest?.('[data-map-close]')){const dialog=target.closest('dialog');graph?.stop();graph=null;dialog.close?.();return;}
+  const zoom=target.closest?.('[data-map-zoom]');
+  if(zoom){graph?.zoom(Number(zoom.dataset.mapZoom));return;}
+  if(target.closest?.('[data-map-reset]'))graph?.reset();
+ });
+ doc.addEventListener('change',event=>{
+  if(!event.target.matches?.('.word-map-search'))return;
+  const name=event.target.value.trim().toLowerCase();
+  const found=name&&getData().terms.find(term=>term.term.toLowerCase()===name);
+  if(found)graph?.focus(found.id);
  });
 }
