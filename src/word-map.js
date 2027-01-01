@@ -4,7 +4,7 @@ import {createGraph,runGraph} from './word-graph.js';
 
 export const MAP_CATEGORY='개발';
 // 카테고리 중심점의 색
-const CATEGORY_COLOUR={'개발':'root','UX/UI 디자인':'design','피그마':'figma','AI 툴':'ai','마케팅':'market'};
+const CATEGORY_COLOUR={'개발':'screen','UX/UI 디자인':'design','피그마':'figma','AI 툴':'ai','마케팅':'market'};
 const ids=text=>text.split(' ').map(id=>/^\d/.test(id)?`glossary-r${id}`:`added-${id}`);
 // 윗줄은 누른 것이 전해지는 순서(화면 → 연결 → 서버 → 데이터), 아랫줄은 만드는 일이다.
 const FLOW=[
@@ -56,7 +56,8 @@ export function graphGroups(terms){
   ...MORE.map(([colour,title,list])=>take(colour,title,list)),
  ];
  for(const category of new Set([...left.values()].map(word=>word.categories[0])))groups.push({family:'work',title:'그 밖의 단어',category,words:[...left.values()].filter(word=>word.categories[0]===category)});
- return groups.filter(group=>group.words.length);
+ // 색은 카테고리마다 하나다.
+ return groups.filter(group=>group.words.length).map(group=>({...group,family:CATEGORY_COLOUR[group.category]??group.family}));
 }
 
 // 미리보기는 카테고리마다 중심을 둔 작은 별자리 그림이다.
@@ -71,12 +72,9 @@ const miniature=groups=>{
  return `<svg class="word-map-mini" viewBox="0 0 200 164" aria-hidden="true">${parts}</svg>`;
 };
 
-// 색 설명: 개발은 중심점이 흰색이고 단어는 하는 일에 따라 색이 나뉜다.
-const LEGEND=[
- ['root','개발 (중심점)',[['screen','화면'],['link','주고받기'],['server','서버'],['data','데이터'],['work','만들 때 하는 일']]],
- ['design','UX/UI 디자인'],['figma','피그마'],['ai','AI 툴'],['market','마케팅'],
-];
-const legendItem=([colour,name,children])=>`<li><span class="map-dot map-${colour}" aria-hidden="true"></span>${escape(name)}${children?`<ul>${children.map(legendItem).join('')}</ul>`:''}</li>`;
+// 색 설명: 카테고리마다 색 하나.
+const LEGEND=Object.entries(CATEGORY_COLOUR);
+const legendItem=([name,colour])=>`<li><span class="map-dot map-${colour}" aria-hidden="true"></span>${escape(name)}</li>`;
 const legendMarkup=()=>`<div class="word-map-legend"><h3>색이 뜻하는 것</h3><ul>${LEGEND.map(legendItem).join('')}</ul></div>`;
 
 // 단어장에는 새 창 링크(그림)를 함께 두고, 지도 전용 화면(#/map)에는 지도만 둔다.
