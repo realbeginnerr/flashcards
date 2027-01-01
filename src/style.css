@@ -486,8 +486,8 @@ main#main .study-shell.term-detail,main#main .account-page{width:100%}
 .word-columns{display:grid;grid-template-columns:240px minmax(0,1fr);gap:var(--space-06);align-items:start}
 .word-columns>.word-column:only-child{grid-column:1/-1}
 .word-map-side{position:sticky;top:calc(60px + var(--space-05))}
-.word-map-preview{display:block;width:100%;padding:0;background:transparent;border:0;cursor:pointer}
-.word-map-mini{display:block;width:100%;height:auto;background:var(--background-inverse)}
+.word-map-preview{display:block;width:100%;padding:0;background:transparent;border:0;border-radius:var(--radius-xl);cursor:pointer}
+.word-map-mini{display:block;width:100%;height:auto;background:var(--background-inverse);border-radius:var(--radius-xl)}
 .word-map-mini line{stroke:var(--map-line);stroke-width:var(--border-width-sm);opacity:.35}
 .word-map-mini .map-root{fill:var(--map-root)}.word-map-mini .map-screen{fill:var(--map-screen)}.word-map-mini .map-link{fill:var(--map-link)}.word-map-mini .map-server{fill:var(--map-server)}.word-map-mini .map-data{fill:var(--map-data)}.word-map-mini .map-work{fill:var(--map-work)}.word-map-mini .map-ai{fill:var(--map-ai)}
 .word-map-dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;padding:0;border:0;background:var(--background);color:var(--text-primary)}
