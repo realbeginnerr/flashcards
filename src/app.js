@@ -639,7 +639,7 @@ async function toggleListening(){
  next();
 }
 window.addEventListener('hashchange',()=>stopListening());
-watchWordMap(document,()=>({terms,related:RELATED_WORDS,levels:TERM_LEVELS,ratings:state.ratings}));
+const wordMap=watchWordMap(document,()=>({terms,related:RELATED_WORDS,levels:TERM_LEVELS,ratings:state.ratings}));
 // The map's own conditions, drawn with the same dropdown as the list. The map reads what is chosen from them.
 const mapFilters=()=>`<div class="word-filters">${filterMarkup('map-category','카테고리',['전체',...CATEGORIES],'전체',value=>value==='전체'?'전체 카테고리':value)}${filterMarkup('map-group','묶음',['전체',...graphGroups(terms).map(group=>group.title)],'전체',value=>value==='전체'?'전체 묶음':value)}${filterMarkup('map-level','레벨',['전체','Lv1','Lv2','Lv3','Lv4','Lv5'],'전체',value=>value==='전체'?'전체 레벨':value)}<label class="word-unknown"><input type="checkbox" id="map-unknown">미암기 단어만 보기</label></div>`;
 function wordbookMarkup(){
@@ -1017,6 +1017,18 @@ async function openPageStudy(){
  const byId=new Map(terms.map(term=>[term.id,term]));
  begin('page',ids.map(id=>byId.get(id)).filter(Boolean));
 }
+// 단어 지도 (#/map): its own window, opened from the picture beside the word list.
+async function openMapPage(){
+ session=null;dirty=false;
+ const requestedHash=location.hash;
+ render('<section class="empty-state"><h1 tabindex="-1">단어 지도</h1><p role="status">단어를 불러오는 중이에요.</p></section>');
+ try{await ensureStudyData();}
+ catch(error){if(location.hash===requestedHash)main.querySelector('[role="status"]').textContent=error.message;return;}
+ if(location.hash!==requestedHash)return;
+ render(`<div class="home-sections wordbook"><h1 class="sr-only" tabindex="-1">단어 지도</h1>${wordMapMarkup(terms,mapFilters(),{preview:false})}</div>`,{wide:true});
+ // Closing the map closes its window; a window the browser will not close shows the word list instead.
+ wordMap.open()?.addEventListener('close',()=>{window.close();window.setTimeout(()=>{if(location.hash==='#/map')location.hash='#/study';},200);},{once:true});
+}
 // 단어장 (#/study): load the words, then show the category screen. 학습 시작 / 틀린 단어 복습 start the cards.
 async function openStudy(){
  session=null;dirty=false;
@@ -1069,7 +1081,7 @@ function library(){session=null;dirty=false;render(libraryMarkup(e),{wide:true})
 function route(){
  // 학습 가이드 (#/) is the first screen while 학습 현황 is put away.
  if(!location.hash)history.replaceState(null,'','#/');
- if(location.hash==='#/goal'||location.hash.startsWith('#/goal/'))return goal();if(location.hash.startsWith('#/search'))return searchScreen();if(location.hash.startsWith('#/term/'))return openTerm();if(location.hash.startsWith(PAGE_STUDY_PREFIX))return openPageStudy();if(location.hash==='#/study')return openStudy();if(location.hash.startsWith('#/admin'))return admin();if(location.hash==='#/library')return library();if(location.hash.startsWith('#/login'))return userAccount();return home();}
+ if(location.hash==='#/goal'||location.hash.startsWith('#/goal/'))return goal();if(location.hash.startsWith('#/search'))return searchScreen();if(location.hash.startsWith('#/term/'))return openTerm();if(location.hash.startsWith(PAGE_STUDY_PREFIX))return openPageStudy();if(location.hash==='#/study')return openStudy();if(location.hash==='#/map')return openMapPage();if(location.hash.startsWith('#/admin'))return admin();if(location.hash==='#/library')return library();if(location.hash.startsWith('#/login'))return userAccount();return home();}
 window.addEventListener('hashchange',()=>{if(dirty&&!canLeave()){history.replaceState(null,'','#/admin');return;}dirty=false;route();});
 document.addEventListener('click',ev=>{
  const link=ev.target.closest('a[href]');

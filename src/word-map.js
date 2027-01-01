@@ -66,10 +66,11 @@ const miniature=groups=>{
  return `<svg class="word-map-mini" viewBox="0 0 200 160" aria-hidden="true">${parts}<circle cx="100" cy="80" r="6" class="map-root"/></svg>`;
 };
 
-export function wordMapMarkup(terms,filters=''){
+// 단어장에는 새 창 링크(그림)를 함께 두고, 지도 전용 화면(#/map)에는 지도만 둔다.
+export function wordMapMarkup(terms,filters='',{preview=true}={}){
  const groups=graphGroups(terms),words=groups.flatMap(group=>group.words);
  if(!words.length)return '';
- return `<aside class="word-map-side"><button type="button" class="word-map-preview" data-map-open aria-haspopup="dialog" aria-label="단어 지도 크게 보기">${miniature(groups)}</button></aside>
+ return `${preview?`<aside class="word-map-side"><a class="word-map-preview" href="#/map" target="_blank" rel="noopener" aria-label="단어 지도 새 창으로 보기">${miniature(groups)}</a></aside>`:''}
  <dialog class="word-map-dialog" aria-labelledby="word-map-title"><button type="button" class="word-map-close" data-map-close aria-label="닫기">×</button>
  <div class="word-map-panel"><h2 id="word-map-title">단어 지도</h2>
  <div class="word-map-bar">${filters}<input type="search" class="word-map-search" list="word-map-list" placeholder="단어 찾기" aria-label="단어 찾기"><datalist id="word-map-list">${words.map(word=>`<option value="${escape(word.term)}"></option>`).join('')}</datalist><div class="word-map-note" role="status"></div></div></div>
@@ -121,7 +122,6 @@ export function watchWordMap(doc,getData){
  doc.addEventListener('change',event=>{if(event.target.id==='map-unknown'&&graph)draw(event.target.closest('.word-map-dialog'));});
  doc.addEventListener('click',event=>{
   const target=event.target;
-  if(target.closest?.('[data-map-open]')){const dialog=doc.querySelector('.word-map-dialog');if(dialog&&!graph)open(dialog);return;}
   if(target.closest?.('[data-map-close]')){const dialog=target.closest('dialog');graph?.stop();graph=null;dialog.close?.();return;}
   const zoom=target.closest?.('[data-map-zoom]');
   if(zoom){graph?.zoom(Number(zoom.dataset.mapZoom));return;}
@@ -133,4 +133,5 @@ export function watchWordMap(doc,getData){
   const found=name&&getData().terms.find(term=>term.term.toLowerCase()===name);
   if(found)graph?.focus(found.id);
  });
+ return {open:()=>{const dialog=doc.querySelector('.word-map-dialog');if(!dialog)return null;graph?.stop();graph=null;open(dialog);return dialog;}};
 }
