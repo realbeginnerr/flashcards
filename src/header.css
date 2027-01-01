@@ -92,8 +92,8 @@ html.header-search-active{overflow:hidden}}
 @media (max-width:760px){:root{--page-pad:var(--space-06)}}
 @media (max-width:360px){:root{--page-pad:var(--space-05)}}
 body .site-header,body .blog-layout,body .site-footer{padding-inline:max(var(--page-pad),calc((100% - var(--width-content)) / 2))}
-/* The body of every screen of the app is 1000px wide. The step pages (.blog-layout, with their side panel) keep their own width. */
-body main#main{padding-inline:max(var(--page-pad),calc((100% - var(--width-body)) / 2))}body main#main:has(>.guide-home){padding-inline:max(var(--page-pad),calc((100% - var(--width-guide)) / 2))}
+/* Most screens are 800px wide; the study guide and the word list are 1000px. The step pages (.blog-layout, with their side panel) keep their own width. */
+body main#main{padding-inline:max(var(--page-pad),calc((100% - var(--width-body)) / 2))}body main#main:has(>.guide-home),body main#main:has(>.wordbook){padding-inline:max(var(--page-pad),calc((100% - var(--width-guide)) / 2))}
 /* The top bar and the footer line up with that body. */
 body:has(main#main) .site-header,body:has(main#main) .site-footer{padding-inline:max(var(--page-pad),calc((100% - var(--width-guide)) / 2))}
 body main#main,body .blog-layout{width:100%;max-width:none;margin-inline:0;box-sizing:border-box}
