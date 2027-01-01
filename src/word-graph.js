@@ -128,18 +128,37 @@ export function runGraph(canvas,graph,{onPick}){
   }
   const zoom=Math.min(1.6,Math.max(.7,camera.scale));
   context.textAlign='center';context.textBaseline='top';
+  const labels=[];
   for(const node of graph.nodes){
    const [x,y]=screen(node,time),light=ease(node,'light',lit(node)?1:.15),radius=SIZE[node.kind]*zoom*ease(node,'swell',node===focus?1.5:1);
    context.globalAlpha=light;
    context.fillStyle=color(`--map-${node.family}`);
    context.beginPath();context.arc(x,y,radius,0,Math.PI*2);context.fill();
-   // 낱말 이름은 확대했거나 지금 보고 있는 점과 이어졌을 때만 보인다.
-   const name=ease(node,'name',node.kind!=='word'||camera.scale>=1.1||Boolean(focus&&lit(node))?1:0);
+   // 처음에는 카테고리 이름만, 확대하면 묶음, 더 확대하면 낱말 이름이 보인다. 지금 보는 점과 이어지면 바로 보인다.
+   const wanted=node.kind==='category'||camera.scale>=(node.kind==='group'?.55:1.1)||Boolean(focus&&lit(node));
+   labels.push({node,x,y,radius,light,wanted});
+  }
+  // 중요한 이름부터 자리를 잡는다. 점 아래가 차 있으면 위로 올리고, 둘 다 차 있으면 숨긴다(점에 올리면 보인다).
+  const rank=node=>node===focus?0:node.kind==='category'?1:focus&&!lit(node)?4:node.kind==='group'?2:3;
+  labels.sort((a,b)=>rank(a.node)-rank(b.node));
+  const taken=[];
+  for(const {node,x,y,radius,light,wanted} of labels){
+   context.font=`${node.kind==='word'?400:600} 16px Pretendard, sans-serif`;
+   let shown=false;
+   if(wanted){
+    const half=context.measureText(node.label).width/2;
+    // 숨었던 이름은 여유가 생겨야 다시 나온다. 점이 조금씩 움직여도 깜박이지 않게.
+    const gap=node.shown?0:4;
+    const free=up=>{const top=up?y-radius-22:y+radius+4;return taken.every(box=>x+half+gap<box[0]||x-half-gap>box[2]||top+18+gap<box[1]||top-gap>box[3])&&[x-half,top,x+half,top+18];};
+    const first=Boolean(node.up),box=free(first)||free(!first);
+    if(box){node.up=box[1]<y;taken.push(box);shown=true;}
+   }
+   node.shown=shown;
+   const name=ease(node,'name',shown?1:0);
    if(name<.01)continue;
    context.globalAlpha=light*name;
-   context.font=`${node.kind==='word'?400:600} 16px Pretendard, sans-serif`;
    context.fillStyle=color('--map-text');
-   context.fillText(node.label,x,y+radius+4);
+   context.fillText(node.label,x,node.up?y-radius-22:y+radius+4);
   }
   context.globalAlpha=1;
  };
