@@ -12,6 +12,8 @@ import {mountGoalBoard} from '../src/grapes.js';
 import {mountSearch,parseSearch} from '../src/search.js';
 import {linkTerms} from '../src/term-links.js';
 import {TERM_LOOKS} from '../src/term-looks.js';
+import {wordMapMarkup,watchWordMap,graphGroups} from '../src/word-map.js';
+import {cardAnswer} from '../src/practice-words.js';
 const html=await readFile(new URL('../public/index.html',import.meta.url),'utf8');
 const source=await readFile(new URL('../src/app.js',import.meta.url),'utf8');
 const styles=await readFile(new URL('../src/style.css',import.meta.url),'utf8');
@@ -39,7 +41,7 @@ async function setup({cards=terms,state,hash='#/',motion=false,mobile=false,auth
   ? (items,currentState,currentScope)=>core.nextBatch(items,currentState,currentScope,()=>0.999999)
   : (items,currentState,currentScope='전체')=>{const done=new Set(currentState.completed[currentScope]||[]);return core.eligible(items,currentScope).filter(card=>!done.has(card.id)).slice(0,10);};
  const calls={catalog:0,user:0,state:0};
- win.__replayRoutes=[];win.__events=[];win.__deps={libraryMarkup,linkTerms,TERM_LOOKS,track:(name,properties)=>win.__events.push([name,{...properties}]),...core,mountSearch,parseSearch,mountGoalBoard,loadingMarkup,skeletonWordsMarkup,skeletonTermMarkup,watchSlowLoad,initHeader,setHeaderAccount,initAnalytics:()=>Promise.resolve(null),updateReplayForRoute:hash=>win.__replayRoutes.push(hash),nextBatch:testNextBatch,e:core.escapeHtml,configured:true,loadCatalog:async()=>{calls.catalog++;return catalogLoader?catalogLoader():cards;},currentAdmin:async()=>admin,login:async()=>{admin=true;user={uid:'admin-user',email:'admin@example.com',emailVerified:true};},logout:async()=>{admin=false;},currentUser:async()=>{calls.user++;return user;},userLogin:async email=>{user={uid:'approved-user',email,emailVerified:true};},requestPasswordSetup:async email=>{passwordSetupEmail=email;},userLogout:async()=>{user=null;},loadStudyState:async()=>{calls.state++;return savedCloudState;},saveStudyState:async value=>{savedCloudState=value;},requestAccountDeletion:async()=>{deletionRequested=true;},writeTerm:async value=>{saved=value;},deleteTerm:async()=>{},seedCatalog:async()=>{}};
+ win.__replayRoutes=[];win.__events=[];win.__deps={wordMapMarkup,watchWordMap,graphGroups,cardAnswer,libraryMarkup,linkTerms,TERM_LOOKS,track:(name,properties)=>win.__events.push([name,{...properties}]),...core,mountSearch,parseSearch,mountGoalBoard,loadingMarkup,skeletonWordsMarkup,skeletonTermMarkup,watchSlowLoad,initHeader,setHeaderAccount,initAnalytics:()=>Promise.resolve(null),updateReplayForRoute:hash=>win.__replayRoutes.push(hash),nextBatch:testNextBatch,e:core.escapeHtml,configured:true,loadCatalog:async()=>{calls.catalog++;return catalogLoader?catalogLoader():cards;},currentAdmin:async()=>admin,login:async()=>{admin=true;user={uid:'admin-user',email:'admin@example.com',emailVerified:true};},logout:async()=>{admin=false;},currentUser:async()=>{calls.user++;return user;},userLogin:async email=>{user={uid:'approved-user',email,emailVerified:true};},requestPasswordSetup:async email=>{passwordSetupEmail=email;},userLogout:async()=>{user=null;},loadStudyState:async()=>{calls.state++;return savedCloudState;},saveStudyState:async value=>{savedCloudState=value;},requestAccountDeletion:async()=>{deletionRequested=true;},writeTerm:async value=>{saved=value;},deleteTerm:async()=>{},seedCatalog:async()=>{}};
  const body=source.replace(/^import .*;\r?\n/gm,'');
  const bindings=Object.keys(win.__deps).join(',');
  win.eval(`{ ${manualClock?'const Date=class extends window.Date {static now(){return window.__testClock.now;}};':''} const {${bindings}} = window.__deps; ${body} window.__prepareStudy=async()=>{await ensureStudyData();if(!location.hash||location.hash==='#/')home();}; }`);
@@ -106,9 +108,10 @@ test('the compared words show one table under the vibe section and link to each 
    const section=ui.doc.querySelector('.term-detail .term-compare');
    assert.ok(section.previousElementSibling.classList.contains('term-vibe'));
    assert.equal(section.querySelector('h2').textContent,'헷갈리는 단어들을 비교 분석해볼게요');
-   assert.equal(section.querySelectorAll('tbody tr').length,6);
+   assert.equal(section.querySelectorAll('tbody tr').length,id==='glossary-r158'?12:6);
    const links=[...ui.doc.querySelectorAll('.term-detail .related-card')].map(a=>a.getAttribute('href'));
-   for(const other of ids.filter(x=>x!==id))assert.ok(links.includes('#/term/'+other),id+' -> '+other);
+   // 데이터베이스 카드는 비교표가 두 개라 관련 단어 3칸 중 이 묶음에는 웨어하우스만 둔다.
+   for(const other of ids.filter(x=>x!==id&&!(id==='glossary-r158'&&x==='glossary-r218')))assert.ok(links.includes('#/term/'+other),id+' -> '+other);
   }finally{ui.close();}
  }
 });
@@ -860,7 +863,7 @@ test('AI guide lists eleven guides followed by an active Instagram request card'
   assert.equal(link.target,'');
   assert.ok(!link.textContent.includes('↗'));
   assert.equal(section.querySelectorAll('.is-disabled[aria-disabled="true"]').length,8);
-  assert.equal(section.querySelectorAll('.ai-task-grid a').length,12);
+  assert.equal(section.querySelectorAll('.ai-task-grid a').length,13);
   const request=section.querySelector('.ai-task-grid:last-of-type>li:last-child a');
   assert.equal(request.href,'https://www.instagram.com/uxui_needesignlab/');
   assert.equal(request.target,'');
