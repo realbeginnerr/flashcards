@@ -203,3 +203,9 @@ export const TERM_LOOKS={
 
 // 생김새 그림이 따로 없는 개발 단어는 '개발 화면' 그림을 함께 쓴다(2027-01-01(금) 대표님 지시).
 for(const id of ['glossary-r003','glossary-r006','glossary-r014','glossary-r035','glossary-r086-part-2','glossary-r096','glossary-r128-part-3','glossary-r130','glossary-r152','glossary-r153','glossary-r155','glossary-r160','glossary-r171','glossary-r184','glossary-r192','glossary-r193','glossary-r195','glossary-r198','glossary-r200','glossary-r204','glossary-r212','glossary-r221','glossary-r222','glossary-r223','glossary-r224','glossary-r225','glossary-r234','glossary-r236','glossary-r239','added-orchestration','added-loop-engineering','added-hook','added-mcp','added-artifact','added-ssh','added-router','added-e2e'])TERM_LOOKS[id]??=TERM_LOOKS['glossary-r219'];
+
+// 실제 화면·작업 사진(위키미디어 커먼즈 등의 무료 이미지, 2027-01-01(금)).
+TERM_LOOKS['glossary-r005']={title:'방문 분석 화면은 이렇게 생겼어요',image:'r005-look.jpg',alt:'방문한 사람 수와 그래프를 보여 주는 분석 도구 화면',note:'Amplitude와 같은 일을 하는 다른 분석 도구의 화면이에요.',credit:'화면: Visitor analytics, CC BY-SA 4.0',creditUrl:'https://creativecommons.org/licenses/by-sa/4.0/'};
+TERM_LOOKS['glossary-r101']={title:'화면을 살펴보는 일은 이렇게 생겼어요',image:'r101-look.jpg',alt:'노트북 화면을 살펴보는 사람들',credit:'사진: Jami (Wiki Ed), CC BY-SA 4.0',creditUrl:'https://commons.wikimedia.org/wiki/File:SFSU_Wiki_Ed_Usability_testing_2.jpg'};
+TERM_LOOKS['glossary-r021']={title:'광고 대표 그림은 이렇게 생겼어요',image:'r021-look.jpg',alt:'마이애미 해변을 알리는 큰 광고판',credit:'사진: State Library and Archives of Florida, 저작권 없음',creditUrl:'https://commons.wikimedia.org/wiki/File:Billboard_advertisement_for_Miami_Beach_(8900864753).jpg'};
+TERM_LOOKS['glossary-r120']={title:'글꼴 파일을 만드는 화면은 이렇게 생겼어요',image:'r120-look.png',alt:'OTF 글꼴 파일을 연 글꼴 편집 화면',credit:'화면: FontForge developers, VulcanSphere, GPL',creditUrl:'https://commons.wikimedia.org/wiki/File:FontForge_20200314_screenshot.png'};

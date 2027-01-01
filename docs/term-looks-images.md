@@ -69,3 +69,10 @@
 server.jpg는 대표님이 준 파일이며 출처를 확인하지 못했다.
 
 '피그마' 태그 단어의 `*-figma.jpg`는 피그마 화면을 직접 캡처한 것이다(연습 파일 'JarvisT 단어 생김새 캡처용'). 빨간 테두리는 설명하는 위치를 표시한다.
+
+## 2027-01-01(금) UX/UI 카드 사진
+
+- `r005-look.jpg`: 화면: Visitor analytics, CC BY-SA 4.0. https://creativecommons.org/licenses/by-sa/4.0/
+- `r101-look.jpg`: 사진: Jami (Wiki Ed), CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:SFSU_Wiki_Ed_Usability_testing_2.jpg
+- `r021-look.jpg`: 사진: State Library and Archives of Florida, 저작권 없음. https://commons.wikimedia.org/wiki/File:Billboard_advertisement_for_Miami_Beach_(8900864753).jpg
+- `r120-look.png`: 화면: FontForge developers, VulcanSphere, GPL. https://commons.wikimedia.org/wiki/File:FontForge_20200314_screenshot.png
