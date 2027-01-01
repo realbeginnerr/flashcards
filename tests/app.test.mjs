@@ -309,7 +309,7 @@ test('음성 학습 reads a word without an mp3 in the machine voice, then goes 
  }finally{ui.close();}
 });
 
-test('a word with a story shows it under 관련 이야기, within 500 characters and 1,500 in all',async()=>{
+test('a word with a story shows it under 관련 이야기, within 500 characters and 2,000 in all',async()=>{
  for(const [id,story] of Object.entries(core.TERM_STORIES)){assert.ok(published.some(term=>term.id===id),id);assert.ok(story.length<=500,id);}
  assert.equal(published.length,terms.length+21);
  assert.ok(!published.some(term=>term.term==='AI 토큰'||term.term==='디자인 토큰'));
@@ -319,7 +319,7 @@ test('a word with a story shows it under 관련 이야기, within 500 characters
  assert.notEqual(published.find(term=>term.id==='glossary-r154').definition,terms.find(term=>term.id==='glossary-r154').definition);
  // A text the admin saved in the database wins over the one written in the code.
  assert.equal(withAdded([{id:'glossary-r154',term:'스킬',definition:'관리자가 고친 글'}])[0].definition,'관리자가 고친 글');
- for(const term of published)assert.ok(term.definition.length+term.explanation.length+(core.TERM_STORIES[term.id]||'').length+(core.VIBE_USES[term.id]||'').length<=1500,term.id);
+ for(const term of published)assert.ok(term.definition.length+term.explanation.length+(core.TERM_STORIES[term.id]||'').length+(core.VIBE_USES[term.id]||'').length+(core.MEMORY_AIDS[term.id]||'').length<=2000,term.id);
  const id=Object.keys(core.TERM_STORIES)[0];
  const ui=await setup({hash:'#/term/'+id});try{
   const story=ui.doc.querySelector('.term-story');
