@@ -452,7 +452,7 @@ function studyFieldSection(hidden){
 }
 // 단어장 (#/study): every word on screen at once, one a row, the important ones first.
 // wordFilter, wordLevel: the category and the level chosen in the two filters above the list.
-let wordFilter='전체',wordLevel='전체',wordSort='레벨 낮은순',audioWatch=null;
+let wordFilter='전체',wordLevel='전체',wordSort='레벨 낮은순',wordUnknownOnly=false,audioWatch=null;
 // One button a word: the check marks it as known.
 const checkIcon='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M13 24l-9-9 1.414-1.414L13 21.171 26.586 7.586 28 9 13 24z"/></svg>';
 // The sort orders of the list. Words of the same level go by name.
@@ -464,7 +464,7 @@ const WORD_SORTS={
  '레벨 낮은순':(a,b)=>levelOf(a)-levelOf(b)||byName(a,b),
  '레벨 높은순':(a,b)=>(TERM_LEVELS[b.id]??0)-(TERM_LEVELS[a.id]??0)||byName(a,b),
 };
-const listed=()=>eligible(terms,wordFilter).filter(t=>wordLevel==='전체'||`Lv${TERM_LEVELS[t.id]}`===wordLevel).sort(WORD_SORTS[wordSort]);
+const listed=()=>eligible(terms,wordFilter).filter(t=>wordLevel==='전체'||`Lv${TERM_LEVELS[t.id]}`===wordLevel).filter(t=>!wordUnknownOnly||state.ratings[t.id]!=='known').sort(WORD_SORTS[wordSort]);
 const checkButton=(t,label='')=>`<button type="button" class="word-rate${label?' labelled':''}" data-action="word-rate" data-id="${e(t.id)}" data-value="known" aria-pressed="${state.ratings[t.id]==='known'}" aria-label="${e(t.term)} ${label||'알아요'}" title="${label||'알아요'}">${checkIcon}${label?`<span>${label}</span>`:''}</button>`;
 const wordRow=t=>{
  const english=bilingual(t);
@@ -606,7 +606,7 @@ window.addEventListener('hashchange',()=>stopListening());
 watchWordMap(document,()=>({terms,related:RELATED_WORDS}));
 function wordbookMarkup(){
  const rows=listed();
- return `<div class="home-sections wordbook"><h1 class="sr-only" tabindex="-1">단어장</h1><section class="study-field-section" aria-labelledby="start-title"><div class="start-panel"><div class="panel-heading">${STUDY_HEADING}</div><div class="word-bar"><div class="word-filters">${filterMarkup('category','카테고리',['전체',...CATEGORIES],wordFilter,value=>value==='전체'?'전체 카테고리':value)}${filterMarkup('level','레벨',['전체','Lv1','Lv2','Lv3','Lv4','Lv5'],wordLevel,value=>value==='전체'?'전체 레벨':value)}${filterMarkup('sort','정렬 순서',Object.keys(WORD_SORTS),wordSort)}</div><div class="start-actions study-entry">${listenButton()}</div></div><div class="word-columns">${wordMapMarkup(terms)}<div class="word-column">${rows.length?`<ul class="word-list">${rows.map(wordRow).join('')}</ul>`:'<p class="word-empty">조건에 맞는 단어가 없어요.</p>'}</div></div></div></section></div>`;
+ return `<div class="home-sections wordbook"><h1 class="sr-only" tabindex="-1">단어장</h1><section class="study-field-section" aria-labelledby="start-title"><div class="start-panel"><div class="panel-heading">${STUDY_HEADING}</div><div class="word-bar"><div class="word-filters">${filterMarkup('category','카테고리',['전체',...CATEGORIES],wordFilter,value=>value==='전체'?'전체 카테고리':value)}${filterMarkup('level','레벨',['전체','Lv1','Lv2','Lv3','Lv4','Lv5'],wordLevel,value=>value==='전체'?'전체 레벨':value)}${filterMarkup('sort','정렬 순서',Object.keys(WORD_SORTS),wordSort)}<label class="word-unknown"><input type="checkbox" id="unknown-only"${wordUnknownOnly?' checked':''}>미암기 단어만 보기</label></div><div class="start-actions study-entry">${listenButton()}</div></div><div class="word-columns">${wordMapMarkup(terms)}<div class="word-column">${rows.length?`<ul class="word-list">${rows.map(wordRow).join('')}</ul>`:'<p class="word-empty">조건에 맞는 단어가 없어요.</p>'}</div></div></div></section></div>`;
 }
 // A player shows only for a word that has its mp3. The file is asked for when its row comes near the screen.
 function watchAudio(){
@@ -890,6 +890,7 @@ async function startStudyOnDemand(target,mode='normal'){
  begin(mode);
 }
 main.addEventListener('change',ev=>{if(ev.target.closest('#term-form'))dirty=true;});
+main.addEventListener('change',ev=>{if(ev.target.id!=='unknown-only')return;wordUnknownOnly=ev.target.checked;stopListening();showWordbook();main.querySelector('#unknown-only')?.focus({preventScroll:true});});
 main.addEventListener('input',ev=>{if(ev.target.id==='term-search'){search=ev.target.value;filterList();}if(ev.target.closest('#term-form'))dirty=true;});
 main.addEventListener('submit',async ev=>{
  if(ev.target.id==='term-form'){ev.preventDefault();saveForm(ev.target);return;}
