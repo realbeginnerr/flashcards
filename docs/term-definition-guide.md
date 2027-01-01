@@ -317,7 +317,7 @@
 ## 카드를 한꺼번에 고칠 때
 
 - 문장, 질문과 답, 관련 이야기, 관련 단어, 그림까지 중간 검수 없이 끝낸다. 대표님 도움이 필요할 때만 알린다.
-- 그림은 Unsplash의 무료 사진을 골라 `public/images/terms/단어ID-memo.jpg`, `단어ID-story.jpg`로 넣고 출처를 [term-images.md](term-images.md)에 적는다. 서비스 화면과 로고가 보이는 사진은 쓰지 않는다.
+- 그림은 Unsplash의 무료 사진을 골라 `public/images/terms/단어ID-story.jpg`로 넣고 출처를 [term-images.md](term-images.md)에 적는다. 서비스 화면과 로고가 보이는 사진은 쓰지 않는다.
 - 확인한 이야기가 없으면 이야기를 넣지 않는다.
 
 ## 카드 소제목 짓기
