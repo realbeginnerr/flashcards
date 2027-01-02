@@ -376,7 +376,7 @@ https://realbeginnerr.github.io/flashcards/
 5. 매일 웹사이트의 최신 학습 현황을 확인해 다음 테스트에 반영한다.
 
 이 작업을 반복 일정으로 설정하고, 필요한 로그인 정보나 접근 권한이 있으면 요청해 줘.`;
-const picklePrompt=()=>`<button class="pickle-prompt-trigger" type="button" data-action="show-pickle-prompt">피클에게 이렇게 요청해보세요</button><dialog class="pickle-prompt-dialog" aria-labelledby="pickle-prompt-title"><div class="prompt-dialog-heading"><h2 id="pickle-prompt-title">피클에게 요청할 프롬프트</h2><div class="prompt-dialog-actions"><button class="prompt-copy-button" type="button" data-action="copy-pickle-prompt" aria-label="프롬프트 텍스트 복사" title="텍스트 복사"><svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 7V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2M5 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Z"/></svg><svg class="copy-check" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg><span class="sr-only copy-status" aria-live="polite"></span></button><button class="prompt-dialog-close" type="button" data-action="close-pickle-prompt" aria-label="팝업 닫기">닫기</button></div></div><p class="pickle-prompt-copy">${e(PICKLE_PROMPT)}</p></dialog>`.replaceAll('피클','ChatGPT');
+const picklePrompt=()=>`<button class="pickle-prompt-trigger" type="button" data-action="show-pickle-prompt">피클에게 이렇게 요청해보세요</button><dialog class="pickle-prompt-dialog" aria-labelledby="pickle-prompt-title"><div class="prompt-dialog-heading"><h2 id="pickle-prompt-title">피클에게 요청할 프롬프트</h2><div class="prompt-dialog-actions"><button class="prompt-copy-button" type="button" data-action="copy-pickle-prompt" aria-label="프롬프트 텍스트 복사" title="텍스트 복사"><svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 7V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2M5 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Z"/></svg><svg class="copy-check" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg><span class="sr-only copy-status" aria-live="polite"></span></button><button class="prompt-dialog-close" type="button" data-action="close-pickle-prompt" aria-label="팝업 닫기" title="닫기"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M24 9.4 22.6 8 16 14.6 9.4 8 8 9.4l6.6 6.6L8 22.6 9.4 24l6.6-6.6 6.6 6.6 1.4-1.4-6.6-6.6z"/></svg></button></div></div><p class="pickle-prompt-copy">${e(PICKLE_PROMPT)}</p></dialog>`.replaceAll('피클','ChatGPT');
 async function copyPicklePrompt(target){
  const status=target.querySelector('.copy-status');
  try{
@@ -958,8 +958,17 @@ main.addEventListener('submit',async ev=>{
   finally{busy=false;if(submit.isConnected)setBusy(submit,false);}
  }
 });
+// The prompt popup closes after its closing motion; Escape goes the same way.
+function closePrompt(dialog){
+ if(!dialog)return;
+ dialog.classList.add('is-closing');
+ const done=()=>{dialog.classList.remove('is-closing');dialog.close();};
+ const running=dialog.getAnimations?.()||[];
+ if(running.length)Promise.allSettled(running.map(motion=>motion.finished)).then(done);else done();
+}
+main.addEventListener('cancel',ev=>{if(ev.target.matches?.('.pickle-prompt-dialog')){ev.preventDefault();closePrompt(ev.target);}},true);
 main.addEventListener('click',async ev=>{
- if(ev.target.matches('.pickle-prompt-dialog')){ev.target.close();return;}
+ if(ev.target.matches('.pickle-prompt-dialog')){closePrompt(ev.target);return;}
  if(ev.target.closest('.term-back a'))backLink=true;
  const target=ev.target.closest('[data-action]');
  if(!target){
@@ -974,7 +983,7 @@ main.addEventListener('click',async ev=>{
   case 'home':if(canLeave()){dirty=false;if(location.hash!=='#/')location.hash='#/';else home();}break;
    case 'show-pickle-prompt':main.querySelector('.pickle-prompt-dialog')?.showModal();break;
    case 'copy-pickle-prompt':await copyPicklePrompt(target);break;
-   case 'close-pickle-prompt':target.closest('dialog')?.close();break;
+   case 'close-pickle-prompt':closePrompt(target.closest('dialog'));break;
    case 'start':scope=target.dataset.category||scope;await startStudyOnDemand(target);break;
    case 'review':await startStudyOnDemand(target,'review');break;
    case 'word-rate':rateWord(target);break;

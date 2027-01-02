@@ -201,7 +201,7 @@ const closeButton='<button type="button" class="goal-close" data-goal-action="ca
 // The popup to write the app name and its link.
 function appFormMarkup(goal){
  const app=goal.app||{};
- return `<div class="goal-dialog-head"><h3 id="goal-dialog-title">내 앱</h3>${closeButton}</div><form class="app-form" novalidate><label>앱 이름<input type="text" name="name" maxlength="40" autocomplete="off" class="amp-mask" data-amp-mask placeholder="예: JarvisT" value="${escape(app.name||'')}"></label><label>링크 주소<input type="text" name="link" inputmode="url" maxlength="300" autocomplete="off" class="amp-mask" data-amp-mask placeholder="예: https://example.com" value="${escape(app.link||'')}"></label><p class="field-error" role="alert"></p><div class="grape-actions"><button type="submit" class="btn primary">저장</button><button type="button" class="btn secondary" data-goal-action="cancel">취소</button></div></form>`;
+ return `<div class="goal-dialog-head"><h3 id="goal-dialog-title">내 앱</h3>${closeButton}</div><form class="app-form" novalidate><label>앱 이름<input type="text" name="name" maxlength="40" autocomplete="off" class="amp-mask" data-amp-mask placeholder="예: JarvisT" value="${escape(app.name||'')}"></label><label>링크 주소<input type="text" name="link" inputmode="url" maxlength="300" autocomplete="off" class="amp-mask" data-amp-mask placeholder="예: https://example.com" value="${escape(app.link||'')}"></label><p class="field-error" role="alert"></p><div class="grape-actions"><button type="button" class="btn secondary" data-goal-action="cancel">취소</button><button type="submit" class="btn primary">저장</button></div></form>`;
 }
 function changeMarkup(goal){
  const option=(value,label,current)=>`<li><button type="button" class="${nameMask(label).trim()}"${nameHidden(label)} data-goal-option="${value}"${current?' aria-current="true"':''}><span>${escape(label)}</span>${current?check:''}</button></li>`;
@@ -209,15 +209,15 @@ function changeMarkup(goal){
 }
 // ‘팀 탈퇴’ from the card menu only asks; the leader decides.
 function leaveMarkup(team){
- return `<div class="goal-dialog-head"><h3 id="goal-dialog-title">팀 탈퇴</h3>${closeButton}</div><p class="team-message">‘${escape(team.name)}’ 탈퇴를 신청할까요? 팀장이 승인하면 이 반의 내 다이어리와 기록이 바로 지워지고 되살릴 수 없어요. 승인 전에는 계속 팀원이고, 신청을 취소할 수 있어요.</p><div class="grape-actions"><button type="button" class="btn primary" data-goal-action="ask-leave">탈퇴 신청</button><button type="button" class="btn secondary" data-goal-action="cancel">취소</button></div>`;
+ return `<div class="goal-dialog-head"><h3 id="goal-dialog-title">팀 탈퇴</h3>${closeButton}</div><p class="team-message">‘${escape(team.name)}’ 탈퇴를 신청할까요? 팀장이 승인하면 이 반의 내 다이어리와 기록이 바로 지워지고 되살릴 수 없어요. 승인 전에는 계속 팀원이고, 신청을 취소할 수 있어요.</p><div class="grape-actions"><button type="button" class="btn secondary" data-goal-action="cancel">취소</button><button type="button" class="btn primary" data-goal-action="ask-leave">탈퇴 신청</button></div>`;
 }
 // The leader’s ‘팀 해체’: it takes effect a week later and cannot be undone after that.
 function disbandMarkup(team,day){
- return `<div class="goal-dialog-head"><h3 id="goal-dialog-title">팀 해체</h3>${closeButton}</div><p class="team-message">‘${escape(team.name)}’을 해체할까요? ${DISBAND_DAYS}일 뒤인 ${longDate(day)}에 해체돼요. 팀원 ${team.members.length}명도 이 반을 더 이상 볼 수 없어요. 그 전에는 취소할 수 있고, 해체한 뒤에는 되돌릴 수 없어요. 각자의 기록은 남아요.</p><div class="grape-actions"><button type="button" class="btn primary" data-goal-action="confirm-disband">해체하기</button><button type="button" class="btn secondary" data-goal-action="cancel">취소</button></div>`;
+ return `<div class="goal-dialog-head"><h3 id="goal-dialog-title">팀 해체</h3>${closeButton}</div><p class="team-message">‘${escape(team.name)}’을 해체할까요? ${DISBAND_DAYS}일 뒤인 ${longDate(day)}에 해체돼요. 팀원 ${team.members.length}명도 이 반을 더 이상 볼 수 없어요. 그 전에는 취소할 수 있고, 해체한 뒤에는 되돌릴 수 없어요. 각자의 기록은 남아요.</p><div class="grape-actions"><button type="button" class="btn secondary" data-goal-action="cancel">취소</button><button type="button" class="btn primary" data-goal-action="confirm-disband">해체하기</button></div>`;
 }
 // The leader's answer to a teammate's request.
 function reviewMarkup(team,member){
- return `<div class="goal-dialog-head"><h3 id="goal-dialog-title">탈퇴 신청</h3>${closeButton}</div><p class="team-message">‘${escape(member.nickname)}’ 님이 ‘${escape(team.name)}’ 탈퇴를 신청했어요. 승인하면 이 반의 다이어리와 기록이 바로 지워지고 되살릴 수 없어요.</p><div class="grape-actions"><button type="button" class="btn primary" data-goal-action="approve">승인</button><button type="button" class="btn secondary" data-goal-action="reject">거절</button></div>`;
+ return `<div class="goal-dialog-head"><h3 id="goal-dialog-title">탈퇴 신청</h3>${closeButton}</div><p class="team-message">‘${escape(member.nickname)}’ 님이 ‘${escape(team.name)}’ 탈퇴를 신청했어요. 승인하면 이 반의 다이어리와 기록이 바로 지워지고 되살릴 수 없어요.</p><div class="grape-actions"><button type="button" class="btn secondary" data-goal-action="reject">거절</button><button type="button" class="btn primary" data-goal-action="approve">승인</button></div>`;
 }
 // Every card starts with this goal already chosen: a first visit, and each class that has none of mine.
 export const DEFAULT_GOAL=GOALS.find(name=>name.startsWith('Android'));
@@ -306,6 +306,8 @@ export function mountGoalBoard(root,window,{teams=teamsFor(window.location?.host
   const dialog=root.querySelector('.goal-dialog');
   if(dialog){
    dialog.showModal?.();
+   // The opening motion plays once, not again when the open popup is drawn anew.
+   if(!panel.shown){panel.shown=true;dialog.classList.add('is-opening');}
    // Escape closes it the same way the button does.
    dialog.addEventListener('cancel',ev=>{ev.preventDefault();close();});
    // A press on the dimmed background lands on the dialog itself.
@@ -314,7 +316,12 @@ export function mountGoalBoard(root,window,{teams=teamsFor(window.location?.host
  };
  const close=()=>{
   const back=panel.kind==='app'?`[data-goal-action="app"]`:panel.kind==='due'?`[data-due-key="${panel.id}"]`:panel.kind==='review'?`[data-member-key="${panel.id}"]`:`[data-card-menu="${panel.id}"] .card-menu-trigger`;
-  panel=null;paint();focus(back);
+  const closing=panel,dialog=root.querySelector('.goal-dialog');
+  const done=()=>{if(panel!==closing)return;panel=null;paint();focus(back);};
+  dialog?.classList.add('is-closing');
+  // The popup leaves after its closing motion; at once where there is no motion.
+  const running=dialog?.getAnimations?.()||[];
+  if(running.length)Promise.allSettled(running.map(motion=>motion.finished)).then(done);else done();
  };
  // Coming back to the page with the browser's back button must show the stickers kept meanwhile.
  window.addEventListener('pageshow',ev=>{if(ev.persisted&&root.isConnected){data=place(withDefault(loadDiary(storage())));paint();}});

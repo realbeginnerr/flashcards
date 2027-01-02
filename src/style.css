@@ -549,3 +549,34 @@ main#main .study-shell.term-detail,main#main .account-page{width:100%}
 .word-map-tools .word-map-tool{background:var(--neutral-90);color:var(--neutral-0);border:var(--border-width-sm) solid var(--neutral-80)}
 .word-map-tools .word-map-tool:hover{background:var(--neutral-80)}
 .word-map-tools .word-map-tool:focus-visible{outline:var(--border-width-md) solid var(--neutral-0);outline-offset:0}
+
+/* Popups follow Ant Design Modal instead of Carbon (size, place, close button, footer, motion). */
+.goal-dialog,.pickle-prompt-dialog{--ant-mask:rgba(0,0,0,.45);--ant-icon:rgba(0,0,0,.45);--ant-icon-active:rgba(0,0,0,.88);--ant-hover:rgba(0,0,0,.06);--ant-press:rgba(0,0,0,.15);width:min(520px,calc(100% - 32px));max-height:calc(100svh - 132px);margin:100px auto auto;border:0;border-radius:var(--radius-md);box-shadow:0 6px 16px 0 rgba(0,0,0,.08),0 3px 6px -4px rgba(0,0,0,.12),0 9px 28px 8px rgba(0,0,0,.05)}
+.goal-dialog{padding:20px var(--space-06)}
+.goal-dialog::backdrop,.pickle-prompt-dialog::backdrop{background:var(--ant-mask)}
+.goal-dialog-head{margin-bottom:var(--space-03);padding-right:var(--space-07)}
+.goal-dialog-head h3,.prompt-dialog-heading h2{font-size:var(--type-heading-02-size);line-height:var(--type-heading-02-line);font-weight:var(--weight-semibold)}
+.goal-dialog .goal-close,.pickle-prompt-dialog .prompt-dialog-close{display:grid;place-items:center;width:var(--control-height-sm);height:var(--control-height-sm);min-width:0;min-height:0;margin:0;padding:0;border-radius:var(--radius-sm);background:transparent;color:var(--ant-icon);transition:color .2s,background-color .2s}
+.goal-dialog .goal-close{position:absolute;top:var(--space-04);right:var(--space-04)}
+.goal-dialog .goal-close:hover,.pickle-prompt-dialog .prompt-dialog-close:hover{background:var(--ant-hover);color:var(--ant-icon-active)}
+.goal-dialog .goal-close:active,.pickle-prompt-dialog .prompt-dialog-close:active{background:var(--ant-press)}
+.pickle-prompt-dialog .prompt-dialog-close svg{width:var(--icon-sm);height:var(--icon-sm);fill:currentColor}
+.prompt-dialog-heading{padding:var(--space-04) var(--space-04) var(--space-04) var(--space-06);border-bottom:0}
+.pickle-prompt-copy{margin:0;padding:0 var(--space-06) 20px}
+.goal-dialog .grape-actions{display:flex;justify-content:flex-end;gap:var(--space-03);margin-top:var(--space-04)}
+.goal-dialog .grape-actions>.btn{flex:none;width:auto;height:var(--control-height-sm);min-height:var(--control-height-sm);padding:0 var(--space-05);border-radius:var(--radius-button-md);font-weight:var(--weight-regular)}
+.goal-dialog .grape-actions>.btn.secondary{background:var(--background);border:var(--border-width-sm) solid var(--neutral-40);color:var(--text-primary)}
+.goal-dialog .grape-actions>.btn.secondary:hover{border-color:var(--interactive);color:var(--interactive)}
+@media(max-width:767px){.goal-dialog,.pickle-prompt-dialog{width:calc(100% - 16px)}}
+/* The page behind an open popup does not scroll. */
+html:has(.goal-dialog[open]),html:has(.pickle-prompt-dialog[open]){overflow:hidden}
+/* Open: the box grows from .2 in .3s and the mask fades in. Close: .2s back. */
+@keyframes ant-zoom-in{from{transform:scale(.2);opacity:0}to{transform:none;opacity:1}}
+@keyframes ant-zoom-out{from{transform:none;opacity:1}to{transform:scale(.2);opacity:0}}
+@keyframes ant-fade-in{from{opacity:0}to{opacity:1}}
+@keyframes ant-fade-out{from{opacity:1}to{opacity:0}}
+.goal-dialog.is-opening,.pickle-prompt-dialog[open]{animation:ant-zoom-in .3s cubic-bezier(.08,.82,.17,1)}
+.goal-dialog.is-opening::backdrop,.pickle-prompt-dialog[open]::backdrop{animation:ant-fade-in .2s linear}
+.goal-dialog.is-closing,.pickle-prompt-dialog.is-closing{pointer-events:none;animation:ant-zoom-out .2s cubic-bezier(.78,.14,.15,.86) forwards}
+.goal-dialog.is-closing::backdrop,.pickle-prompt-dialog.is-closing::backdrop{animation:ant-fade-out .2s linear forwards}
+@media(prefers-reduced-motion:reduce){.goal-dialog,.pickle-prompt-dialog,.goal-dialog::backdrop,.pickle-prompt-dialog::backdrop{animation:none!important}}
