@@ -580,3 +580,21 @@ html:has(.goal-dialog[open]),html:has(.pickle-prompt-dialog[open]){overflow:hidd
 .goal-dialog.is-closing,.pickle-prompt-dialog.is-closing{pointer-events:none;animation:ant-zoom-out .2s cubic-bezier(.78,.14,.15,.86) forwards}
 .goal-dialog.is-closing::backdrop,.pickle-prompt-dialog.is-closing::backdrop{animation:ant-fade-out .2s linear forwards}
 @media(prefers-reduced-motion:reduce){.goal-dialog,.pickle-prompt-dialog,.goal-dialog::backdrop,.pickle-prompt-dialog::backdrop{animation:none!important}}
+
+/* Select and dropdown follow Ant Design instead of Carbon. The field uses Ant’s large size (40px) to stay in line with the row. */
+.cds-dropdown-field{padding:0 var(--space-04) 0 var(--space-04);border:var(--border-width-sm) solid var(--neutral-40);border-radius:var(--radius-md);transition:border-color .3s,box-shadow .3s}
+.cds-dropdown-field:hover{background:var(--background);border-color:var(--interactive)}
+.cds-dropdown-field:focus-visible,.cds-dropdown-field[aria-expanded="true"]{border-color:var(--interactive);box-shadow:0 0 0 2px color-mix(in srgb,var(--interactive) 10%,transparent);outline:0}
+.cds-dropdown-field:disabled{background:rgba(0,0,0,.04);border-color:var(--neutral-40);box-shadow:none;cursor:not-allowed}
+.cds-dropdown-field svg,.cds-dropdown-field[aria-expanded="true"] svg{width:var(--icon-xs,12px);height:var(--icon-xs,12px);color:rgba(0,0,0,.25);transform:none}
+.cds-dropdown-list,.card-menu-list{margin:var(--space-02) 0 0;padding:var(--space-02);list-style:none;border-radius:var(--radius-md);background:var(--background);box-shadow:0 6px 16px 0 rgba(0,0,0,.08),0 3px 6px -4px rgba(0,0,0,.12),0 9px 28px 8px rgba(0,0,0,.05);transform-origin:top;transition:opacity .2s,transform .2s,display .2s allow-discrete}
+.cds-dropdown-list{max-height:256px;overflow-y:auto}
+.cds-dropdown-list [role="option"],.card-menu-list button{height:auto;min-height:var(--control-height-sm);padding:var(--space-02) var(--space-04);border:0;border-radius:var(--radius-sm);color:var(--text-primary)}
+.cds-dropdown-list [role="option"]+[role="option"]{border-top:0}
+.cds-dropdown-list [role="option"]:hover,.cds-dropdown-list .is-active,.card-menu-list button:hover{background:rgba(0,0,0,.04);outline:0}
+.cds-dropdown-list [aria-selected="true"],.cds-dropdown-list [aria-selected="true"]:hover{background:var(--layer-brand);font-weight:var(--weight-semibold)}
+.cds-dropdown-check{display:none}
+.cds-dropdown-list.is-above,.card-menu-list.is-above{top:auto;bottom:100%;margin:0 0 var(--space-02);transform-origin:bottom}
+.cds-dropdown-list[hidden],.card-menu-list[hidden]{display:none;opacity:0;transform:scaleY(.8)}
+@starting-style{.cds-dropdown-list:not([hidden]),.card-menu-list:not([hidden]){opacity:0;transform:scaleY(.8)}}
+@media(prefers-reduced-motion:reduce){.cds-dropdown-list,.card-menu-list{transition:none}}

@@ -12,7 +12,7 @@
 
 ## 팝업은 Ant Design 기준 (공통 대조표의 팝업 규칙 대신)
 
-대표님 결정: 팝업·select·dropdown은 Carbon 대신 Ant Design 모양과 동작을 따라 직접 만든다(Ant Design 패키지는 설치하지 않는다). 지금은 팝업까지 적용했고, select·dropdown은 아직 Carbon이다. 색과 글꼴·글자 크기(16px 이상)는 이 프로젝트 것을 쓴다.
+대표님 결정: 팝업·select·dropdown은 Carbon 대신 Ant Design 모양과 동작을 따라 직접 만든다(Ant Design 패키지는 설치하지 않는다). 팝업·select·dropdown 모두 적용했다. 색과 글꼴·글자 크기(16px 이상)는 이 프로젝트 것을 쓴다.
 
 | 항목 | 값 ([Modal 문서](https://ant.design/components/modal), [스타일 코드](https://github.com/ant-design/ant-design/blob/master/components/modal/style/index.ts)) |
 | --- | --- |
@@ -24,6 +24,17 @@
 | 아래 버튼 | 오른쪽 정렬, 간격 8px, 높이 32px, ‘취소’가 왼쪽·주 버튼이 오른쪽 |
 | 움직임 | 열 때 0.2배에서 0.3초, 닫을 때 0.2초. 움직임 줄이기를 켜면 없음 |
 | 조작 | X·Esc·바깥 누름으로 닫고, 열려 있는 동안 뒤 화면은 스크롤하지 않음 |
+
+select·dropdown([Select](https://ant.design/components/select), [Dropdown](https://ant.design/components/dropdown)):
+
+| 항목 | 값 |
+| --- | --- |
+| select 칸 | 높이 40px(Ant large, 옆 부품과 줄 맞춤), 테두리 1px, 모서리 8px, 올림·열림에 브랜드색 테두리와 2px 번짐, 화살표 12px(돌리지 않음) |
+| 목록·메뉴 | 안쪽 4px, 모서리 8px, 3겹 그림자, 칸과 4px 간격, 최대 높이 256px(select) |
+| 항목 | 최소 32px, 좌우 12px, 모서리 4px, 올리면 검정 4%, 고른 항목은 옅은 브랜드색 바탕과 600(체크 표시 없음) |
+| 동작 | 0.2초 펼침·접힘, 아래 자리가 없으면 위로 열림. 키보드 조작은 기존 그대로 |
+
+칸과 목록의 간격, 화살표를 돌리지 않는 것, 키보드 조작은 Ant 공식 자료에서 확인하지 못했다.
 
 단어 지도의 전체 화면 창은 팝업이 아니라 화면이라 그대로 둔다.
 

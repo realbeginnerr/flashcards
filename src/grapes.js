@@ -494,6 +494,11 @@ export function mountGoalBoard(root,window,{teams=teamsFor(window.location?.host
  });
  // The sort order of the teammates' cards: a dropdown. The field opens the list; an option, Enter or Space chooses;
  // the arrow keys, Home and End move; Esc, Tab or a press elsewhere close it.
+ // A list opens upward when there is no room below its button.
+ const placeList=(button,list)=>{
+  const at=button.getBoundingClientRect(),height=list.offsetHeight+4;
+  list.classList.toggle('is-above',at.bottom+height>window.innerHeight&&at.top>height);
+ };
  const dropdown=()=>root.querySelector('[data-dropdown="team-sort"]');
  const dropOptions=()=>[...(dropdown()?.querySelectorAll('[role="option"]')||[])];
  const dropOpen=()=>dropdown()?.querySelector('.cds-dropdown-field').getAttribute('aria-expanded')==='true';
@@ -504,6 +509,7 @@ export function mountGoalBoard(root,window,{teams=teamsFor(window.location?.host
   field.setAttribute('aria-expanded',String(open));list.hidden=!open;
   options.forEach(option=>option.classList.remove('is-active'));
   if(!open){field.removeAttribute('aria-activedescendant');return;}
+  placeList(field,list);
   const active=options[at??Math.max(0,options.findIndex(option=>option.getAttribute('aria-selected')==='true'))];
   active.classList.add('is-active');field.setAttribute('aria-activedescendant',active.id);
  };
@@ -556,6 +562,7 @@ export function mountGoalBoard(root,window,{teams=teamsFor(window.location?.host
  const openMenu=(menu,open,at=0)=>{
   menu.querySelector('.card-menu-list').hidden=!open;
   menu.querySelector('.card-menu-trigger').setAttribute('aria-expanded',String(open));
+  if(open)placeList(menu.querySelector('.card-menu-trigger'),menu.querySelector('.card-menu-list'));
   if(open)items(menu)[at]?.focus({preventScroll:true});
  };
  root.addEventListener('click',ev=>{

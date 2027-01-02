@@ -484,7 +484,12 @@ const filterMarkup=(key,label,values,now,shown=value=>value)=>`<div class="word-
 function filterOpen(box,open,at){
  const field=box.querySelector('.cds-dropdown-field'),options=[...box.querySelectorAll('[role="option"]:not([hidden])')];
  field.setAttribute('aria-expanded',String(open));const list=box.querySelector('.cds-dropdown-list');list.hidden=!open;
- if(open&&window.getComputedStyle(list).position==='fixed'){const at=field.getBoundingClientRect();Object.assign(list.style,{top:`${at.bottom}px`,left:`${at.left}px`,width:`${at.width}px`});}
+ if(open){
+  // Like Ant Design, the list opens upward when there is no room below the field.
+  const at=field.getBoundingClientRect(),height=list.offsetHeight+4,above=at.bottom+height>window.innerHeight&&at.top>height;
+  list.classList.toggle('is-above',above);
+  if(window.getComputedStyle(list).position==='fixed')Object.assign(list.style,{top:`${above?at.top-height:at.bottom}px`,bottom:'auto',left:`${at.left}px`,width:`${at.width}px`});
+ }
  options.forEach(option=>option.classList.remove('is-active'));
  if(!open){field.removeAttribute('aria-activedescendant');return;}
  const active=options[Math.min(options.length-1,Math.max(0,at??options.findIndex(option=>option.getAttribute('aria-selected')==='true')))];
