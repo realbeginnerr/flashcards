@@ -568,8 +568,8 @@ main#main .study-shell.term-detail,main#main .account-page{width:100%}
 .goal-dialog .grape-actions>.btn.secondary{background:var(--background);border:var(--border-width-sm) solid var(--neutral-40);color:var(--text-primary)}
 .goal-dialog .grape-actions>.btn.secondary:hover{border-color:var(--interactive);color:var(--interactive)}
 @media(max-width:767px){.goal-dialog,.pickle-prompt-dialog{width:calc(100% - 16px)}}
-/* The page behind an open popup does not scroll. */
-html:has(.goal-dialog[open]),html:has(.pickle-prompt-dialog[open]){overflow:hidden}
+/* The page behind keeps its scrollbar, so nothing moves when a popup opens; app.js holds the scroll. */
+.goal-dialog,.pickle-prompt-dialog{overscroll-behavior:contain}
 /* Open: the box grows from .2 in .3s and the mask fades in. Close: .2s back. */
 @keyframes ant-zoom-in{from{transform:scale(.2);opacity:0}to{transform:none;opacity:1}}
 @keyframes ant-zoom-out{from{transform:none;opacity:1}to{transform:scale(.2);opacity:0}}

@@ -963,6 +963,15 @@ main.addEventListener('submit',async ev=>{
   finally{busy=false;if(submit.isConnected)setBusy(submit,false);}
  }
 });
+// The page behind an open popup does not scroll; only a popup taller than the screen scrolls, under the pointer.
+const holdPage=ev=>{
+ const dialog=document.querySelector('.goal-dialog[open],.pickle-prompt-dialog[open]');
+ if(!dialog)return;
+ const box=dialog.getBoundingClientRect(),point=ev.touches?.[0]??ev;
+ const over=point.clientX>=box.left&&point.clientX<=box.right&&point.clientY>=box.top&&point.clientY<=box.bottom;
+ if(!over||dialog.scrollHeight<=dialog.clientHeight)ev.preventDefault();
+};
+for(const type of ['wheel','touchmove'])document.addEventListener(type,holdPage,{passive:false});
 // The prompt popup closes after its closing motion; Escape goes the same way.
 function closePrompt(dialog){
  if(!dialog)return;

@@ -23,7 +23,7 @@
 | 닫기 | 오른쪽 위 12px 자리에 32×32, 모서리 4px, 올리면 검정 6% |
 | 아래 버튼 | 오른쪽 정렬, 간격 8px, 높이 32px, ‘취소’가 왼쪽·주 버튼이 오른쪽 |
 | 움직임 | 열 때 0.2배에서 0.3초, 닫을 때 0.2초. 움직임 줄이기를 켜면 없음 |
-| 조작 | X·Esc·바깥 누름으로 닫고, 열려 있는 동안 뒤 화면은 스크롤하지 않음 |
+| 조작 | X·Esc·바깥 누름으로 닫고, 열려 있는 동안 뒤 화면은 스크롤하지 않음. 스크롤 바는 그대로 두어 화면이 옆으로 밀리지 않게 한다 |
 
 select·dropdown([Select](https://ant.design/components/select), [Dropdown](https://ant.design/components/dropdown)):
 
